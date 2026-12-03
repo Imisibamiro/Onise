@@ -47,8 +47,10 @@ class Evidence:
 @dataclass(frozen=True)
 class Fact:
     value: object
-    source: str              # "ad" or a dataset name
-    quote: str = ""          # the words in the ad the value was read from
+    source: str              # "ad", "employer website" or a dataset name
+    quote: str = ""          # the words the value was read from, copied exactly
+    url: str = ""            # the page the quote is on, when it isn't the ad
+    checked: str = ""        # the day that page was read (YYYY-MM-DD)
 
 
 @dataclass

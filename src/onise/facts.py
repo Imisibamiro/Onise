@@ -1,10 +1,12 @@
 """Facts read from the ad, each with the words it was read from. Nothing is guessed: if the ad doesn't say, there's no fact.
 
-  contacts(text, country)   the email address and phone number printed in the ad, for members to get in touch
+  contacts(text, country, emp)   the email address and phone number printed in the ad, for members to get in touch;
+                                 when the ad gives none, the employer's recruitment team from its own website
 """
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from onise.record import Fact
 
@@ -100,10 +102,33 @@ def find_phone(text: str, country: str) -> Fact | None:
     return None
 
 
-def contacts(text: str, country: str) -> dict[str, Fact]:
+CONTACT_MAX_AGE_DAYS = 180  # recruitment inboxes change: an employer contact read longer ago than this isn't shown
+
+
+def employer_contact(emp: dict, today: date | None = None) -> dict[str, Fact]:
+    """The recruitment team's contact from the employer's own website (in the employer list, checked by hand): used
+    when the ad gives none. It needs the page link, the exact words from the page containing the contact, and a
+    recent check date."""
+    url, quote, checked = emp.get("contactUrl", ""), emp.get("contactQuote", ""), emp.get("contactChecked", "")
+    if not (url.startswith("https://") and quote and re.match(r"\d{4}-\d{2}-\d{2}$", checked)):
+        return {}
+    if ((today or date.today()) - date.fromisoformat(checked)).days > CONTACT_MAX_AGE_DAYS:
+        return {}
+    out = {}
+    for kind in ("email", "phone"):
+        value = emp.get(f"contact{kind.title()}", "")
+        if value and value in quote:
+            out[kind] = Fact(value, "employer website", quote, url, checked)
+    return out
+
+
+def contacts(text: str, country: str, emp: dict | None = None, today: date | None = None) -> dict[str, Fact]:
+    """The ad's own contacts first; the employer's recruitment team fills in whatever the ad doesn't give."""
     out = {}
     if (e := find_email(text)):
         out["email"] = e
     if (p := find_phone(text, country)):
         out["phone"] = p
+    for kind, f in employer_contact(emp or {}, today).items():
+        out.setdefault(kind, f)
     return out

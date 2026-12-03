@@ -41,3 +41,27 @@ def test_contacts(cc, text, email, phone):
     assert (found["phone"].value if "phone" in found else None) == phone
     for f in found.values():
         assert f.source == "ad" and quote_is_in(f.quote, text)   # every contact keeps the ad's own words, for checking
+
+
+EMP = {"name": "Demo Health", "contactEmail": "nurserecruitment@demosite.org", "contactPhone": "",
+       "contactUrl": "https://demosite.org/careers/nursing",
+       "contactQuote": "Questions? Email our nurse recruitment team at nurserecruitment@demosite.org.", "contactChecked": "2026-11-20"}
+
+
+def test_employer_contact_fills_in_when_the_ad_has_none():
+    from datetime import date
+    found = contacts("No contact details in this ad.", "us", EMP, today=date(2026, 12, 3))
+    assert found["email"].value == "nurserecruitment@demosite.org" and found["email"].source == "employer website"
+    assert found["email"].url == EMP["contactUrl"] and "phone" not in found
+    # the ad's own contact wins
+    ad = contacts("Please contact Jane at jane@demosite.org.", "us", EMP, today=date(2026, 12, 3))
+    assert ad["email"].value == "jane@demosite.org" and ad["email"].source == "ad"
+
+
+@pytest.mark.parametrize("change", [{"contactChecked": "2026-01-01"},                    # read too long ago
+                                    {"contactUrl": "http://demosite.org/careers"},        # not https
+                                    {"contactEmail": "other@demosite.org"},               # not in the quoted words
+                                    {"contactQuote": ""}])                                # no quote
+def test_employer_contact_needs_link_quote_and_recent_check(change):
+    from datetime import date
+    assert contacts("No contact details in this ad.", "us", EMP | change, today=date(2026, 12, 3)) == {}
