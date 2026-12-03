@@ -18,7 +18,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: daily
+  # runs for different countries go side by side; a second run for the same countries waits its turn
+  group: daily-${{ inputs.countries || 'all' }}
   cancel-in-progress: false
 jobs:
   run:
