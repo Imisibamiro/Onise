@@ -33,6 +33,7 @@ from datetime import date, datetime, timezone
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.countries import Country
+from onise.facts import contacts
 from onise.gate import check, dedupe
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job
@@ -168,7 +169,7 @@ def build(cc, country, jid, p, role, emp, src, places=None):
         url = "https://" + url[7:]  # job boards serve https too; the brain still refuses any link that isn't https
     return Job(id=jid, country=cc.upper(), title=p["title"], employer=emp.get("name") or p.get("company", ""), url=url,
                location=loc, city=city, region=region, role=role, posted=p.get("posted", "") or "", in_country=in_country,
-               text=text, src=src)
+               text=text, src=src, facts=contacts(text, cc))
 
 
 def gather_evidence(cc, country, job, emp, sponsors):
@@ -196,6 +197,7 @@ def job_out(job, found, d, first_seen):
             "posted": job.posted, "src": job.src, "basis": d.basis, "label": d.label, "reason": d.reason,
             "evidence": [{k: v for k, v in asdict(e).items() if v not in ("", 0)} | {"id": e.id, "used": e.id in ids}
                          for e in found],
+            "contact": {k: {"value": f.value, "source": f.source, "quote": f.quote} for k, f in job.facts.items() if f},
             "policy": d.policy_version, "first_seen": first_seen or now(), "last_seen": now()}
 
 
@@ -239,7 +241,8 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         role = country.match(old["title"], old.get("region", ""))
         job = Job(id=old["id"], country=cc.upper(), title=old["title"], employer=old["employer"], url=old["url"],
                   location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,
-                  posted=old.get("posted", ""), text=saved.get("text", ""), src=old.get("src", "employer"))
+                  posted=old.get("posted", ""), text=saved.get("text", ""), src=old.get("src", "employer"),
+                  facts=contacts(saved.get("text", ""), cc))
         jobs.append((job, emp_by_name.get(old["employer"], {"name": old["employer"]})))
         carried += 1
 
