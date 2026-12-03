@@ -31,7 +31,13 @@
    "capExempt": true,
    "nurseProgram": false,
    "color": null,
-   "state": "OH"
+   "state": "OH",
+   "contactKind": "nurse",
+   "contactEmail": "recruitforms@ccf.org",
+   "contactPhone": "",
+   "contactUrl": "https://my.clevelandclinic.org/departments/nursing/about/contact",
+   "contactQuote": "Nurse Recruitment • Email: recruitforms@ccf.org",
+   "contactChecked": "2026-12-03"
   },
   {
    "name": "Ochsner Health",
@@ -588,7 +594,13 @@
    "nurseProgram": false,
    "color": null,
    "state": "AR",
-   "city": "Little Rock"
+   "city": "Little Rock",
+   "contactKind": "nurse",
+   "contactEmail": "NurseRecruitment@uams.edu",
+   "contactPhone": "",
+   "contactUrl": "https://uamshealth.com/nurses/jobs-and-bonuses/contact-us/",
+   "contactQuote": "E-mail Nurse Recruitment at: NurseRecruitment@uams.edu",
+   "contactChecked": "2026-12-03"
   },
   {
    "name": "Nebraska Medicine",
@@ -622,7 +634,13 @@
    "capExempt": true,
    "nurseProgram": false,
    "color": null,
-   "state": "VT"
+   "state": "VT",
+   "contactKind": "general",
+   "contactEmail": "UVMHNTalentAcquisition@uvmhealth.org",
+   "contactPhone": "802-847-2825",
+   "contactUrl": "https://www.uvmhealthcareers.org/hiring-process-overview.html",
+   "contactQuote": "Contact the Recruitment team via telephone at 802-847-2825 , Option 3, Monday through Friday from 8 A.M. to 4:30 P.M. EST. or via email at UVMHNTalentAcquisition@uvmhealth.org",
+   "contactChecked": "2026-12-03"
   },
   {
    "name": "USC and Keck Medicine",
@@ -638,7 +656,13 @@
    "nurseProgram": false,
    "color": null,
    "state": "CA",
-   "city": "Los Angeles"
+   "city": "Los Angeles",
+   "contactKind": "nurse",
+   "contactEmail": "",
+   "contactPhone": "(323) 442-8628",
+   "contactUrl": "https://www.keckmedicine.org/careers",
+   "contactQuote": "For current job openings, please visit https://usccareers.usc.edu/ or call (323) 442-8628",
+   "contactChecked": "2026-12-03"
   },
   {
    "name": "St. Luke's University Health Network",
@@ -1266,7 +1290,13 @@
    ],
    "capExempt": false,
    "nurseProgram": false,
-   "color": null
+   "color": null,
+   "contactKind": "general",
+   "contactEmail": "",
+   "contactPhone": "1-800-643-3410",
+   "contactUrl": "https://www.tysonfoods.com/Contact-Us",
+   "contactQuote": "Professional Roles: 1-800-643-3410",
+   "contactChecked": "2026-12-03"
   },
   {
    "name": "Johnson & Johnson",
@@ -1321,7 +1351,13 @@
    ],
    "capExempt": false,
    "nurseProgram": false,
-   "color": null
+   "color": null,
+   "contactKind": "general",
+   "contactEmail": "careers@shell.com",
+   "contactPhone": "",
+   "contactUrl": "https://www.shell.us/careers/contact-careers-and-faqs/faqs-general.html",
+   "contactQuote": "For any follow-up queries or additional support, during the application process (after you have submitted the application), please contact us at careers@shell.com.",
+   "contactChecked": "2026-12-03"
   },
   {
    "name": "Marathon Petroleum",
@@ -1443,7 +1479,13 @@
    "nurseProgram": false,
    "color": null,
    "state": "NY",
-   "city": "Rochester"
+   "city": "Rochester",
+   "contactKind": "nurse",
+   "contactEmail": "HH_Nurse_Recruitment@URMC.rochester.edu",
+   "contactPhone": "",
+   "contactUrl": "https://www.urmc.rochester.edu/highland/careers/highlandcareerscontact-us.aspx",
+   "contactQuote": "Email: HH_Nurse_Recruitment@URMC.rochester.edu",
+   "contactChecked": "2026-12-03"
   },
   {
    "name": "Emory Healthcare",

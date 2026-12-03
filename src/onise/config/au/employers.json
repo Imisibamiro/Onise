@@ -26,7 +26,13 @@
    "tenant": "cabrini",
    "wd": "wd3",
    "site": "Cabrini",
-   "color": null
+   "color": null,
+   "contactKind": "general",
+   "contactEmail": "askhr@cabrini.com.au",
+   "contactPhone": "",
+   "contactUrl": "https://www.cabrini.com.au/careers",
+   "contactQuote": "Would you like to find out more about current opportunities at Cabrini? Email us at askhr@cabrini.com.au",
+   "contactChecked": "2026-12-03"
   },
   {
    "name": "HammondCare",
