@@ -1,0 +1,13 @@
+{
+  "_about": "Canadian employer careers feeds read by fetch_country.py ca. Each entry was test-read with its feed reader on 2026-12-03 and returned 3 or more nursing jobs located in Canada. 'state' is the home province, used only when a job's location does not name one.",
+  "employers": [
+    {"name": "Scarborough Health Network", "kind": "Hospital", "ats": "workday", "tenant": "shn", "wd": "wd10", "site": "SHN_External_Career_Site", "color": null, "state": "ON"},
+    {"name": "Medavie Health Services", "kind": "Employer", "ats": "workday", "tenant": "medaviehs", "wd": "wd10", "site": "Medavie_External", "color": null},
+    {"name": "Saskatchewan Health Authority", "kind": "Hospital", "ats": "oracle", "host": "emqk.fa.ca3.oraclecloud.com", "site": "CX_1001", "color": null, "state": "SK"},
+    {"name": "Trillium Health Partners", "kind": "Hospital", "ats": "oracle", "host": "iadyup.fa.ocs.oraclecloud.com", "site": "CX_4001", "color": null, "state": "ON"},
+    {"name": "William Osler Health System", "kind": "Hospital", "ats": "smartrecruiters", "token": "WilliamOslerHealthSystem1", "color": null, "state": "ON"},
+    {"name": "University Health Network", "kind": "Academic hospital", "ats": "smartrecruiters", "token": "UniversityHealthNetwork", "color": null, "state": "ON"},
+    {"name": "Vancouver Coastal Health", "kind": "Hospital", "ats": "icims", "host": "careers-vch.icims.com", "color": null, "state": "BC"},
+    {"name": "Humber River Health", "kind": "Hospital", "ats": "icims", "host": "careersen-hrrh.icims.com", "color": null, "state": "ON"}
+  ]
+}

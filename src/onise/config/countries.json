@@ -1,0 +1,428 @@
+{
+ "_note": "One entry per country the site covers. 'site' is injected into that country's page as window.COUNTRY (build_site.py); 'copy' fills {{placeholders}} in index.html's per-country blocks; 'pipeline' is read by the fetchers. The US entry only names what the US page already hardcodes, so the US page stays exactly as it is.",
+ "us": {
+  "site": {
+   "code": "us",
+   "name": "United States",
+   "the": "the US",
+   "short": "US",
+   "path": "/"
+  },
+  "copy": {},
+  "pipeline": {},
+  "compare": {
+   "regulator": "Each state's board of nursing. You need a licence in every state where you work.",
+   "exam": "NCLEX-RN, which you can sit in many countries",
+   "english": "IELTS, OET or TOEFL, for the VisaScreen certificate",
+   "visa": "Nurse green card (EB-3). Your employer files it, and you arrive as a permanent resident.",
+   "pr": "From the day you arrive. The wait before moving is often 1 to 3 years, and depends on your country of birth.",
+   "family": "Your spouse and children under 21 get green cards with you.",
+   "aides": "Rarely sponsored."
+  }
+ },
+ "uk": {
+  "site": {
+   "code": "uk",
+   "name": "United Kingdom",
+   "the": "the UK",
+   "short": "UK",
+   "path": "/uk/",
+   "locale": "en-GB",
+   "currency": "GBP",
+   "sym": "£",
+   "hours": 1950,
+   "regionWord": "nation",
+   "regionsWord": "nations",
+   "allRegions": "All of the UK",
+   "regions": {
+    "ENG": "England",
+    "SCT": "Scotland",
+    "WLS": "Wales",
+    "NIR": "Northern Ireland"
+   },
+   "nurseRoute": "Health and Care Worker visa",
+   "routeShort": "Health and Care visa",
+   "routes": [
+    "Health and Care Worker visa",
+    "Skilled Worker visa"
+   ],
+   "licensePerk": "NMC or registration costs paid",
+   "evidence": "the Home Office register of licensed sponsors",
+   "payOptions": [
+    25000,
+    30000,
+    35000,
+    40000,
+    50000
+   ],
+   "checklist": [
+    [
+     "Check you're eligible with the NMC",
+     "Apply online to the Nursing and Midwifery Council with your identity, qualification and registration documents. The evaluation fee is £167."
+    ],
+    [
+     "English test",
+     "IELTS Academic (7 in listening, reading and speaking, 6.5 in writing) or OET (B, with C+ in writing). They are the only two tests the NMC accepts, and scores last 2 years. If you trained in a majority English-speaking country, you may be able to skip the test by sending a transcript showing your course was taught in English: the NMC decides each case."
+    ],
+    [
+     "CBT exam",
+     "The computer-based test (numeracy and clinical knowledge), at Pearson VUE centres in most countries. It costs £83."
+    ],
+    [
+     "Job offer and certificate of sponsorship",
+     "A licensed employer offers you a job and gives you a certificate of sponsorship. Many NHS trusts hire overseas nurses before the OSCE and train them for it."
+    ],
+    [
+     "Health and Care Worker visa",
+     "£324 for up to 3 years or £628 for longer, with no immigration health surcharge. A decision usually takes about 3 weeks."
+    ],
+    [
+     "OSCE in the UK",
+     "The practical exam, held only in the UK (Northampton, Ulster or Leeds). It costs £794, and your employer usually prepares you for it."
+    ],
+    [
+     "NMC registration and PIN",
+     "Pay the £182 registration fee. Your NMC PIN lets you work as a registered nurse anywhere in the UK."
+    ]
+   ],
+   "casual": "Bank",
+   "evidenceShort": "Home Office register of licensed sponsors",
+   "noRecord": "We couldn't find this employer on the Home Office register of licensed sponsors, and the ad doesn't mention sponsorship. Ask them directly before you apply.",
+   "checkNote": "From the Home Office register of licensed sponsors, the job ad itself, and employers' own international recruitment pages.",
+   "price": "US$5",
+   "yesRecord": "This employer is licensed to sponsor visas",
+   "checklistSrc": "NMC fees total £1,226 if you pass each exam first time. Sources: <a href=\"https://www.nmc.org.uk/registration/joining-the-register/register-nurse-midwife/trained-outside-uk/how-to-guide/\" target=\"_blank\" rel=\"noopener\">NMC guide for nurses trained outside the UK</a> and <a href=\"https://www.gov.uk/health-care-worker-visa\" target=\"_blank\" rel=\"noopener\">gov.uk Health and Care Worker visa</a>, checked December 2026. Care worker and senior care worker visas closed to new applicants from abroad on 22 July 2025, and healthcare assistant jobs can rarely be sponsored, so the UK site lists registered nurse jobs only. Settlement rules are changing (the government plans a longer usual wait than 5 years): check <a href=\"https://www.gov.uk/government/consultations/earned-settlement\" target=\"_blank\" rel=\"noopener\">gov.uk</a> before you plan.",
+   "scamSrc": "It's illegal for a UK-based recruitment agency to charge you a fee for finding you work, and your employer must pay its own sponsor licence and certificate of sponsorship costs. Report a Great Britain agency that charges you to eas@businessandtrade.gov.uk. Check any employer on the <a href=\"https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers\" target=\"_blank\" rel=\"noopener\">Home Office register of licensed sponsors</a>. Source: <a href=\"https://www.gov.uk/government/publications/applying-for-health-and-social-care-jobs-in-the-uk-from-abroad/part-1-applying-for-health-and-social-care-jobs-in-the-uk-from-abroad\" target=\"_blank\" rel=\"noopener\">gov.uk</a>.",
+   "englishExempt": [
+    "Australia",
+    "Canada",
+    "Guyana",
+    "Ireland",
+    "Jamaica",
+    "New Zealand",
+    "Trinidad and Tobago"
+   ],
+   "countryNote": "If your country is on the WHO health workforce safeguards list (the \"red list\" in England's code of practice), UK employers and agencies can't actively recruit there, but you can still apply yourself to jobs advertised here.",
+   "countryNotes": {
+    "Nigeria": "Nigeria is on the red list in England's code of practice for international recruitment (based on the WHO health workforce safeguards list), so employers and agencies can't actively recruit there. You can still apply yourself to jobs advertised here.",
+    "Ghana": "Ghana is on the red list in England's code of practice for international recruitment (based on the WHO health workforce safeguards list), so employers and agencies can't actively recruit there. You can still apply yourself to jobs advertised here."
+   }
+  },
+  "copy": {
+   "title": "Sponsored Nurse UK",
+   "eyebrow": "For nurses trained outside the UK",
+   "h1a": "UK nursing jobs that",
+   "h1b": "sponsor your visa.",
+   "promise": "Each listing is checked against the Home Office register of licensed sponsors, so you can see which employers can bring you over.",
+   "searchHint": "Mental health, band 5, London, theatres…",
+   "quickLicense": "NMC costs paid",
+   "regulator": "the NMC (Nursing and Midwifery Council)",
+   "footLine": "UK nursing jobs that sponsor your visa. For nurses trained outside the UK.",
+   "priceYear": "US$40"
+  },
+  "pipeline": {
+   "indeed_country": "uk",
+   "location": "United Kingdom",
+   "terms": [
+    "!nurse visa sponsorship",
+    "!certificate of sponsorship nurse",
+    "!overseas nurse",
+    "staff nurse",
+    "registered nurse",
+    "band 5 nurse",
+    "band 6 nurse",
+    "mental health nurse",
+    "theatre nurse",
+    "paediatric nurse",
+    "care home nurse",
+    "ward sister",
+    "critical care nurse",
+    "community nurse",
+    "district nurse",
+    "learning disability nurse",
+    "emergency department nurse",
+    "oncology nurse"
+   ],
+   "feed_queries": [
+    "nurse",
+    "nursing"
+   ]
+  },
+  "compare": {
+   "regulator": "The NMC. One registration covers England, Scotland, Wales and Northern Ireland.",
+   "exam": "CBT (computer test, in many countries), then the OSCE in the UK",
+   "english": "IELTS Academic or OET",
+   "visa": "Health and Care Worker visa: £324 for up to 3 years or £628 for longer, with no health surcharge.",
+   "pr": "Settlement after 5 years under today's rules. The government plans a longer wait for many workers: check gov.uk.",
+   "family": "Your partner and children can apply to join you.",
+   "aides": "The care worker visa closed to new applicants from abroad on 22 July 2025."
+  }
+ },
+ "ca": {
+  "site": {
+   "code": "ca",
+   "name": "Canada",
+   "the": "Canada",
+   "short": "Canada",
+   "path": "/ca/",
+   "locale": "en-CA",
+   "currency": "CAD",
+   "sym": "C$",
+   "hours": 1950,
+   "regionWord": "province",
+   "regionsWord": "provinces",
+   "allRegions": "All provinces",
+   "regions": {
+    "AB": "Alberta",
+    "BC": "British Columbia",
+    "MB": "Manitoba",
+    "NB": "New Brunswick",
+    "NL": "Newfoundland and Labrador",
+    "NS": "Nova Scotia",
+    "NT": "Northwest Territories",
+    "NU": "Nunavut",
+    "ON": "Ontario",
+    "PE": "Prince Edward Island",
+    "QC": "Quebec",
+    "SK": "Saskatchewan",
+    "YT": "Yukon"
+   },
+   "nurseRoute": "Work permit (LMIA)",
+   "routeShort": "LMIA work permit",
+   "routes": [
+    "Work permit (LMIA)",
+    "Provincial nominee",
+    "Express Entry"
+   ],
+   "licensePerk": "Registration or exam costs paid",
+   "evidence": "the government's list of employers approved to hire foreign workers (LMIA)",
+   "payOptions": [
+    60000,
+    75000,
+    90000,
+    105000,
+    120000
+   ],
+   "checklist": [
+    [
+     "Credentials check (NNAS)",
+     "Most provinces outside Quebec start with the National Nursing Assessment Service, which costs CAD 750. Quebec and the territories don't use it, and British Columbia uses its own assessor (Inspire). Check your regulator and nnas.ca before you pay."
+    ],
+    [
+     "English test",
+     "Usually IELTS Academic (7 overall; 7 in listening and speaking, 6.5 in reading and writing) or CELBAN. Some regulators waive the test if your nursing course was taught in English or you recently worked as a nurse in English. Each province sets its own rules, and Quebec requires French."
+    ],
+    [
+     "Apply to a provincial regulator",
+     "Nurses register one province at a time: CNO in Ontario, BCCNM in British Columbia, CRNA in Alberta, and so on. Pick the province where you want to work."
+    ],
+    [
+     "NCLEX-RN or REx-PN exam",
+     "Registered nurses take the NCLEX-RN: CAD 360 to register, plus CAD 150 if you sit it outside Canada and the US. From 1 February 2027 the registration fee is CAD 570, and the CAD 150 stays the same. Practical nurses in Ontario take the REx-PN."
+    ],
+    [
+     "Job offer",
+     "Look for employers approved to hire foreign workers (a positive LMIA) or health employers in a provincial nominee stream. The employer pays the LMIA fee and can't charge you for it."
+    ],
+    [
+     "Work permit or permanent residence",
+     "An LMIA job offer leads to a work permit (CAD 155). The Express Entry healthcare category and provincial health streams lead to permanent residence."
+    ],
+    [
+     "Provincial licence",
+     "Finish any jurisprudence exam or competence assessment your regulator asks for, then get your licence. Moving to another province means registering again."
+    ]
+   ],
+   "casual": "Casual",
+   "evidenceShort": "Government of Canada data on employers approved to hire foreign workers (LMIA)",
+   "noRecord": "We found no approval for this employer to hire foreign workers (LMIA), and the ad doesn't mention sponsorship. Ask them directly before you apply.",
+   "checkNote": "From Government of Canada data on employers approved to hire foreign workers (LMIA), the job ad itself, and employers' own international recruitment pages.",
+   "price": "US$5",
+   "yesRecord": "This employer has been approved to hire foreign workers",
+   "checklistSrc": "Sources: <a href=\"https://www.nnas.ca/fees/\" target=\"_blank\" rel=\"noopener\">NNAS fees</a>, <a href=\"https://www.nclex.com/fees-payment.page\" target=\"_blank\" rel=\"noopener\">NCLEX fees</a>, <a href=\"https://www.canada.ca/en/employment-social-development/services/foreign-workers/median-wage/high/requirements.html\" target=\"_blank\" rel=\"noopener\">ESDC LMIA requirements</a> and <a href=\"https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html\" target=\"_blank\" rel=\"noopener\">IRCC Express Entry categories</a>, checked December 2026. Rules differ by province, and Quebec has its own exam, French requirement and immigration system.",
+   "scamSrc": "Under LMIA rules, employers and their recruiters can't charge you or take back recruitment fees. Never pay up front for a job, an LMIA or a visa. Report fraud to the Canadian Anti-Fraud Centre (1-888-495-8501) or <a href=\"https://www.canada.ca/en/immigration-refugees-citizenship/services/protect-fraud.html\" target=\"_blank\" rel=\"noopener\">IRCC</a>. Nursing regulators warn that people offering to file your NNAS or college application for you are scams. Sources: <a href=\"https://www.canada.ca/en/employment-social-development/services/foreign-workers/median-wage/low/requirements.html\" target=\"_blank\" rel=\"noopener\">ESDC</a>, <a href=\"https://antifraudcentre-centreantifraude.ca/scams-fraudes/job-emploi-eng.htm\" target=\"_blank\" rel=\"noopener\">Canadian Anti-Fraud Centre</a>.",
+   "englishExempt": [],
+   "countryNote": ""
+  },
+  "copy": {
+   "title": "Sponsored Nurse Canada",
+   "eyebrow": "For nurses trained outside Canada",
+   "h1a": "Canadian nursing jobs that",
+   "h1b": "hire nurses from abroad.",
+   "promise": "Each listing is checked against the government's list of employers approved to hire foreign workers, so you can see who can bring you over.",
+   "searchHint": "ICU, Alberta, long-term care, Toronto…",
+   "quickLicense": "Exam or licence costs paid",
+   "regulator": "the nursing regulator in your province",
+   "footLine": "Canadian nursing jobs open to nurses trained abroad.",
+   "priceYear": "US$40"
+  },
+  "pipeline": {
+   "indeed_country": "canada",
+   "location": "Canada",
+   "terms": [
+    "!registered nurse LMIA",
+    "!internationally educated nurse",
+    "!nurse work permit",
+    "registered nurse",
+    "registered practical nurse",
+    "licensed practical nurse",
+    "infirmière",
+    "personal support worker",
+    "health care aide",
+    "registered psychiatric nurse",
+    "long term care nurse",
+    "critical care nurse",
+    "emergency nurse",
+    "operating room nurse"
+   ],
+   "feed_queries": [
+    "nurse",
+    "nursing",
+    "infirmier",
+    "practical nurse",
+    "care aide"
+   ]
+  },
+  "compare": {
+   "regulator": "A regulator in each province. Registering in another province means applying again.",
+   "exam": "NCLEX-RN for registered nurses; REx-PN for practical nurses in Ontario",
+   "english": "Usually IELTS Academic or CELBAN, set by each province. Quebec requires French.",
+   "visa": "A work permit with an LMIA job offer, or a provincial nominee stream for health workers.",
+   "pr": "Through the Express Entry healthcare category or a provincial health stream.",
+   "family": "Your spouse may get an open work permit, depending on your job.",
+   "aides": "Several routes include care aides, such as the Express Entry healthcare category and some provincial streams."
+  }
+ },
+ "au": {
+  "site": {
+   "code": "au",
+   "name": "Australia",
+   "the": "Australia",
+   "short": "Australia",
+   "path": "/au/",
+   "locale": "en-AU",
+   "currency": "AUD",
+   "sym": "A$",
+   "hours": 1976,
+   "regionWord": "state",
+   "regionsWord": "states",
+   "allRegions": "All states",
+   "regions": {
+    "NSW": "New South Wales",
+    "VIC": "Victoria",
+    "QLD": "Queensland",
+    "WA": "Western Australia",
+    "SA": "South Australia",
+    "TAS": "Tasmania",
+    "ACT": "Australian Capital Territory",
+    "NT": "Northern Territory"
+   },
+   "nurseRoute": "Employer-sponsored visa",
+   "routeShort": "Employer visa",
+   "routes": [
+    "Employer-sponsored visa",
+    "Skilled independent visa",
+    "State nominated visa"
+   ],
+   "licensePerk": "AHPRA or registration costs paid",
+   "evidence": "what the employer says in its own ads and recruitment pages (Australia has no public list of sponsors)",
+   "payOptions": [
+    70000,
+    85000,
+    100000,
+    115000,
+    130000
+   ],
+   "checklist": [
+    [
+     "Self-check with the NMBA",
+     "The Nursing and Midwifery Board's online self-check tells you which pathway you're on. Nurses registered and practising in an NMBA-approved comparable country (the list includes the UK, Ireland, the US, Singapore and Spain) may get a faster, streamlined route."
+    ],
+    [
+     "English test",
+     "IELTS Academic (7 overall and in listening, reading and speaking; 6.5 in writing) or OET (350 in listening and writing, 360 in reading and speaking, for tests from 23 April 2026). PTE Academic, TOEFL iBT (choose the Australia option when you book) and Cambridge C1 or C2 are also accepted; at-home tests are not. If your nursing education was in English in a country such as Canada, Ireland, New Zealand, the UK or the US, you may not need a test: Ahpra checks where and for how long you studied."
+    ],
+    [
+     "Outcomes-based assessment",
+     "Most nurses take a multiple-choice exam, then an OSCE (the practical exam) in Australia. The OSCE costs AUD 4,000."
+    ],
+    [
+     "Registration with Ahpra",
+     "Once you pass, you register with the NMBA through Ahpra. One registration covers every state and territory."
+    ],
+    [
+     "Job offer with visa sponsorship",
+     "An employer offers you a job and nominates you for a Skills in Demand (subclass 482) visa. The employer must pay the nomination costs and can't take them from your pay."
+    ],
+    [
+     "Skills assessment (ANMAC)",
+     "Some visas need an ANMAC skills assessment. It's for migration only and isn't a licence to work."
+    ],
+    [
+     "Visa and arrival",
+     "Apply for the visa your employer nominated you for. After working on a 482, you may be able to apply for permanent residence through the Employer Nomination Scheme (subclass 186)."
+    ]
+   ],
+   "casual": "Casual",
+   "evidenceShort": "the employer's own ads and recruitment pages",
+   "noRecord": "The ad doesn't mention sponsorship, and we found no page where this employer says it sponsors nurses. Ask them directly before you apply.",
+   "checkNote": "From the job ad itself and employers' own international recruitment pages. Australia doesn't publish a list of sponsors.",
+   "price": "US$5",
+   "yesRecord": "This employer says it sponsors nurses",
+   "checklistSrc": "Sources: <a href=\"https://www.ahpra.gov.au/Registration/Registration-Standards/English-language-skills/Accepted-English-language-tests\" target=\"_blank\" rel=\"noopener\">Ahpra accepted English tests</a>, <a href=\"https://www.nursingmidwiferyboard.gov.au/Accreditation/IQNM/Before-you-apply.aspx\" target=\"_blank\" rel=\"noopener\">NMBA: before you apply</a>, <a href=\"https://www.nursingmidwiferyboard.gov.au/Registration-and-Endorsement/Fees.aspx\" target=\"_blank\" rel=\"noopener\">NMBA fees</a> and <a href=\"https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skills-in-demand-visa-subclass-482/core-skills-stream\" target=\"_blank\" rel=\"noopener\">Home Affairs: Skills in Demand visa</a>, checked December 2026. Visa fees and salary thresholds change over time, so check Home Affairs before you apply.",
+   "scamSrc": "Employers can't make you pay for your sponsorship or recruitment, or take those costs from your pay. Being asked to pay an employer for sponsorship is a scam warning sign. Report it anonymously through Border Watch, and check any nurse or employer claim on the <a href=\"https://www.ahpra.gov.au/Registration/Registers-of-Practitioners.aspx\" target=\"_blank\" rel=\"noopener\">Ahpra register</a>. Sources: <a href=\"https://immi.homeaffairs.gov.au/help-support/visa-scams\" target=\"_blank\" rel=\"noopener\">Home Affairs visa scams</a>, <a href=\"https://immi.homeaffairs.gov.au/visas/employing-and-sponsoring-someone/sponsoring-workers/learn-about-sponsoring/cost-of-sponsoring\" target=\"_blank\" rel=\"noopener\">Home Affairs: cost of sponsoring</a>.",
+   "englishExempt": [
+    "Canada",
+    "Ireland",
+    "New Zealand",
+    "United Kingdom"
+   ],
+   "countryNote": ""
+  },
+  "copy": {
+   "title": "Sponsored Nurse Australia",
+   "eyebrow": "For nurses trained outside Australia",
+   "h1a": "Australian nursing jobs that",
+   "h1b": "sponsor your visa.",
+   "promise": "Each listing is read for sponsorship, and employers that say they sponsor nurses are marked, so you can see who can bring you over.",
+   "searchHint": "Aged care, ICU, Queensland, Perth…",
+   "quickLicense": "AHPRA costs paid",
+   "regulator": "AHPRA and the Nursing and Midwifery Board of Australia",
+   "footLine": "Australian nursing jobs that sponsor your visa. For nurses trained outside Australia.",
+   "priceYear": "US$40"
+  },
+  "pipeline": {
+   "indeed_country": "australia",
+   "location": "Australia",
+   "terms": [
+    "!registered nurse visa sponsorship",
+    "!nurse 482 visa",
+    "!overseas nurse",
+    "registered nurse",
+    "enrolled nurse",
+    "aged care registered nurse",
+    "mental health nurse",
+    "theatre nurse",
+    "ICU nurse",
+    "emergency nurse",
+    "clinical nurse",
+    "remote area nurse",
+    "assistant in nursing",
+    "paediatric nurse"
+   ],
+   "feed_queries": [
+    "nurse",
+    "nursing"
+   ]
+  },
+  "compare": {
+   "regulator": "The NMBA, through Ahpra. One registration covers every state and territory.",
+   "exam": "A multiple-choice exam, then an OSCE in Australia, unless you qualify for the streamlined route",
+   "english": "IELTS Academic or OET; PTE Academic, TOEFL iBT and Cambridge are also accepted",
+   "visa": "Skills in Demand visa (subclass 482), with your employer as sponsor.",
+   "pr": "Usually through the Employer Nomination Scheme (subclass 186) after working on a 482.",
+   "family": "Your partner and children can be included in your visa.",
+   "aides": "Aged care workers can be sponsored through the aged care industry labour agreement."
+  }
+ }
+}

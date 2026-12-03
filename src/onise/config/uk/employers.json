@@ -1,0 +1,36 @@
+{
+ "_about": "UK employer careers feeds read by fetch_country.py uk. Each entry was test-read with its feed reader on 2026-12-03 and returned 3 or more nursing jobs located in the UK. Names are the ones that match the Home Office sponsor register.",
+ "employers": [
+  {
+   "name": "HCA Healthcare UK",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "hcahealthcare",
+   "wd": "wd3",
+   "site": "hcacareers",
+   "color": null
+  },
+  {
+   "name": "Ramsay Health Care UK",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "ramsayhealthcare",
+   "wd": "wd3",
+   "site": "Ramsay_Careers",
+   "color": null,
+   "aka": [
+    "Ramsay Health Care",
+    "Ramsay Health Care U.K.",
+    "Ramsay Healthcare"
+   ]
+  },
+  {
+   "name": "Spire Healthcare",
+   "kind": "Private company",
+   "ats": "oracle",
+   "host": "elij.fa.em2.oraclecloud.com",
+   "site": "CX",
+   "color": null
+  }
+ ]
+}

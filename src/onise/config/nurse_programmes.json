@@ -1,0 +1,11 @@
+{
+ "_about": "Employers whose OWN website states they sponsor international nurses. Keys are employer names as they appear in visa filings/job ads (matched as a prefix). Verified 2026-10-25; re-check yearly.",
+ "programmes": {
+  "ADVENTHEALTH": "https://jobs.adventhealth.com/international/",
+  "ADVENTIST HEALTH SYSTEM SUNBELT": "https://jobs.adventhealth.com/international/",
+  "AVANT HEALTHCARE PROFESSIONALS": "https://avanthealthcare.com/international-candidates-start-here/",
+  "CONEXUS MEDSTAFF": "https://www.conexusmedstaff.com/international-nurses",
+  "FRESENIUS": "https://jobs.freseniusmedicalcare.com/international-registered-nurse-visa-sponsorship/job/79C3B52234A812B9FA7BF5BA4CF90AEE",
+  "MAYO CLINIC": "https://jobs.mayoclinic.org/internationalrn"
+ }
+}

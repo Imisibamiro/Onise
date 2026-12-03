@@ -1,0 +1,516 @@
+{
+ "_about": "Visa filing names that start with a configured employer's match name but say more, checked by a person (2026-12-03). 'accept' = the same organisation, counted as its evidence. 'reject' = a different organisation. A filing name that is in neither list is not counted until it's reviewed; gate.py lists them in data/audit.json under 'unreviewed_filings'. Exact name matches and names that only add place words ('... OF NEW ENGLAND', '... WASHINGTON') need no review.",
+ "employers": {
+  "Cleveland Clinic": {
+   "accept": [
+    "CLEVELAND CLINIC FLORIDA",
+    "CLEVELAND CLINIC FOUNDATION",
+    "CLEVELAND CLINIC WESTON HOSPITAL NONPROFIT"
+   ],
+   "reject": []
+  },
+  "Ochsner Health": {
+   "accept": [
+    "OCHSNER CLINIC FOUNDATION",
+    "OCHSNER LSU HEALTH SYSTEM OF NORTH LOUISIANA"
+   ],
+   "reject": []
+  },
+  "Houston Methodist": {
+   "accept": [
+    "HOUSTON METHODIST SPECIALTY PHYSICIANS",
+    "METHODIST HOSPITAL RESEARCH IN",
+    "METHODIST HOSPITAL RESEARCH INSTITUTE"
+   ],
+   "reject": [
+    "METHODIST HOSPITAL LEVELLAND"
+   ]
+  },
+  "PATH": {
+   "accept": [],
+   "reject": [
+    "PATH CCM",
+    "PATH ROBOTICS"
+   ]
+  },
+  "IQVIA": {
+   "accept": [
+    "IQVIA DIGITAL",
+    "IQVIA LABORATORIES",
+    "IQVIA RDS"
+   ],
+   "reject": []
+  },
+  "Thermo Fisher (PPD)": {
+   "accept": [
+    "PPD DEVELOPMENT L P",
+    "PPD DEVELOPMENT LP"
+   ],
+   "reject": []
+  },
+  "Fortrea": {
+   "accept": [
+    "FORTREA F K A LABCORP DRUG DEVELOPMENT"
+   ],
+   "reject": []
+  },
+  "Intermountain Health": {
+   "accept": [
+    "INTERMOUNTAIN HEALTH HOMECARE DENVER"
+   ],
+   "reject": []
+  },
+  "Advocate Health": {
+   "accept": [
+    "ADVOCATE HEALTH AND HOSPITALS",
+    "CHARLOTTE MECKLENBURG HOSPITAL AUTHORITY D B A ATRIUM HEALTH"
+   ],
+   "reject": []
+  },
+  "Sanford Health": {
+   "accept": [
+    "SANFORD BISMARCK",
+    "SANFORD CLINIC",
+    "SANFORD CLINIC NORTH",
+    "SANFORD HEALTH",
+    "SANFORD RESEARCH",
+    "SANFORD SCHOOL OF MEDICINE OF",
+    "SANFORD SCHOOL OF MEDICINE OF UNIV OF SD RESIDENCY"
+   ],
+   "reject": [
+    "SANFORD BURNHAM PREBYS MEDICAL DIS",
+    "SANFORD BURNHAM PREBYS MEDICAL DISCOVERY INSTITUTE"
+   ]
+  },
+  "Wellstar Health System": {
+   "accept": [
+    "WELLSTAR COBB MEDICAL CENTER",
+    "WELLSTAR DOUGLAS MEDICAL CENTER",
+    "WELLSTAR KENNESTONE REGIONAL MEDICAL CENTER",
+    "WELLSTAR MCG HEALTH",
+    "WELLSTAR MEDICAL GROUP",
+    "WELLSTAR NORTH FULTON MEDICAL CENTER",
+    "WELLSTAR PAULDING MEDICAL CENTER",
+    "WELLSTAR SPALDING REGIONAL MEDICAL CENTER",
+    "WELLSTAR WEST GEORGIA MEDICAL CENTER",
+    "WELLSTAR WINDY HILL"
+   ],
+   "reject": []
+  },
+  "Boston Medical Center": {
+   "accept": [
+    "BOSTON MEDICAL CENTER HEALTH PLAN"
+   ],
+   "reject": []
+  },
+  "Bon Secours": {
+   "accept": [
+    "BON SECOURS MERCY HEALTH",
+    "BON SECOURS ST FRANCIS XAVIER HOSPITAL"
+   ],
+   "reject": []
+  },
+  "Avera Health": {
+   "accept": [
+    "AVERA EUREKA HEALTH CARE CENTER",
+    "AVERA HEALTH",
+    "AVERA HOLY FAMILY",
+    "AVERA HOLY FAMILY HOSPITAL",
+    "AVERA MCKENNAN",
+    "AVERA MISSOURI RIVER HEALTH CENTER GETTYSBURG SD",
+    "AVERA QUEEN OF PEACE",
+    "AVERA SACRED HEART HOSPITAL",
+    "AVERA ST ANTHONY S HOSPITAL",
+    "AVERA ST BENEDICT HEALTH CENTER",
+    "AVERA ST LUKES",
+    "AVERA ST MARY S"
+   ],
+   "reject": []
+  },
+  "Health Research Inc": {
+   "accept": [
+    "HEALTH RESEARCH ROSWELL PARK D",
+    "HEALTH RESEARCH ROSWELL PARK DIVISION"
+   ],
+   "reject": []
+  },
+  "ICON": {
+   "accept": [
+    "ICON CLINICAL RESEARCH"
+   ],
+   "reject": [
+    "ICON HEALTH SERVICES",
+    "ICON ITGROUP",
+    "ICON SOLUTIONS",
+    "ICON TECHNOLOGIES"
+   ]
+  },
+  "Lurie Children's Hospital": {
+   "accept": [
+    "LURIE CHILDREN S MEDICAL GROUP"
+   ],
+   "reject": []
+  },
+  "UVM Health Network": {
+   "accept": [
+    "UNIVERSITY OF VERMONT HEALTH NETWORK ALICE HYDE MEDICAL CENTER",
+    "UNIVERSITY OF VERMONT HEALTH NETWORK CENTRAL VERMONT MEDICAL CENTER",
+    "UNIVERSITY OF VERMONT HEALTH NETWORK CHAMPLAIN VALLEY PHYSICIANS HOSPITAL",
+    "UNIVERSITY OF VERMONT HEALTH NETWORK MEDICAL GROUP",
+    "UNIVERSITY OF VERMONT HEALTH NETWORK UNIVERSITY OF VERMONT MEDICAL CENTER"
+   ],
+   "reject": []
+  },
+  "WVU Medicine": {
+   "accept": [
+    "WEST VIRGINIA UNIVERSITY HOSPITALS"
+   ],
+   "reject": [
+    "WEST VIRGINIA UNIVERSITY RESEARCH"
+   ]
+  },
+  "Medical College of Wisconsin": {
+   "accept": [
+    "MEDICAL COLLEGE OF WISCONSIN AFFIL",
+    "MEDICAL COLLEGE OF WISCONSIN AFFILIATED HOSPITALS"
+   ],
+   "reject": []
+  },
+  "Syneos Health": {
+   "accept": [
+    "SYNEOS HEALTH US"
+   ],
+   "reject": []
+  },
+  "AdventHealth": {
+   "accept": [
+    "ADVENTHEALTH POLK NORTH",
+    "ADVENTHEALTH POLK SOUTH",
+    "ADVENTHEALTH RANSOM MEMORIAL",
+    "ADVENTHEALTH RIVERVIEW",
+    "ADVENTHEALTH SOUTH OVERLAND PARK",
+    "ADVENTHEALTH SYSTEM SUNBELT",
+    "ADVENTIST HEALTH SYSTEM SUNBELT HE",
+    "ADVENTIST HEALTH SYSTEM SUNBELT HEALTHCARE",
+    "ADVENTIST HEALTH SYSTEM SUNBELT IN"
+   ],
+   "reject": []
+  },
+  "Orlando Health": {
+   "accept": [
+    "ORLANDO HEALTH MEDICAL GROUP"
+   ],
+   "reject": []
+  },
+  "OhioHealth": {
+   "accept": [
+    "OHIOHEALTH PHYSICIAN GROUP"
+   ],
+   "reject": []
+  },
+  "Fresenius Kidney Care": {
+   "accept": [
+    "FRESENIUS MEDICAL CARE HOLDINGS",
+    "FRESENIUS USA MARKETING A FRES",
+    "FRESENIUS USA MARKETING A FRESENIUS MEDICAL CARE"
+   ],
+   "reject": [
+    "FRESENIUS KABI USA"
+   ]
+  },
+  "Option Care Health": {
+   "accept": [
+    "OPTION CARE ENTERPRISES"
+   ],
+   "reject": []
+  },
+  "Accredo (Cigna)": {
+   "accept": [
+    "CIGNA EVERNORTH SERVICES",
+    "CIGNA HEALTH AND LIFE INSURANCE",
+    "EVERNORTH ENTERPRISE SERVICES",
+    "EVERNORTH SALES OPERATIONS"
+   ],
+   "reject": []
+  },
+  "Elevance Health": {
+   "accept": [
+    "ELEVANCE HEALTH COMPANIES",
+    "ELEVANCE HEALTH FKA ANTHEM"
+   ],
+   "reject": []
+  },
+  "AMN Healthcare": {
+   "accept": [
+    "O GRADY PEYTON INTERNATIONAL"
+   ],
+   "reject": []
+  },
+  "Moderna": {
+   "accept": [
+    "MODERNA SERVICES"
+   ],
+   "reject": []
+  },
+  "Worldwide Clinical Trials": {
+   "accept": [
+    "WORLDWIDE CLINICAL TRIALS EARLY PHASE SERVICES",
+    "WORLDWIDE CLINICAL TRIALS HOLDINGS"
+   ],
+   "reject": []
+  },
+  "ABBVIE INC.": {
+   "accept": [
+    "ABBVIE BIORESEARCH CENTER",
+    "ABBVIE BIOTHERAPEUTICS",
+    "ABBVIE ENDOCRINOLOGY",
+    "ABBVIE US"
+   ],
+   "reject": []
+  },
+  "Amazon": {
+   "accept": [
+    "AMAZON ADVERTISING",
+    "AMAZON COM SERVICES",
+    "AMAZON DATA SERVICES",
+    "AMAZON DEVELOPMENT CENTER U S",
+    "AMAZON KUIPER MANUFACTURING ENTERPRISES",
+    "AMAZON MEDIA VENTURE",
+    "AMAZON PAYMENTS",
+    "AMAZON SERVICES",
+    "AMAZON STUDIOS",
+    "AMAZON WEB SERVICES",
+    "AMAZON WEB SERVICES PUERTO RICO"
+   ],
+   "reject": []
+  },
+  "Tyson Foods": {
+   "accept": [
+    "TYSON FOODS"
+   ],
+   "reject": []
+  },
+  "Johnson & Johnson": {
+   "accept": [
+    "DEPUY SYNTHES SALES",
+    "ETHICON ENDO SURGERY",
+    "JANSSEN GLOBAL SERVICES",
+    "JANSSEN PHARMACEUTICALS",
+    "JANSSEN RESEARCH AND DEVELOPMENT",
+    "JANSSEN RESEARCH DEVELOPMENT",
+    "JANSSEN SCIENTIFIC AFFAIRS",
+    "JANSSEN SUPPLY GROUP",
+    "JOHNSON AND JOHNSON SERVICES",
+    "JOHNSON AND JOHNSON SURGICAL VISION",
+    "JOHNSON AND JOHNSON VISION CARE"
+   ],
+   "reject": []
+  },
+  "Shell": {
+   "accept": [
+    "SHELL INFORMATION TECHNOLOGY INTERNATIONAL"
+   ],
+   "reject": []
+  },
+  "Marathon Petroleum": {
+   "accept": [
+    "MARATHON PETROLEUM LP"
+   ],
+   "reject": []
+  },
+  "Emory Healthcare": {
+   "accept": [
+    "EMORY UNIVERSITY HOSPITAL MIDTOWN"
+   ],
+   "reject": []
+  },
+  "University of Chicago": {
+   "accept": [
+    "UNIVERSITY OF CHICAGO MEDICAL CENTER"
+   ],
+   "reject": []
+  },
+  "Guthrie": {
+   "accept": [
+    "GUTHRIE MEDICAL GROUP P C"
+   ],
+   "reject": []
+  },
+  "Mount Sinai Health System": {
+   "accept": [
+    "MOUNT SINAI BETH ISRAEL A K A BETH"
+   ],
+   "reject": [
+    "MOUNT SINAI HOSPITAL MEDICAL CENTER OF CHICAGO"
+   ]
+  },
+  "Baylor Scott & White Health": {
+   "accept": [
+    "BAYLOR SCOTT AND WHITE HEALTH"
+   ],
+   "reject": []
+  },
+  "Memorial Hermann": {
+   "accept": [
+    "MEMORIAL HERMANN HEALTH SYSTEM"
+   ],
+   "reject": []
+  },
+  "Corewell Health": {
+   "accept": [
+    "COREWELL HEALTH FORMERLY SPECTRUM HEALTH"
+   ],
+   "reject": []
+  }
+ },
+ "search_employers": {
+  "Geisinger": [
+   "GEISINGER CLINIC",
+   "GEISINGER COMMONWEALTH SCHOOL OF MEDICINE",
+   "GEISINGER COMMUNITY MEDICAL CENTER",
+   "GEISINGER ENCOMPASS HEALTH LIMITED LIABILITY",
+   "GEISINGER HEALTH PLAN",
+   "GEISINGER LEWISTOWN HOSPITAL",
+   "GEISINGER MEDICAL CENTER",
+   "GEISINGER SYSTEM SERVICES",
+   "GEISINGER WYOMING VALLEY MEDICAL CENTER"
+  ],
+  "SSM Health": [
+   "SSM HEALTH BUSINESSES",
+   "SSM HEALTH CARE",
+   "SSM HEALTH CARE GROUP",
+   "SSM HEALTH CARE OF OKLAHOMA",
+   "SSM HEALTH CARE OF WISCONSIN",
+   "SSM HEALTH CARE ST LOUIS"
+  ],
+  "Ascension": [
+   "ASCENSION HEALTH ALLIANCE",
+   "ASCENSION HEALTH IS",
+   "ASCENSION HEALTH IS D B A ASCE",
+   "ASCENSION HEALTH IS D B A ASCENSION TECHNOLOGIES",
+   "ASCENSION HEALTH RESOURCE AND SUPPLY MANAGEMENT GROUP",
+   "ASCENSION LOGISTICS",
+   "ASCENSION MACOMB OAKLAND HOSPITAL",
+   "ASCENSION MED GRP NORTHERN WI",
+   "ASCENSION MEDICAL GROUP MICHIGAN",
+   "ASCENSION MEDICAL GROUP NORTHERN W",
+   "ASCENSION MEDICAL GROUP SOUTHEAST",
+   "ASCENSION MEDICAL GRP MICHIGAN",
+   "ASCENSION PROVIDENCE",
+   "ASCENSION ST JOHN HOSPITAL"
+  ],
+  "UPMC": [
+   "UPMC ALTOONA",
+   "UPMC COMMUNITY MEDICINE",
+   "UPMC EAST",
+   "UPMC HAMOT",
+   "UPMC JAMESON",
+   "UPMC MAGEE WOMENS HOSPITAL",
+   "UPMC MCKEESPORT",
+   "UPMC MEDICAL EDUCATION",
+   "UPMC MERCY",
+   "UPMC PASSAVANT",
+   "UPMC PHYSICIAN OPERATIONS AND PROFESSIONAL SERVICES",
+   "UPMC PINNACLE HOSPITALS",
+   "UPMC PRESBYTERIAN SHADYSIDE",
+   "UPMC ST MARGARET",
+   "UPMC WESTERN MARYLAND",
+   "UPMC WESTERN MARYLAND HEALTH SERVICES",
+   "UPMC WILLIAMSPORT"
+  ],
+  "Henry Ford Health": [
+   "HENRY FORD HEALTH SYSTEM"
+  ],
+  "Parexel": [
+   "PAREXEL INTERNATIONAL"
+  ],
+  "Optum": [
+   "OPTUM CARE",
+   "OPTUM SERVICES",
+   "OPTUM SERVICES FKA EPISOURCE"
+  ],
+  "Hartford Healthcare": [
+   "HARTFORD HEALTHCARE",
+   "HARTFORD HEALTHCARE MEDICAL GROUP",
+   "HARTFORD HOSPITAL"
+  ],
+  "Adventist Health": [
+   "ADVENTIST HEALTH BAKERSFIELD",
+   "ADVENTIST HEALTH CLEARLAKE HOSPITAL",
+   "ADVENTIST HEALTH DELANO",
+   "ADVENTIST HEALTH MEDICAL CENTER TEHACHAPI",
+   "ADVENTIST HEALTH MENDOCINO COAST",
+   "ADVENTIST HEALTH SYSTEM WEST",
+   "ADVENTIST HEALTH TEHACHAPI VALLEY",
+   "ADVENTIST HEALTH TULARE"
+  ],
+  "Prime Healthcare": [
+   "PRIME HEALTHCARE ANAHEIM",
+   "PRIME HEALTHCARE BLUE SPRINGS",
+   "PRIME HEALTHCARE CENTINELA",
+   "PRIME HEALTHCARE FOUNDATION SOUTHERN REGIONAL",
+   "PRIME HEALTHCARE HUNTINGTON BEACH",
+   "PRIME HEALTHCARE LA PALMA",
+   "PRIME HEALTHCARE MANAGEMENT",
+   "PRIME HEALTHCARE PARADISE VALLEY",
+   "PRIME HEALTHCARE SERVICES",
+   "PRIME HEALTHCARE SERVICES GADSDEN",
+   "PRIME HEALTHCARE SERVICES GARDEN CITY",
+   "PRIME HEALTHCARE SERVICES KANSAS CITY",
+   "PRIME HEALTHCARE SERVICES LANDMARK",
+   "PRIME HEALTHCARE SERVICES LOWER BUCKS",
+   "PRIME HEALTHCARE SERVICES MESQUITE",
+   "PRIME HEALTHCARE SERVICES MONTCLAIR",
+   "PRIME HEALTHCARE SERVICES NORTH VISTA",
+   "PRIME HEALTHCARE SERVICES PAMPA",
+   "PRIME HEALTHCARE SERVICES PARADISE VALLEY",
+   "PRIME HEALTHCARE SERVICES PORT HURON",
+   "PRIME HEALTHCARE SERVICES PROVIDENCE",
+   "PRIME HEALTHCARE SERVICES ROXBOROUGH",
+   "PRIME HEALTHCARE SERVICES SAINT CLARE S",
+   "PRIME HEALTHCARE SERVICES SAINT JOHN LEAVENWORTH",
+   "PRIME HEALTHCARE SERVICES SHERMAN OAKS",
+   "PRIME HEALTHCARE SERVICES ST FRANCIS"
+  ],
+  "VCU Health System": [
+   "VCU HEALTH SYSTEM AUTHORITY"
+  ],
+  "UofL Health": [
+   "UOFL HEALTH LOUISVILLE"
+  ],
+  "Trinity Health": [
+   "TRINITY HEALTH",
+   "TRINITY HEALTH OF NEW ENGLAND PROV",
+   "TRINITY HEALTH OF NEW ENGLAND PROVIDER NETWORK ORGANIZATION"
+  ],
+  "Piedmont Healthcare": [
+   "PIEDMONT HEALTHCARE"
+  ],
+  "Cincinnati Children's Hospital": [
+   "CINCINNATI CHILDREN S HOSP MED CTR",
+   "CINCINNATI CHILDREN S HOSPITAL MEDICAL CENTER"
+  ],
+  "OSF HealthCare": [
+   "OSF HEALTHCARE SYSTEM"
+  ],
+  "Nemours": [
+   "NEMOURS FDN NEMOURS DUPONT PED",
+   "NEMOURS FOUNDATION",
+   "NEMOURS FOUNDATION A I DUPOINT",
+   "NEMOURS FOUNDATION NEMOURS CHILDREN S HEALTH",
+   "NEMOURS FOUNDATION NEMOURS CHILDREN S HOSPITAL"
+  ],
+  "Providence Health and Services": [
+   "PROVIDENCE HEALTH AND SERVICES",
+   "PROVIDENCE HEALTH AND SERVICES OREGO",
+   "PROVIDENCE HEALTH AND SERVICES OREGON",
+   "PROVIDENCE HEALTH AND SERVICES WASHI",
+   "PROVIDENCE HEALTH AND SERVICES WASHINGTON",
+   "PROVIDENCE HEALTH AND SVCS WA",
+   "PROVIDENCE HEALTH SYSTEM SOUTHERN CALIFORNIA",
+   "PROVIDENCE HLTH AND SVCS OREGON",
+   "PROVIDENCE MEDICAL FOUNDATION"
+  ]
+ },
+ "_about_search": "Names from job-search sites (Indeed, Glassdoor, Adzuna) match only a filing with the same name, or one that just adds place words. For the employers below a person checked which filings are theirs (2026-12-03). Left out on purpose: 'Mercy' (several unrelated Mercy systems), 'Adventist Health System Sunbelt' (that is AdventHealth, not California's Adventist Health), Providence College and Providence Community Health Centers (not Providence Health and Services)."
+}

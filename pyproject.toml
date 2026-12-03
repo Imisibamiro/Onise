@@ -23,5 +23,10 @@ src = ["src", "tests"]
 select = ["E", "F", "I", "B"]
 ignore = ["E501"]
 
+[tool.ruff.lint.per-file-ignores]
+# carried over from the first pipeline as they were; tidy when next changed
+"src/onise/registers/*" = ["E731", "E741", "B023", "B034"]
+"src/onise/places.py" = ["E731", "E741", "B023"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

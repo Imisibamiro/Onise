@@ -316,5 +316,86 @@
    "text": "Must be an Australian citizen or permanent resident to apply.",
    "expect": "refuses"
   }
+ ],
+ "employer_filings": [
+  {
+   "employer": "Syneos Health",
+   "configured": true,
+   "must_exclude": [
+    "RESEARCH FOUNDATION OF CUNY",
+    "RESEARCH OF UNIVERSITY OF HAWAII"
+   ],
+   "why": "old alias INC RESEARCH normalised to RESEARCH"
+  },
+  {
+   "employer": "Sanford Health",
+   "configured": true,
+   "must_include": [
+    "SANFORD CLINIC"
+   ],
+   "must_exclude": [
+    "SANFORD BURNHAM PREBYS MEDICAL DISCOVERY INSTITUTE"
+   ]
+  },
+  {
+   "employer": "Fresenius Kidney Care",
+   "configured": true,
+   "must_include": [
+    "FRESENIUS MEDICAL CARE HOLDINGS"
+   ],
+   "must_exclude": [
+    "FRESENIUS KABI USA"
+   ]
+  },
+  {
+   "employer": "Mount Sinai Health System",
+   "configured": true,
+   "must_exclude": [
+    "MOUNT SINAI HOSPITAL MEDICAL CENTER OF CHICAGO"
+   ]
+  },
+  {
+   "employer": "Wellstar Health System",
+   "configured": true,
+   "must_include": [
+    "WELLSTAR KENNESTONE REGIONAL MEDICAL CENTER"
+   ]
+  },
+  {
+   "employer": "Adventist Health",
+   "configured": false,
+   "must_include": [
+    "ADVENTIST HEALTH TULARE"
+   ],
+   "must_exclude": [
+    "ADVENTIST HEALTH SYSTEM SUNBELT"
+   ],
+   "why": "California's Adventist Health is not AdventHealth"
+  },
+  {
+   "employer": "Providence Health and Services",
+   "configured": false,
+   "must_include": [
+    "PROVIDENCE HEALTH AND SERVICES WASHINGTON"
+   ],
+   "must_exclude": [
+    "PROVIDENCE COLLEGE",
+    "PROVIDENCE COMMUNITY HEALTH CENTERS"
+   ]
+  },
+  {
+   "employer": "Mercy",
+   "configured": false,
+   "expect_none": true,
+   "why": "several unrelated Mercy systems share the name"
+  },
+  {
+   "employer": "Baptist Health",
+   "configured": false,
+   "must_exclude": [
+    "BAPTIST HEALTH SOUTH FLORIDA",
+    "BAPTIST HEALTH SYSTEM"
+   ]
+  }
  ]
 }

@@ -1,0 +1,1775 @@
+{
+ "_about": "Employer job feeds the pipeline reads. 'match' = names as they appear in visa filings. 'capExempt' = university or university-linked nonprofit, which usually means no H-1B lottery (confirm with the employer). 'nurseProgram' + 'nurseProgramUrl' = the employer's own website states it sponsors international nurses (verified 2026-10-24). 'state' = home state, used only when a job's location doesn't name one. 'city' = main city, used only as a last resort for single-campus employers. 'rn_role' = for onsite-clinic companies, generic nurse titles are treated as this role.",
+ "employers": [
+  {
+   "name": "Yale University",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "yale",
+   "wd": "wd1",
+   "site": "External_Career_Site",
+   "match": [
+    "YALE UNIVERSITY"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "CT",
+   "city": "New Haven"
+  },
+  {
+   "name": "Cleveland Clinic",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "ccf",
+   "wd": "wd1",
+   "site": "ClevelandClinicCareers",
+   "match": [
+    "CLEVELAND CLINIC FOUNDATION",
+    "CLEVELAND CLINIC"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "OH"
+  },
+  {
+   "name": "Ochsner Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "ochsner",
+   "wd": "wd1",
+   "site": "Ochsner",
+   "match": [
+    "OCHSNER CLINIC FOUNDATION",
+    "OCHSNER"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "LA"
+  },
+  {
+   "name": "Banner Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "bannerhealth",
+   "wd": "wd108",
+   "site": "Careers",
+   "match": [
+    "BANNER HEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "AZ"
+  },
+  {
+   "name": "Memorial Sloan Kettering",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "msk",
+   "wd": "wd108",
+   "site": "MSKCC_Careers_Primary",
+   "match": [
+    "MEMORIAL SLOAN KETTERING CANCER CENTER",
+    "SLOAN KETTERING INSTITUTE FOR CANCER RESEARCH",
+    "MEMORIAL HOSPITAL FOR CANCER AND ALLIED DISEASES"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "NY",
+   "city": "New York"
+  },
+  {
+   "name": "Houston Methodist",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "houstonmethodist",
+   "wd": "wd12",
+   "site": "GTI",
+   "match": [
+    "METHODIST HOSPITAL",
+    "HOUSTON METHODIST",
+    "METHODIST HOSPITAL RESEARCH INSTITUTE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "TX",
+   "city": "Houston"
+  },
+  {
+   "name": "PATH",
+   "kind": "Nonprofit",
+   "ats": "workday",
+   "tenant": "path",
+   "wd": "wd1",
+   "site": "External",
+   "match": [
+    "PATH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "IQVIA",
+   "kind": "Clinical research",
+   "ats": "workday",
+   "tenant": "iqvia",
+   "wd": "wd1",
+   "site": "IQVIA",
+   "match": [
+    "IQVIA",
+    "IQVIA RDS",
+    "IQVIA INC"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Thermo Fisher (PPD)",
+   "kind": "Clinical research",
+   "ats": "workday",
+   "tenant": "thermofisher",
+   "wd": "wd5",
+   "site": "ThermoFisherCareers",
+   "match": [
+    "THERMO FISHER SCIENTIFIC",
+    "PPD DEVELOPMENT",
+    "PHARMACEUTICAL PRODUCT DEVELOPMENT"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Fortrea",
+   "kind": "Clinical research",
+   "ats": "workday",
+   "tenant": "fortrea",
+   "wd": "wd1",
+   "site": "Fortrea",
+   "match": [
+    "FORTREA",
+    "COVANCE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Vanderbilt University Medical Center",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "vumc",
+   "wd": "wd1",
+   "site": "vumccareers",
+   "match": [
+    "VANDERBILT UNIVERSITY MEDICAL CENTER"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "TN",
+   "city": "Nashville"
+  },
+  {
+   "name": "Intermountain Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "imh",
+   "wd": "wd108",
+   "site": "IntermountainCareers",
+   "match": [
+    "IHC HEALTH SERVICES",
+    "INTERMOUNTAIN HEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "UT"
+  },
+  {
+   "name": "Advocate Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "aah",
+   "wd": "wd5",
+   "site": "External",
+   "match": [
+    "ADVOCATE HEALTH",
+    "ADVOCATE AURORA",
+    "ATRIUM HEALTH",
+    "THE CHARLOTTE MECKLENBURG HOSPITAL AUTHORITY"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Dana-Farber Cancer Institute",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "danafarber",
+   "wd": "wd5",
+   "site": "dana-farber",
+   "match": [
+    "DANA FARBER CANCER INSTITUTE"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "MA",
+   "city": "Boston"
+  },
+  {
+   "name": "Sanford Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "sanford",
+   "wd": "wd5",
+   "site": "SanfordHealth",
+   "match": [
+    "SANFORD HEALTH",
+    "SANFORD"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "SD"
+  },
+  {
+   "name": "HSHS",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "hshs",
+   "wd": "wd1",
+   "site": "hshscareers",
+   "match": [
+    "HOSPITAL SISTERS HEALTH SYSTEM",
+    "ST JOHN S HOSPITAL OF THE HOSPITAL SISTERS"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "IL"
+  },
+  {
+   "name": "Wellstar Health System",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "wellstar",
+   "wd": "wd1",
+   "site": "wellstarcareers",
+   "match": [
+    "WELLSTAR"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "GA"
+  },
+  {
+   "name": "University of Kansas Health System",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "kansashealthsystem",
+   "wd": "wd1",
+   "site": "careers",
+   "match": [
+    "UNIVERSITY OF KANSAS HOSPITAL AUTHORITY",
+    "THE UNIVERSITY OF KANSAS HEALTH SYSTEM"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "KS"
+  },
+  {
+   "name": "Saint Luke's Health System",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "saintlukes",
+   "wd": "wd1",
+   "site": "saintlukeshealthcareers",
+   "match": [
+    "SAINT LUKE S HOSPITAL OF KANSAS CITY",
+    "SAINT LUKE S HEALTH SYSTEM"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "MO"
+  },
+  {
+   "name": "Boston Medical Center",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "bmc",
+   "wd": "wd1",
+   "site": "BMC",
+   "match": [
+    "BOSTON MEDICAL CENTER"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "MA",
+   "city": "Boston"
+  },
+  {
+   "name": "ChristianaCare",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "christianacare",
+   "wd": "wd5",
+   "site": "CCHS",
+   "match": [
+    "CHRISTIANA CARE HEALTH SERVICES",
+    "CHRISTIANACARE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "DE"
+  },
+  {
+   "name": "Bon Secours",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "easyservice",
+   "wd": "wd5",
+   "site": "BonSecoursCareers",
+   "match": [
+    "BON SECOURS"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "University of Washington",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "uw",
+   "wd": "wd5",
+   "site": "UWHires",
+   "match": [
+    "UNIVERSITY OF WASHINGTON"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "WA",
+   "city": "Seattle"
+  },
+  {
+   "name": "Avera Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "avera",
+   "wd": "wd5",
+   "site": "avera-careers",
+   "match": [
+    "AVERA"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "SD"
+  },
+  {
+   "name": "ThedaCare",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "thedacare",
+   "wd": "wd5",
+   "site": "ThedaCare_Career_Site1",
+   "match": [
+    "THEDACARE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "WI"
+  },
+  {
+   "name": "Baptist Health Jacksonville",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "baptistfirst",
+   "wd": "wd12",
+   "site": "baptistfirst",
+   "match": [
+    "SOUTHERN BAPTIST HOSPITAL OF FLORIDA",
+    "BAPTIST HEALTH SYSTEM"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "FL"
+  },
+  {
+   "name": "University of Pennsylvania",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "upenn",
+   "wd": "wd1",
+   "site": "careers-at-penn",
+   "match": [
+    "UNIVERSITY OF PENNSYLVANIA",
+    "TRUSTEES OF THE UNIVERSITY OF PENNSYLVANIA"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "PA",
+   "city": "Philadelphia"
+  },
+  {
+   "name": "Health Research Inc",
+   "kind": "Nonprofit",
+   "ats": "workday",
+   "tenant": "healthresearch",
+   "wd": "wd1",
+   "site": "HRI_Careers",
+   "match": [
+    "HEALTH RESEARCH"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "NY"
+  },
+  {
+   "name": "ICON",
+   "kind": "Clinical research",
+   "ats": "workday",
+   "tenant": "icon",
+   "wd": "wd3",
+   "site": "broadbean_external",
+   "match": [
+    "ICON CLINICAL RESEARCH",
+    "ICON"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Javara Research",
+   "kind": "Clinical research",
+   "ats": "workday",
+   "tenant": "javararesearch",
+   "wd": "wd12",
+   "site": "External_Career_Site",
+   "match": [
+    "JAVARA"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Brown University",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "brown",
+   "wd": "wd5",
+   "site": "staff-careers-brown",
+   "match": [
+    "BROWN UNIVERSITY"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "RI",
+   "city": "Providence"
+  },
+  {
+   "name": "Penn State University",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "psu",
+   "wd": "wd1",
+   "site": "PSU_Staff",
+   "match": [
+    "PENNSYLVANIA STATE UNIVERSITY",
+    "THE PENNSYLVANIA STATE UNIVERSITY"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "PA"
+  },
+  {
+   "name": "Nationwide Children's Hospital",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "nationwidechildrens",
+   "wd": "wd5",
+   "site": "NCHCareers",
+   "match": [
+    "NATIONWIDE CHILDREN S HOSPITAL",
+    "RESEARCH INSTITUTE AT NATIONWIDE CHILDREN S HOSPITAL"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "OH",
+   "city": "Columbus"
+  },
+  {
+   "name": "Lurie Children's Hospital",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "luriechildrens",
+   "wd": "wd1",
+   "site": "externalportal",
+   "match": [
+    "ANN AND ROBERT H LURIE CHILDREN S HOSPITAL OF CHICAGO",
+    "LURIE CHILDREN S"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "IL",
+   "city": "Chicago"
+  },
+  {
+   "name": "Children's National Hospital",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "childrensnational",
+   "wd": "wd108",
+   "site": "CN_Careers",
+   "match": [
+    "CHILDREN S NATIONAL MEDICAL CENTER",
+    "CHILDREN S NATIONAL HOSPITAL",
+    "CHILDREN S RESEARCH INSTITUTE"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "DC",
+   "city": "Washington"
+  },
+  {
+   "name": "MultiCare Health System",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "multicare",
+   "wd": "wd1",
+   "site": "multicare",
+   "match": [
+    "MULTICARE HEALTH SYSTEM"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "WA"
+  },
+  {
+   "name": "UAMS",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "uasys",
+   "wd": "wd5",
+   "site": "UAMS_All_Careers",
+   "match": [
+    "UNIVERSITY OF ARKANSAS FOR MEDICAL SCIENCES",
+    "BOARD OF TRUSTEES OF THE UNIVERSITY OF ARKANSAS"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "AR",
+   "city": "Little Rock"
+  },
+  {
+   "name": "Nebraska Medicine",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "nebraskamed",
+   "wd": "wd5",
+   "site": "NM",
+   "match": [
+    "NEBRASKA MEDICINE",
+    "THE NEBRASKA MEDICAL CENTER",
+    "UNIVERSITY OF NEBRASKA MEDICAL CENTER"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "NE",
+   "city": "Omaha"
+  },
+  {
+   "name": "UVM Health Network",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "uvmhealth",
+   "wd": "wd1",
+   "site": "EXTERNAL",
+   "match": [
+    "UNIVERSITY OF VERMONT HEALTH NETWORK",
+    "UNIVERSITY OF VERMONT MEDICAL CENTER"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "VT"
+  },
+  {
+   "name": "USC and Keck Medicine",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "usc",
+   "wd": "wd5",
+   "site": "ExternalUSCCareers",
+   "match": [
+    "UNIVERSITY OF SOUTHERN CALIFORNIA"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "CA",
+   "city": "Los Angeles"
+  },
+  {
+   "name": "St. Luke's University Health Network",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "sluhn",
+   "wd": "wd1",
+   "site": "SLUHN",
+   "match": [
+    "ST LUKE S HOSPITAL OF BETHLEHEM",
+    "ST LUKE S UNIVERSITY HEALTH NETWORK"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "PA"
+  },
+  {
+   "name": "WVU Medicine",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "wvumedicine",
+   "wd": "wd1",
+   "site": "WVUH",
+   "match": [
+    "WEST VIRGINIA UNIVERSITY HOSPITALS",
+    "WEST VIRGINIA UNIVERSITY"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "WV"
+  },
+  {
+   "name": "University of Kansas Medical Center",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "kumc",
+   "wd": "wd5",
+   "site": "kumc-jobs",
+   "match": [
+    "UNIVERSITY OF KANSAS MEDICAL CENTER"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "KS",
+   "city": "Kansas City"
+  },
+  {
+   "name": "Medical College of Wisconsin",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "mcw",
+   "wd": "wd503",
+   "site": "ExternalCareers",
+   "match": [
+    "MEDICAL COLLEGE OF WISCONSIN"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "WI",
+   "city": "Milwaukee"
+  },
+  {
+   "name": "HonorHealth",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "honorhealth",
+   "wd": "wd12",
+   "site": "HonorHealth_careers",
+   "match": [
+    "SCOTTSDALE HEALTHCARE HOSPITALS",
+    "HONORHEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "AZ"
+  },
+  {
+   "name": "NewYork-Presbyterian",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "nyp",
+   "wd": "wd1",
+   "site": "nypcareers",
+   "match": [
+    "NEW YORK AND PRESBYTERIAN HOSPITAL",
+    "NEW YORK PRESBYTERIAN HOSPITAL",
+    "NEWYORK PRESBYTERIAN"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "NY"
+  },
+  {
+   "name": "Syneos Health",
+   "kind": "Clinical research",
+   "ats": "workday",
+   "tenant": "syneoshealth",
+   "wd": "wd12",
+   "site": "Syneos_Health_External_Site",
+   "match": [
+    "SYNEOS HEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "AdventHealth",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "adventhealth",
+   "wd": "wd12",
+   "site": "AH_External_Career_Site",
+   "match": [
+    "ADVENTIST HEALTH SYSTEM SUNBELT",
+    "ADVENTHEALTH SYSTEM SUNBELT",
+    "ADVENTHEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": true,
+   "color": null,
+   "state": "FL",
+   "queries": [
+    "registered nurse international visa sponsorship",
+    "registered nurse",
+    "nurse",
+    "travel",
+    "float pool",
+    "immuniz",
+    "vaccin",
+    "infection prevention",
+    "clinical research",
+    "case manager"
+   ],
+   "nurseProgramUrl": "https://jobs.adventhealth.com/international/"
+  },
+  {
+   "name": "University of Texas at Austin",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "utaustin",
+   "wd": "wd1",
+   "site": "UTstaff",
+   "match": [
+    "UNIVERSITY OF TEXAS AT AUSTIN"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "TX",
+   "city": "Austin",
+   "queries": [
+    "registered nurse",
+    "nurse",
+    "occupational health",
+    "student health",
+    "travel",
+    "immuniz",
+    "vaccin",
+    "public health",
+    "epidemiolog",
+    "research coordinator",
+    "clinical research",
+    "health educat",
+    "community health"
+   ]
+  },
+  {
+   "name": "University of Miami",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "umiami",
+   "wd": "wd1",
+   "site": "UMCareerStaff",
+   "match": [
+    "UNIVERSITY OF MIAMI"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "FL",
+   "city": "Miami",
+   "queries": [
+    "registered nurse",
+    "nurse",
+    "occupational health",
+    "student health",
+    "travel",
+    "immuniz",
+    "vaccin",
+    "public health",
+    "epidemiolog",
+    "research coordinator",
+    "clinical research",
+    "health educat",
+    "community health"
+   ]
+  },
+  {
+   "name": "Orlando Health",
+   "kind": "Hospital",
+   "ats": "jibe",
+   "host": "careers.orlandohealth.com",
+   "match": [
+    "ORLANDO HEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "state": "FL",
+   "city": "Orlando",
+   "crawl_delay": 5,
+   "queries": [
+    "registered nurse",
+    "nurse",
+    "travel",
+    "immunization",
+    "infection prevention",
+    "clinical research",
+    "case manager"
+   ],
+   "color": null
+  },
+  {
+   "name": "OhioHealth",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "ohiohealth",
+   "wd": "wd5",
+   "site": "OhioHealthJobs",
+   "match": [
+    "OHIOHEALTH",
+    "OHIO HEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "state": "OH",
+   "color": null
+  },
+  {
+   "name": "Fresenius Kidney Care",
+   "kind": "Private company",
+   "ats": "workday_filtered",
+   "tenant": "freseniusmedicalcare",
+   "wd": "wd3",
+   "site": "fme",
+   "facets": {
+    "locationCountry": [
+     "bc33aa3152ec42d4995f4791a106ed09"
+    ]
+   },
+   "match": [
+    "FRESENIUS MEDICAL CARE",
+    "FRESENIUS KIDNEY CARE",
+    "FRESENIUS"
+   ],
+   "capExempt": false,
+   "nurseProgram": true,
+   "queries": [
+    "registered nurse",
+    "international registered nurse",
+    "dialysis",
+    "nurse",
+    "case manager"
+   ],
+   "color": null,
+   "nurseProgramUrl": "https://jobs.freseniusmedicalcare.com/international-registered-nurse-visa-sponsorship/job/79C3B52234A812B9FA7BF5BA4CF90AEE"
+  },
+  {
+   "name": "Option Care Health",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "optioncare",
+   "wd": "wd1",
+   "site": "OptionCare",
+   "match": [
+    "OPTION CARE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "queries": [
+    "registered nurse",
+    "nurse",
+    "infusion",
+    "dialysis",
+    "case manager",
+    "travel",
+    "immuniz",
+    "vaccin",
+    "infection prevention"
+   ],
+   "color": null
+  },
+  {
+   "name": "Accredo (Cigna)",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "cigna",
+   "wd": "wd5",
+   "site": "cignacareers",
+   "match": [
+    "CIGNA",
+    "EVERNORTH",
+    "ACCREDO"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "queries": [
+    "registered nurse",
+    "nurse",
+    "infusion",
+    "dialysis",
+    "case manager",
+    "travel",
+    "immuniz",
+    "vaccin",
+    "infection prevention"
+   ],
+   "color": null
+  },
+  {
+   "name": "Elevance Health",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "elevancehealth",
+   "wd": "wd1",
+   "site": "ANT",
+   "match": [
+    "ELEVANCE HEALTH",
+    "ANTHEM"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "queries": [
+    "registered nurse",
+    "nurse",
+    "infusion",
+    "dialysis",
+    "case manager",
+    "travel",
+    "immuniz",
+    "vaccin",
+    "infection prevention",
+    "utilization",
+    "clinical documentation",
+    "quality"
+   ],
+   "color": null
+  },
+  {
+   "name": "AMN Healthcare",
+   "kind": "Staffing agency",
+   "ats": "amn",
+   "match": [
+    "AMN HEALTHCARE",
+    "O GRADY PEYTON INTERNATIONAL",
+    "O GRADY PEYTON"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Moderna",
+   "kind": "Private company",
+   "ats": "workday_filtered",
+   "tenant": "modernatx",
+   "wd": "wd1",
+   "site": "M_tx",
+   "facets": {
+    "primarylocation": [
+     "b1f30a7f2562013c18a039f7b000793f",
+     "b1f30a7f256201ef2f5f7908b1008a3f",
+     "40d0bb40e2951000c742fbf878a70000"
+    ]
+   },
+   "match": [
+    "MODERNATX",
+    "MODERNA"
+   ],
+   "queries": [
+    "vaccine",
+    "pharmacovigilance",
+    "drug safety",
+    "regulatory affairs",
+    "medical science liaison",
+    "medical affairs",
+    "medical information",
+    "clinical trial",
+    "clinical research",
+    "quality assurance",
+    "epidemiolog",
+    "nurse"
+   ],
+   "state": "MA",
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Marathon Health",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "marathonhealth",
+   "wd": "wd501",
+   "site": "Marathon-Health-Careers",
+   "match": [
+    "MARATHON HEALTH",
+    "EVERSIDE HEALTH"
+   ],
+   "queries": [
+    "registered nurse",
+    "occupational health",
+    "employee health",
+    "screening",
+    "nurse",
+    "wellness",
+    "immuniz",
+    "vaccin"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "rn_role": "Occupational Health Nurse"
+  },
+  {
+   "name": "Worldwide Clinical Trials",
+   "kind": "Clinical research",
+   "ats": "workday_filtered",
+   "tenant": "worldwide",
+   "wd": "wd1",
+   "site": "External",
+   "facets": {
+    "locationCountry": [
+     "bc33aa3152ec42d4995f4791a106ed09"
+    ]
+   },
+   "match": [
+    "WORLDWIDE CLINICAL TRIALS"
+   ],
+   "queries": [
+    "vaccine",
+    "pharmacovigilance",
+    "drug safety",
+    "regulatory affairs",
+    "medical science liaison",
+    "medical affairs",
+    "medical information",
+    "clinical trial",
+    "clinical research",
+    "quality assurance",
+    "epidemiolog",
+    "nurse"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "ProPharma Group",
+   "kind": "Clinical research",
+   "ats": "workday_filtered",
+   "tenant": "propharmagroup",
+   "wd": "wd1",
+   "site": "ppgcareers",
+   "facets": {
+    "locations": [
+     "9153d3535ab01001feea4a2ebeb10000"
+    ]
+   },
+   "match": [
+    "PROPHARMA GROUP",
+    "PROPHARMA"
+   ],
+   "queries": [
+    "vaccine",
+    "pharmacovigilance",
+    "drug safety",
+    "regulatory affairs",
+    "medical science liaison",
+    "medical affairs",
+    "medical information",
+    "clinical trial",
+    "clinical research",
+    "quality assurance",
+    "epidemiolog",
+    "nurse"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Vera Whole Health",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "verawholehealth",
+   "wd": "wd1",
+   "site": "Vera",
+   "match": [
+    "VERA WHOLE HEALTH"
+   ],
+   "queries": [
+    "registered nurse",
+    "occupational health",
+    "employee health",
+    "screening",
+    "nurse",
+    "wellness",
+    "immuniz",
+    "vaccin"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "rn_role": "Occupational Health Nurse"
+  },
+  {
+   "name": "ABBVIE INC.",
+   "kind": "Employer",
+   "ats": "smartrecruiters",
+   "token": "abbvie",
+   "match": [
+    "ABBVIE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-10-23"
+  },
+  {
+   "name": "TechData Service Company, LLC",
+   "kind": "Employer",
+   "ats": "smartrecruiters",
+   "token": "techdataservicecompanyllc",
+   "match": [
+    "TECHDATA SERVICE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-10-23"
+  },
+  {
+   "name": "Amazon",
+   "kind": "Private company",
+   "ats": "amazon",
+   "match": [
+    "AMAZON COM SERVICES",
+    "AMAZON"
+   ],
+   "queries": [
+    "occupational health nurse",
+    "nurse",
+    "industrial hygienist",
+    "health and safety specialist"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Northrop Grumman",
+   "kind": "Private company",
+   "ats": "eightfold",
+   "host": "jobs.northropgrumman.com",
+   "domain": "ngc.com",
+   "match": [
+    "NORTHROP GRUMMAN"
+   ],
+   "queries": [
+    "occupational health nurse",
+    "employee health nurse",
+    "industrial hygienist",
+    "nurse"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Premise Health",
+   "kind": "Private company",
+   "ats": "talentbrew",
+   "host": "jobs.premisehealth.com",
+   "match": [
+    "PREMISE HEALTH"
+   ],
+   "queries": [
+    "registered nurse",
+    "occupational health",
+    "employee health",
+    "wellness",
+    "immunization"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "rn_role": "Occupational Health Nurse"
+  },
+  {
+   "name": "Tyson Foods",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "tysonfoods",
+   "wd": "wd5",
+   "site": "TSN",
+   "match": [
+    "TYSON FOODS",
+    "TYSON FRESH MEATS",
+    "TYSON"
+   ],
+   "queries": [
+    "occupational health nurse",
+    "nurse",
+    "industrial hygienist",
+    "health and safety",
+    "wellness",
+    "employee health"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Johnson & Johnson",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "jj",
+   "wd": "wd5",
+   "site": "JJ",
+   "match": [
+    "JOHNSON AND JOHNSON",
+    "JANSSEN",
+    "ETHICON",
+    "DEPUY SYNTHES"
+   ],
+   "queries": [
+    "occupational health nurse",
+    "nurse",
+    "industrial hygienist",
+    "health and safety",
+    "wellness",
+    "employee health",
+    "pharmacovigilance",
+    "drug safety",
+    "regulatory affairs",
+    "medical science liaison",
+    "clinical research",
+    "vaccine"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Shell",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "shell",
+   "wd": "wd3",
+   "site": "ShellCareers",
+   "match": [
+    "SHELL USA",
+    "SHELL OIL",
+    "SHELL"
+   ],
+   "queries": [
+    "occupational health nurse",
+    "nurse",
+    "industrial hygienist",
+    "health and safety",
+    "wellness",
+    "employee health"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "Marathon Petroleum",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "mpc",
+   "wd": "wd1",
+   "site": "MPCCareers",
+   "match": [
+    "MARATHON PETROLEUM"
+   ],
+   "queries": [
+    "occupational health nurse",
+    "nurse",
+    "industrial hygienist",
+    "health and safety",
+    "wellness",
+    "employee health"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "DuPont",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "dupont",
+   "wd": "wd5",
+   "site": "Jobs",
+   "match": [
+    "DUPONT",
+    "E I DU PONT"
+   ],
+   "queries": [
+    "occupational health nurse",
+    "nurse",
+    "industrial hygienist",
+    "health and safety",
+    "wellness",
+    "employee health"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "GE Aerospace",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "geaerospace",
+   "wd": "wd5",
+   "site": "GE_ExternalSite",
+   "match": [
+    "GE AEROSPACE",
+    "GENERAL ELECTRIC"
+   ],
+   "queries": [
+    "occupational health nurse",
+    "nurse",
+    "industrial hygienist",
+    "health and safety",
+    "wellness",
+    "employee health"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null
+  },
+  {
+   "name": "MUSC Health",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "musc",
+   "wd": "wd1",
+   "site": "MUSC",
+   "match": [
+    "MEDICAL UNIVERSITY HOSPITAL AUTHORITY",
+    "MEDICAL UNIVERSITY OF SOUTH CAROLINA AND AFFILIATES",
+    "MEDICAL UNIVERSITY OF SC AND AFFIL"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "SC",
+   "city": "Charleston"
+  },
+  {
+   "name": "Rochester Regional Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "rrhs",
+   "wd": "wd5",
+   "site": "RRH",
+   "match": [
+    "ROCHESTER GENERAL HOSPITAL",
+    "UNITY HOSPITAL OF ROCHESTER",
+    "ROCHESTER REGIONAL HEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "NY",
+   "city": "Rochester"
+  },
+  {
+   "name": "University of Rochester",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "rochester",
+   "wd": "wd5",
+   "site": "UR_Staff",
+   "match": [
+    "UNIVERSITY OF ROCHESTER",
+    "STRONG MEMORIAL HOSPITAL",
+    "UNIVERSITY OF ROCHESTER MEDICAL CENTER"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "NY",
+   "city": "Rochester"
+  },
+  {
+   "name": "Emory Healthcare",
+   "kind": "Academic hospital",
+   "ats": "workday",
+   "tenant": "hhc",
+   "wd": "wd5",
+   "site": "HHC",
+   "match": [
+    "EMORY HEALTHCARE",
+    "EMORY UNIVERSITY HOSPITAL"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "GA",
+   "city": "Atlanta"
+  },
+  {
+   "name": "Kettering Health",
+   "kind": "Hospital",
+   "ats": "icims",
+   "host": "careers-ketteringhealth.icims.com",
+   "match": [
+    "KETTERING NETWORK SERVICES",
+    "KETTERING MEDICAL CENTER"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "OH",
+   "city": "Kettering"
+  },
+  {
+   "name": "University of Chicago",
+   "kind": "University",
+   "ats": "workday",
+   "tenant": "uchicago",
+   "wd": "wd5",
+   "site": "External",
+   "match": [
+    "THE UNIVERSITY OF CHICAGO",
+    "UNIVERSITY OF CHICAGO"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "IL",
+   "city": "Chicago"
+  },
+  {
+   "name": "Guthrie",
+   "kind": "Hospital",
+   "ats": "oracle",
+   "host": "elfw.fa.us2.oraclecloud.com",
+   "site": "CX_1",
+   "match": [
+    "GUTHRIE LOURDES HOSPITAL",
+    "ROBERT PACKER HOSPITAL",
+    "GUTHRIE CORTLAND MEDICAL CENTER",
+    "GUTHRIE MEDICAL GROUP",
+    "GUTHRIE CLINIC"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "PA",
+   "city": "Sayre"
+  },
+  {
+   "name": "Mayo Clinic",
+   "kind": "Academic hospital",
+   "ats": "oracle",
+   "host": "fa-euwp-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "Mayo-US",
+   "match": [
+    "MAYO CLINIC"
+   ],
+   "capExempt": true,
+   "nurseProgram": true,
+   "color": null,
+   "state": "MN",
+   "city": "Rochester"
+  },
+  {
+   "name": "Mount Sinai Health System",
+   "kind": "Academic hospital",
+   "ats": "oracle",
+   "host": "ejis.fa.us6.oraclecloud.com",
+   "site": "CX",
+   "match": [
+    "ICAHN SCHOOL OF MEDICINE AT MOUNT SINAI",
+    "MOUNT SINAI HOSPITAL",
+    "MOUNT SINAI BETH ISRAEL"
+   ],
+   "capExempt": true,
+   "nurseProgram": false,
+   "color": null,
+   "state": "NY",
+   "city": "New York"
+  },
+  {
+   "name": "LCMC Health",
+   "kind": "Hospital",
+   "ats": "phenom",
+   "host": "careers.lcmchealth.org",
+   "match": [
+    "LOUISIANA CHILDREN S MEDICAL CENTER"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "LA",
+   "city": "New Orleans"
+  },
+  {
+   "name": "Natera, Inc.",
+   "kind": "Employer",
+   "ats": "greenhouse",
+   "token": "natera",
+   "match": [
+    "NATERA"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-11-02"
+  },
+  {
+   "name": "ClinChoice Inc.",
+   "kind": "Employer",
+   "ats": "greenhouse",
+   "token": "clinchoice",
+   "match": [
+    "CLINCHOICE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-11-02"
+  },
+  {
+   "name": "ClinChoice Inc.",
+   "kind": "Employer",
+   "ats": "smartrecruiters",
+   "token": "clinchoice",
+   "match": [
+    "CLINCHOICE"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-11-02"
+  },
+  {
+   "name": "OpenAI OpCo, LLC",
+   "kind": "Employer",
+   "ats": "ashby",
+   "token": "openai",
+   "match": [
+    "OPENAI OPCO"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-11-02"
+  },
+  {
+   "name": "Harvard University",
+   "kind": "Employer",
+   "ats": "smartrecruiters",
+   "token": "harvarduniversity",
+   "match": [
+    "HARVARD UNIVERSITY"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-11-02"
+  },
+  {
+   "name": "Intuitive Surgical Operations, Inc.",
+   "kind": "Employer",
+   "ats": "smartrecruiters",
+   "token": "intuitive",
+   "match": [
+    "INTUITIVE SURGICAL OPERATIONS"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-11-02"
+  },
+  {
+   "name": "Mercor.io Corporation",
+   "kind": "Employer",
+   "ats": "ashby",
+   "token": "mercor",
+   "match": [
+    "MERCOR IO"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "discovered": "2026-11-02"
+  },
+  {
+   "name": "Northwell Health",
+   "kind": "Hospital",
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "ats": "oracle",
+   "host": "eppr.fa.us2.oraclecloud.com",
+   "site": "CX_2",
+   "match": [
+    "NORTHWELL HEALTH"
+   ],
+   "state": "NY",
+   "city": "New Hyde Park"
+  },
+  {
+   "name": "Montefiore Health System",
+   "kind": "Hospital",
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "ats": "workday",
+   "tenant": "montefiore",
+   "wd": "wd12",
+   "site": "MMC",
+   "match": [
+    "MONTEFIORE MEDICAL CENTER",
+    "MONTEFIORE HEALTH SYSTEM"
+   ],
+   "state": "NY",
+   "city": "Bronx"
+  },
+  {
+   "name": "Texas Children's Hospital",
+   "kind": "Hospital",
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "ats": "oracle",
+   "host": "eohh.fa.us2.oraclecloud.com",
+   "site": "CX",
+   "match": [
+    "TEXAS CHILDREN S HOSPITAL"
+   ],
+   "state": "TX",
+   "city": "Houston"
+  },
+  {
+   "name": "Baylor Scott & White Health",
+   "kind": "Hospital",
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "ats": "phenom",
+   "host": "jobs.bswhealth.com",
+   "match": [
+    "BAYLOR SCOTT AND WHITE"
+   ],
+   "state": "TX",
+   "city": "Dallas"
+  },
+  {
+   "name": "Memorial Hermann",
+   "kind": "Hospital",
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "ats": "phenom",
+   "host": "jobs.memorialhermann.org",
+   "match": [
+    "MEMORIAL HERMANN"
+   ],
+   "state": "TX",
+   "city": "Houston"
+  },
+  {
+   "name": "Corewell Health",
+   "kind": "Hospital",
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "ats": "phenom",
+   "host": "careers.corewellhealth.org",
+   "match": [
+    "COREWELL HEALTH"
+   ],
+   "state": "MI",
+   "city": "Grand Rapids"
+  },
+  {
+   "name": "Saint Francis Health System",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "saintfrancis",
+   "wd": "wd115",
+   "site": "External",
+   "match": [
+    "SAINT FRANCIS HEALTH SYSTEM"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "OK",
+   "city": "Tulsa"
+  },
+  {
+   "name": "Clear Sky Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "clearskyhealth",
+   "wd": "wd1",
+   "site": "CSH",
+   "match": [
+    "CLEAR SKY HEALTH"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "TX",
+   "city": null
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "_about": "Australian employer careers feeds read by fetch_country.py au. Each entry was test-read with its feed reader on 2026-12-03 and returned 3 or more nursing jobs located in Australia. No entry carries nurseProgramUrl: no employer page on overseas-nurse recruitment was read.",
+ "employers": [
+  {
+   "name": "Estia Health",
+   "kind": "Private company",
+   "ats": "workday",
+   "tenant": "estiahealth",
+   "wd": "wd105",
+   "site": "Estia_Health_Careers",
+   "color": null
+  },
+  {
+   "name": "Bolton Clarke",
+   "kind": "Employer",
+   "ats": "workday",
+   "tenant": "boltonclarke",
+   "wd": "wd105",
+   "site": "Careers",
+   "color": null
+  },
+  {
+   "name": "Cabrini Health",
+   "kind": "Hospital",
+   "ats": "workday",
+   "tenant": "cabrini",
+   "wd": "wd3",
+   "site": "Cabrini",
+   "color": null
+  },
+  {
+   "name": "HammondCare",
+   "kind": "Employer",
+   "ats": "workday",
+   "tenant": "hammondcare",
+   "wd": "wd105",
+   "site": "External_Careers",
+   "color": null
+  },
+  {
+   "name": "Western NSW Local Health District",
+   "kind": "Hospital",
+   "ats": null,
+   "color": null,
+   "aka": [
+    "Western NSW LHD",
+    "Western NSW Local Health District (WNSWLHD)"
+   ],
+   "sponsorUrl": "https://www.nsw.gov.au/departments-and-agencies/wnswlhd/careers/international-candidates",
+   "sponsorNote": "supports visa sponsorship nominations (Skilled Employer Sponsored Regional visa, subclass 494) for overseas-qualified nurses",
+   "_checked": "2026-12-03, read on the employer's page"
+  },
+  {
+   "name": "Queensland Health",
+   "kind": "Hospital",
+   "ats": null,
+   "color": null,
+   "match_rx": "^(queensland health|.*hospital and health service|.*hosp and hlth svc|.*\\bHHS\\b)",
+   "nurseProgramUrl": "https://www.careers.health.qld.gov.au/apply-for-a-job/international",
+   "_checked": "2026-12-03: 'currently hiring nurses, midwives ... from overseas'; team can assist with visas"
+  }
+ ]
+}

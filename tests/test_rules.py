@@ -54,3 +54,27 @@ def test_country_sponsorship(c):
         assert got in ("none", "unclear", "welcomes"), got
     else:
         assert got == c["expect"]
+
+
+# Employer-to-filing matching needs the built US sponsor list (data/us/sponsors.json); skipped when it isn't there
+def _sponsors():
+    from onise.registers.us_match import Sponsors
+    s = Sponsors()
+    return s if s.db else None
+
+
+@pytest.mark.parametrize("c", CASES["employer_filings"], ids=[c["employer"] for c in CASES["employer_filings"]])
+def test_employer_filings(c):
+    sponsors = _sponsors()
+    if not sponsors:
+        pytest.skip("no US sponsor list in ONISE_DATA")
+    from onise.paths import CONFIG
+    employers = {e["name"]: e for e in json.loads((CONFIG / "employers.json").read_text())["employers"]}
+    emp = employers[c["employer"]] if c["configured"] else {"name": c["employer"], "match": [c["employer"]], "source": "aggregator"}
+    got = sponsors.for_employer(emp)
+    if c.get("expect_none"):
+        assert got is None
+        return
+    names = set((got or {}).get("filings", []))
+    assert all(n in names for n in c.get("must_include", [])), names
+    assert not any(n in names for n in c.get("must_exclude", [])), names

@@ -1,0 +1,87 @@
+{
+ "_about": "Campus and facility names that job feeds use instead of a city. Lower-case substring -> [city, state].",
+ "nyp/brooklyn methodist": [
+  "Brooklyn",
+  "NY"
+ ],
+ "nyp/columbia": [
+  "New York",
+  "NY"
+ ],
+ "nyp/weill cornell": [
+  "New York",
+  "NY"
+ ],
+ "nyp/lower manhattan": [
+  "New York",
+  "NY"
+ ],
+ "nyp/allen": [
+  "New York",
+  "NY"
+ ],
+ "nyp/morgan stanley": [
+  "New York",
+  "NY"
+ ],
+ "nyp/westchester": [
+  "White Plains",
+  "NY"
+ ],
+ "nyp/queens": [
+  "Flushing",
+  "NY"
+ ],
+ "nyp/hudson valley": [
+  "Cortlandt Manor",
+  "NY"
+ ],
+ "nyp/lawrence": [
+  "Bronxville",
+  "NY"
+ ],
+ "hup": [
+  "Philadelphia",
+  "PA"
+ ],
+ "perelman center": [
+  "Philadelphia",
+  "PA"
+ ],
+ "pennsylvania hospital": [
+  "Philadelphia",
+  "PA"
+ ],
+ "presbyterian medical center": [
+  "Philadelphia",
+  "PA"
+ ],
+ "ruby memorial": [
+  "Morgantown",
+  "WV"
+ ],
+ "indian river hospital": [
+  "Vero Beach",
+  "FL"
+ ],
+ "kansas city metro": [
+  "Kansas City",
+  "MO"
+ ],
+ "church st south": [
+  "New Haven",
+  "CT"
+ ],
+ "george st": [
+  "New Haven",
+  "CT"
+ ],
+ "college st": [
+  "New Haven",
+  "CT"
+ ],
+ "cleveland clinic main campus": [
+  "Cleveland",
+  "OH"
+ ]
+}
