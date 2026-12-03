@@ -95,3 +95,30 @@ def test_a_list_that_cant_be_read_to_the_end_drops_nothing(board):
 def test_posted_dates_are_real_dates():
     assert wd._days_ago("Posted Today") == 0 and wd._days_ago("Posted 3 Days Ago") == 3
     assert wd._days_ago("Posted 30+ Days Ago") is None
+
+
+def test_a_full_read_cut_short_carries_on_next_run(board, monkeypatch):
+    b = board(450)
+    day = date(2026, 12, 1)
+    monkeypatch.setitem(wd._budget, "pages", 10)        # only 10 pages this run
+    assert len(run(day)) == 200                          # what was read is kept
+    monkeypatch.setitem(wd._budget, "pages", 100)
+    b.requests = 0
+    assert len(run(day + timedelta(days=1))) == 450 and b.requests == 13   # carries on from page 11
+    state = json.loads((wd.CACHE / "workday" / "demo_Careers.json").read_text())
+    assert "resume" not in state and state["swept"] == "2026-12-02"
+
+
+def test_a_refusal_mid_read_keeps_what_was_read(board):
+    b = board(450)
+    real = b.http
+
+    def refuse_after_5(url, data=None):
+        if b.requests >= 5:
+            raise wd.SourceError("too many requests")
+        return real(url, data)
+    wd.http = refuse_after_5
+    with pytest.raises(wd.SourceError):
+        run(date(2026, 12, 1))
+    state = json.loads((wd.CACHE / "workday" / "demo_Careers.json").read_text())
+    assert len(state["jobs"]) == 100 and state["resume"]["offset"] == 100

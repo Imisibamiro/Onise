@@ -18,11 +18,13 @@ class SourceError(RuntimeError):
 # Politeness: at least this many seconds between requests to the same host (Workday rate-limits hard)
 MIN_GAP = {"myworkdayjobs.com": 2.0}
 DEFAULT_GAP = 0.3
-MAX_WAIT = 120  # longest we'll honour a Retry-After, in seconds
+MAX_WAIT = 300  # longest pause after a refusal, in seconds
 _next_slot, _gap_now, _refusals = {}, {}, {}
+asked, refused = {}, {}   # requests and refusals per site this run, for the log
 _pace_lock = threading.Lock()
-MAX_GAP = 8.0         # the slowest we'll go after "too many requests" replies, in seconds between requests
-STOP_AFTER_429 = 6    # this many refusals in a row and we leave that site alone for the rest of the run
+MAX_GAP = 16.0        # the slowest we'll go after "too many requests" replies, in seconds between requests
+COOL_DOWN = 60        # after a refusal the whole site waits this long, longer with each refusal in a row
+STOP_AFTER_429 = 6    # this many refusals in a row (about 15 minutes of waiting) and we leave that site alone
 
 
 def _key(url):
@@ -46,14 +48,19 @@ def _pace(url):
         time.sleep(slot - now)
 
 
-def _answered(url, too_many):
-    """After a "too many requests" reply, slow down for that site (double the gap, up to MAX_GAP); after a normal
-    reply, reset the count of refusals in a row."""
+def _answered(url, too_many, retry_after=0):
+    """After a "too many requests" reply, every request to that site waits (COOL_DOWN for each refusal in a row, or
+    as long as the site asks, up to MAX_WAIT) and then goes slower (double the gap, up to MAX_GAP). After a normal
+    reply, the count of refusals in a row starts again."""
     key, gap = _key(url)
     with _pace_lock:
+        asked[key] = asked.get(key, 0) + 1
+        refused[key] = refused.get(key, 0) + too_many
         if too_many:
             _refusals[key] = _refusals.get(key, 0) + 1
             _gap_now[key] = min(_gap_now.get(key, gap) * 2, MAX_GAP)
+            pause = min(max(retry_after, COOL_DOWN * _refusals[key]), MAX_WAIT)
+            _next_slot[key] = max(_next_slot.get(key, 0), time.monotonic() + pause)
         else:
             _refusals[key] = 0
 
@@ -75,16 +82,13 @@ def http(url, data=None, headers=None, timeout=30, retries=2):
             _answered(url, False)
             return text
         except Exception as err:
-            too_many = getattr(err, "code", None) == 429
-            if too_many:
-                _answered(url, True)
+            if getattr(err, "code", None) == 429:   # the next _pace waits out the pause
+                after = (getattr(err, "headers", None) or {}).get("Retry-After") or ""
+                _answered(url, True, int(after) if after.isdigit() else 0)
+            elif attempt < retries:
+                time.sleep(2 * (attempt + 1))
             if attempt == retries:
                 raise
-            if too_many:
-                after = (getattr(err, "headers", None) or {}).get("Retry-After") or ""
-                time.sleep(min(int(after) if after.isdigit() else 30 * (attempt + 1), MAX_WAIT))
-            else:
-                time.sleep(2 * (attempt + 1))
 
 
 def strip_html(html):

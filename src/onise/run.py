@@ -38,7 +38,7 @@ from onise.gate import check, dedupe
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job
 from onise.rules import is_foreign
-from onise.sources import search
+from onise.sources import search, web
 from onise.sources.boards import SOURCES, country_code
 from onise.sources.web import clean_desc
 
@@ -114,7 +114,7 @@ def collect_boards(cc, country, store, max_employers=None):
             postings.append((jid, p, role, emp))
             kept += 1
         health[emp["name"]] = {"ok": err is None, "jobs": kept, "error": err}
-        print(f"  {'ok ' if err is None else 'ERR'} {emp['name']}: {kept} jobs", flush=True)
+        print(f"  {'ok ' if err is None else 'ERR'} {emp['name']}: {kept} jobs{'  (' + err + ')' if err else ''}", flush=True)
 
     # ad pages, many at once (each host is still paced); only ads we got are saved, so a failed or skipped page
     # is tried again next run instead of being remembered as an empty ad
@@ -129,11 +129,14 @@ def collect_boards(cc, country, store, max_employers=None):
         if text:
             store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
 
+    wd = "myworkdayjobs.com"
+    print(f"[{cc}] Workday lists: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)
     batch = to_fetch[:DETAILS_PER_RUN]
     print(f"[{cc}] fetching {len(batch):,} new ad pages ({len(to_fetch) - len(batch):,} left for the next run)", flush=True)
     with ThreadPoolExecutor(max_workers=12) as pool:
         list(pool.map(fetch, batch))
     store.fetched = len(batch)
+    print(f"[{cc}] Workday in all: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)
     return postings, health
 
 

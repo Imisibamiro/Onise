@@ -14,14 +14,13 @@ at a time. If a full read can't reach the end, nothing is dropped that day; a jo
 from __future__ import annotations
 
 import json
-import math
 import re
 import threading
 import zlib
 from datetime import date, timedelta
 
 from onise.paths import CACHE, load_json, save_json
-from onise.sources.web import http, strip_html
+from onise.sources.web import SourceError, http, strip_html  # noqa: F401
 
 PAGE = 20                  # Workday returns at most 20 jobs per request
 LIST_CAP = 2000            # Workday won't page past this many jobs in one list
@@ -44,22 +43,6 @@ def _list(api, facets, offset):
     return [p for p in res.get("jobPostings", []) if p.get("externalPath")], res
 
 
-def _read_all(api, facets, first=None):
-    """Every job in the list, and whether the list was read to its end."""
-    seen = {}
-    posts, _ = first or _list(api, facets, 0)
-    offset = 0
-    while True:
-        new = [p for p in posts if p["externalPath"] not in seen]
-        if posts and not new:          # past 2,000 jobs Workday repeats its last page
-            return seen, False
-        seen.update((p["externalPath"], p) for p in new)
-        if len(posts) < PAGE:
-            return seen, True
-        offset += PAGE
-        posts, _ = _list(api, facets, offset)
-
-
 def _split(res, facets):
     """A filter that splits a big board into lists Workday will page to the end: (name, values) or None."""
     total = res.get("total") or 0
@@ -72,17 +55,43 @@ def _split(res, facets):
     return None
 
 
-def _sweep(api, facets, first):
-    posts, res = first
-    if (res.get("total") or 0) >= LIST_CAP and (split := _split(res, facets)):
-        name, values = split
-        seen, complete = {}, True
-        for v in values:
-            got, done = _read_all(api, {**facets, name: [v["id"]]})
-            seen.update(got)
-            complete = complete and done
-        return seen, complete
-    return _read_all(api, facets, first)
+def _sweep(api, facets, state, found, save):
+    """Read the whole list, page by page, keeping the place in state["resume"] so a read cut short (by the page
+    budget, or the gatekeeper) carries on next run. True once the list has been read to its end."""
+    r = state.get("resume")
+    if not r:
+        if not _take(1):
+            return False
+        posts, res = _list(api, facets, 0)
+        split = _split(res, facets) if (res.get("total") or 0) >= LIST_CAP else None
+        r = state["resume"] = {"started": _today().isoformat(), "by": split[0] if split else "",
+                               "parts": [v["id"] for v in split[1]] if split else [None], "part": 0, "offset": 0,
+                               "found": [], "cut_short": False}
+        if not split:
+            found.update((p["externalPath"], p) for p in posts)
+            r["found"] += [p["externalPath"] for p in posts]
+            r["offset"] = PAGE
+            if len(posts) < PAGE:
+                r["part"] = 1
+    known = set(r["found"])
+    while r["part"] < len(r["parts"]):
+        if not _take(1):
+            save()
+            return False
+        part = r["parts"][r["part"]]
+        posts, _ = _list(api, {**facets, r["by"]: [part]} if r["by"] else facets, r["offset"])
+        new = [p for p in posts if p["externalPath"] not in known]
+        if posts and not new:            # past 2,000 jobs Workday repeats its last page: this list can't be finished
+            r["cut_short"] = True
+        found.update((p["externalPath"], p) for p in new)
+        known.update(p["externalPath"] for p in new)
+        r["found"] += [p["externalPath"] for p in new]
+        if len(posts) < PAGE or not new:
+            r["part"], r["offset"] = r["part"] + 1, 0
+        else:
+            r["offset"] += PAGE
+        save()
+    return True
 
 
 def _days_ago(posted_on: str):
@@ -143,27 +152,36 @@ def workday(emp, _queries=None):
     board = re.sub(r"[^A-Za-z0-9_-]", "_", f"{tenant}_{site}")
     path = CACHE / "workday" / f"{board}.json"
     state = load_json(path) or {"swept": "", "jobs": {}}
-    jobs, today = state["jobs"], _today()
+    today = _today()
+    if state.get("resume") and (today - date.fromisoformat(state["resume"]["started"])).days > SWEEP_DAYS:
+        del state["resume"]                                  # a full read left too long ago: start it again
+    found = {}
 
-    first = _list(api, facets, 0)
-    total = first[1].get("total") or 0
-    pages = math.ceil(total / PAGE) * (2 if total >= LIST_CAP else 1)
-    if _sweep_due(state, zlib.crc32(board.encode()) % SWEEP_DAYS, today) and _take(pages):
-        found, complete = _sweep(api, facets, first)
-        if complete:
-            jobs = {k: v for k, v in jobs.items() if k in found}
-        state["swept"] = today.isoformat()
-    else:
-        found = _newest(api, facets, first, jobs)
+    def save():  # add what was found so far, and keep it, so nothing read is lost if the run stops
+        for key, p in found.items():
+            if key not in state["jobs"]:
+                ago = _days_ago(p.get("postedOn"))
+                state["jobs"][key] = {"title": p.get("title", ""), "loc": p.get("locationsText", ""),
+                                      "posted": (today - timedelta(days=ago)).isoformat() if ago is not None else ""}
+            state["jobs"][key]["seen"] = today.isoformat()
+        save_json(path, state)
 
-    for key, p in found.items():
-        if key not in jobs:
-            ago = _days_ago(p.get("postedOn"))
-            jobs[key] = {"title": p.get("title", ""), "loc": p.get("locationsText", ""),
-                         "posted": (today - timedelta(days=ago)).isoformat() if ago is not None else ""}
-        jobs[key]["seen"] = today.isoformat()
+    try:
+        if state.get("resume") or _sweep_due(state, zlib.crc32(board.encode()) % SWEEP_DAYS, today):
+            if _sweep(api, facets, state, found, save):
+                r = state.pop("resume")
+                if not r["cut_short"]:  # read to the end: jobs not seen since it began are no longer listed
+                    save()
+                    state["jobs"] = {k: v for k, v in state["jobs"].items() if v.get("seen", "") >= r["started"]}
+                state["swept"] = today.isoformat()
+            else:                       # the full read waits for the next run (no page budget left): new jobs now
+                found.update(_newest(api, facets, _list(api, facets, 0), state["jobs"]))
+        else:
+            found.update(_newest(api, facets, _list(api, facets, 0), state["jobs"]))
+    finally:
+        save()
     cutoff = (today - timedelta(days=STALE_DAYS)).isoformat()
-    state["jobs"] = {k: v for k, v in jobs.items() if v.get("seen", "") >= cutoff}
+    state["jobs"] = {k: v for k, v in state["jobs"].items() if v.get("seen", "") >= cutoff}
     save_json(path, state)
 
     return [{"key": f"wd:{tenant}:{k}", "title": v["title"], "loc": v["loc"], "url": f"{base}/{site}{k}",
