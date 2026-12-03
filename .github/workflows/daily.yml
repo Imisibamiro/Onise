@@ -1,0 +1,71 @@
+name: daily
+# One run per country, every day, off the top of the hour (GitHub delays or drops scheduled runs at :00).
+# Results go to the results repository named in the RESULTS_REPO variable, with the RESULTS_TOKEN secret.
+# Nothing collected is committed here, and the logs print counts only.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      accept_changes:
+        description: "Publish even if the run checks flag a big change (the must-hold rules still apply)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: daily
+  cancel-in-progress: false
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        country: [us, uk, ca, au]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      ONISE_DATA: ${{ github.workspace }}/work/data
+      ONISE_CACHE: ${{ github.workspace }}/work/cache
+      ACCEPT_CHANGES: ${{ inputs.accept_changes }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --extra run
+      - name: Tests
+        run: uv run pytest -q
+      - name: Restore saved ads, sponsor lists and last results
+        uses: actions/cache/restore@v4
+        with:
+          path: work
+          key: work-${{ matrix.country }}-${{ github.run_id }}
+          restore-keys: work-${{ matrix.country }}-
+      - name: Refresh public sponsor records
+        run: uv run python -m onise.registers.refresh ${{ matrix.country }}
+      - name: Collect, decide and check
+        run: uv run python -m onise.run ${{ matrix.country }}
+      - name: Save ads, sponsor lists and results for next time
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: work
+          key: work-${{ matrix.country }}-${{ github.run_id }}
+      - name: Hand the results to the results repository
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+          CC: ${{ matrix.country }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then echo "No results repository set up yet: skipping the hand-off"; exit 0; fi
+          git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" results 2>/dev/null
+          mkdir -p "results/data/onise/$CC"
+          cp work/data/out/$CC/jobs.json work/data/out/$CC/decisions.csv work/data/out/$CC/run.json "results/data/onise/$CC/"
+          if [ "$CC" = us ]; then cp work/data/support_sponsors.json work/data/support_phones.json "results/data/onise/us/" 2>/dev/null || true; fi
+          cd results
+          git config user.name "onise-runner"
+          git config user.email "onise-runner@users.noreply.github.com"
+          git add "data/onise/$CC"
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit --quiet -m "Results $CC $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do git pull --quiet --rebase && git push --quiet && exit 0; sleep $((i * 7)); done
+          echo "Could not push the results"; exit 1

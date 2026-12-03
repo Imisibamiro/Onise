@@ -1,0 +1,282 @@
+"""One daily run for one country: collect, read, match, decide, check, write. The same steps for US, UK, CA and AU.
+
+  python -m onise.run us            (or uk, ca, au)
+  python -m onise.run uk --accept   publish even if the run checks flag a big change (the must-hold rules still apply)
+  python -m onise.run ca --no-search --max-employers 5   a quick local try
+
+Steps
+  1. Collect: every configured employer job board for the country, then Indeed searches (discovery only).
+     A board that fails is reported, and its jobs from the last good run are carried forward, never dropped.
+  2. Read: keep postings whose title is one of our roles; save each ad's text (cached, so details are fetched once).
+  3. Match: find the employer on the country's public records (US filings, UK register, Canada LMIAs).
+  4. Decide: evidence items -> the brain -> listed or not, with the basis, reason and evidence.
+  5. Check: one copy per job (the employer's own posting wins), then the gate.
+  6. Write (only if the gate passes) to ONISE_DATA/out/<cc>/:
+       jobs.json       the listed jobs, each with its basis and evidence
+       decisions.csv   every job seen, listed or not, with the rule and reason (the owner's table)
+       run.json        counts, source health, gate result, policy version
+     If the gate fails, the last good output stays as it was and the reasons are written to blocked.json.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
+from datetime import date, datetime, timezone
+
+from onise import evidence as ev
+from onise.brain import decide, load_policy
+from onise.countries import Country
+from onise.gate import check, dedupe
+from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
+from onise.record import Job
+from onise.rules import is_foreign
+from onise.sources import search
+from onise.sources.boards import SOURCES, country_code
+from onise.sources.web import clean_desc
+
+US_QUERIES = ["nurse", "RN", "float pool", "wound", "navigator", "diabetes educator", "occupational health", "nursing",
+              "patient care tech", "home health aide", "caregiver", "dialysis", "clinical research", "regulatory",
+              "drug safety", "educator", "informatics", "Epic analyst", "safety specialist"]
+DETAILS_PER_RUN = 2500  # ad pages fetched per run at most; the rest come next run (texts are cached)
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def job_id(cc, key):
+    return cc + hashlib.sha1(f"{cc}:{key}".encode()).hexdigest()[:12]
+
+
+def employers_for(cc):
+    path = CONFIG / "employers.json" if cc == "us" else CONFIG / cc / "employers.json"
+    return (load_json(path) or {}).get("employers", [])
+
+
+class AdStore:
+    """Each ad's text, kept between runs (in the workflow cache) so detail pages are fetched once."""
+
+    def __init__(self, cc):
+        self.dir = CACHE / "ads" / cc
+        self.fetched = 0
+
+    def get(self, jid):
+        return load_json(self.dir / f"{jid}.json")
+
+    def put(self, jid, record):
+        save_json(self.dir / f"{jid}.json", record)
+
+
+def collect_boards(cc, country, store, max_employers=None):
+    emps = [e for e in employers_for(cc) if e.get("ats") in SOURCES][:max_employers]
+    queries = country.pipe.get("feed_queries") or US_QUERIES
+
+    def read(emp):
+        try:
+            return emp, SOURCES[emp["ats"]]({**emp, "country": cc.upper()}, emp.get("queries") or queries), None
+        except Exception as err:  # SourceError or anything else: report it, carry the old jobs forward
+            return emp, [], f"{err.__class__.__name__}: {err}"[:200]
+
+    workday = [e for e in emps if e["ats"].startswith("workday")]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(read, [e for e in emps if e not in workday]))
+    results += [read(e) for e in workday]  # one at a time: Workday rate-limits
+
+    postings, health = [], {}
+    for emp, raw, err in results:
+        kept = 0
+        for p in raw:
+            role = country.match(p["title"], country.region_of(p.get("loc")))
+            if role and emp.get("rn_role") and role["uk"] in ("Registered Nurse", "Staff Nurse", "Practice Nurse"):
+                role = country.roles.all[emp["rn_role"]]  # onsite clinics: a generic nurse title is occupational health
+            if not role:
+                continue
+            jid = job_id(cc, p["key"])
+            saved = store.get(jid)
+            if saved:
+                p.update({k: v for k, v in saved.items() if v and not p.get(k)})
+                p["text"] = p.get("text") or saved.get("text", "")
+            elif "detail" in p and store.fetched < DETAILS_PER_RUN:
+                store.fetched += 1
+                try:
+                    text, loc, ext, time_type, start, ctry = p["detail"]()
+                    p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
+                              "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})
+                except Exception:
+                    p["text"] = p.get("text", "")
+            if not saved:
+                store.put(jid, {k: p.get(k, "") for k in ("text", "loc", "url", "posted", "time_type", "detail_country")}
+                          | {"fetched": now()})
+            postings.append((jid, p, role, emp))
+            kept += 1
+        health[emp["name"]] = {"ok": err is None, "jobs": kept, "error": err}
+        print(f"  {'ok ' if err is None else 'ERR'} {emp['name']}: {kept} jobs", flush=True)
+    return postings, health
+
+
+def collect_search(cc, country, store, searches):
+    raw, note = search.indeed(country.pipe, searches=searches) if country.pipe.get("terms") else ([], "no search terms")
+    out = []
+    for p in raw:
+        role = country.match(p["title"], p.get("region") or country.region_of(p.get("loc")))
+        if not role:
+            continue
+        jid = job_id(cc, p["key"])
+        if not store.get(jid):
+            store.put(jid, {"text": clean_desc(p.get("text", "")), "loc": p.get("loc", ""), "url": p["url"],
+                            "posted": p.get("posted", ""), "fetched": now()})
+        emp = {"name": p.get("company") or "", "source": "aggregator", "match": [p.get("company") or ""]}
+        out.append((jid, p, role, emp))
+    return out, {"indeed": {"ok": not note.startswith("Indeed"), "jobs": len(out), "error": note or None}}
+
+
+def build(cc, country, jid, p, role, emp, src, places=None):
+    loc = p.get("loc", "")
+    text = p.get("text", "")
+    if cc == "us":
+        in_country = not is_foreign(loc, p["title"])
+        city, region = places.resolve(loc, text, emp) if places else ("", "")
+    else:
+        detail_cc = p.get("detail_country", "")
+        in_country = not detail_cc or detail_cc == cc.upper()
+        region = p.get("region") if p.get("region") in country.regions else country.region_of(loc, text)
+        city = p.get("city") or loc.split(",")[0].strip()
+    return Job(id=jid, country=cc.upper(), title=p["title"], employer=emp.get("name") or p.get("company", ""), url=p["url"],
+               location=loc, city=city, region=region, role=role, posted=p.get("posted", "") or "", in_country=in_country,
+               text=text, src=src)
+
+
+def gather_evidence(cc, country, job, emp, sponsors):
+    found = ev.from_ad(job.text, job.title, job.country, url=job.url, checked=date.today().isoformat())
+    if not job.role:
+        return found
+    if cc == "us":
+        found += ev.us_records(sponsors.for_employer(emp) if sponsors else None, job.role, checked=date.today().isoformat())
+    elif cc in ("uk", "ca"):
+        entry, shown = country.register_entry(job.employer, job.region, job.title, job.text)
+        if shown != job.employer:
+            job.employer = shown  # "NHS" on Indeed -> the trust named in the ad
+        found += ev.uk_licence(entry) if cc == "uk" else ev.ca_lmia(entry)
+    # The employer's own page counts only with a quote copied word for word and the date it was read
+    if emp.get("sponsorUrl") and emp.get("sponsorQuote") and emp.get("sponsorChecked"):
+        found += ev.employer_page(emp["sponsorUrl"], emp["sponsorQuote"], emp["sponsorChecked"])
+    return found
+
+
+def job_out(job, found, d, first_seen):
+    ids = set(d.evidence_ids)
+    return {"id": job.id, "country": job.country, "title": job.title, "employer": job.employer, "url": job.url,
+            "location": job.location, "city": job.city, "region": job.region,
+            "role": (job.role or {}).get("label", ""), "family": (job.role or {}).get("family", ""),
+            "posted": job.posted, "src": job.src, "basis": d.basis, "label": d.label, "reason": d.reason,
+            "evidence": [{k: v for k, v in asdict(e).items() if v not in ("", 0)} | {"id": e.id, "used": e.id in ids}
+                         for e in found],
+            "policy": d.policy_version, "first_seen": first_seen or now(), "last_seen": now()}
+
+
+def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
+    cc = cc.lower()
+    country, policy = Country(cc), load_policy(cc)
+    out_dir = DATA / "out" / cc
+    prev_run = load_json(out_dir / "run.json") or {}
+    prev_jobs = {j["id"]: j for j in (load_json(out_dir / "jobs.json") or {}).get("jobs", [])}
+    store = AdStore(cc)
+    print(f"[{cc}] collecting employer boards", flush=True)
+    postings, health = collect_boards(cc, country, store, max_employers)
+    if use_search:
+        print(f"[{cc}] searching Indeed", flush=True)
+        found, h = collect_search(cc, country, store, searches)
+        postings += found
+        health.update(h)
+
+    sponsors = places = None
+    if cc == "us":
+        from onise.places import Places
+        from onise.registers.us_match import Sponsors
+        sponsors, places = Sponsors(), Places()
+    emp_by_name = {e["name"]: e for e in employers_for(cc)}
+
+    jobs = []
+    for jid, p, role, emp in postings:
+        src = "search" if emp.get("source") == "aggregator" else "employer"
+        if src == "search" and emp["name"] in emp_by_name:
+            emp = {**emp_by_name[emp["name"]], "source": "aggregator", "configured": True}
+        jobs.append((build(cc, country, jid, p, role, emp, src, places), emp))
+
+    # keep last good: a board that failed this run keeps its previously listed jobs (re-judged on today's rules)
+    seen = {j.id for j, _ in jobs}
+    failed = {name for name, h in health.items() if not h["ok"]}
+    carried = 0
+    for old in prev_jobs.values():
+        if old["id"] in seen or old["employer"] not in failed:
+            continue
+        saved = store.get(old["id"]) or {}
+        role = country.match(old["title"], old.get("region", ""))
+        job = Job(id=old["id"], country=cc.upper(), title=old["title"], employer=old["employer"], url=old["url"],
+                  location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,
+                  posted=old.get("posted", ""), text=saved.get("text", ""), src=old.get("src", "employer"))
+        jobs.append((job, emp_by_name.get(old["employer"], {"name": old["employer"]})))
+        carried += 1
+
+    jobs_only, dropped = dedupe([j for j, _ in jobs])
+    keep = {id(j) for j in jobs_only}
+    results = []
+    for job, emp in jobs:
+        if id(job) not in keep:
+            continue
+        found = gather_evidence(cc, country, job, emp, sponsors)
+        results.append((job, found, decide(job, found, policy)))
+
+    counts = {name: h["jobs"] for name, h in health.items()}
+    gate = check(results, prev_run.get("gate", {}).get("stats"), counts, policy.get("gate"), accept)
+    summary = {"country": cc.upper(), "generated_at": now(), "policy": policy["version"], "accepted_by_hand": accept,
+               "carried_forward_from_failed_boards": carried, "duplicates_removed": len(dropped),
+               "sources_failed": {n: h["error"] for n, h in health.items() if not h["ok"]},
+               "gate": {"passed": gate.passed, "problems": gate.problems[:50], "warnings": gate.warnings, "stats": gate.stats}}
+    print(json.dumps({k: summary[k] for k in ("country", "policy", "carried_forward_from_failed_boards", "duplicates_removed")})
+          + f"\n  listed {gate.stats['listed']:,} of {gate.stats['jobs_seen']:,}: {gate.stats['by_basis']}"
+          + f"\n  not listed: {gate.stats['not_listed']}\n  failed sources: {len(summary['sources_failed'])}"
+          # counts and rule names only: run logs on a public repo are public, so no quotes, jobs or employers here
+          + f"\n  gate: {'PASSED' if gate.passed else 'BLOCKED'}; rules broken: {dict(Counter(p[0] for p in gate.problems))}; "
+          + f"run checks: {len(gate.warnings)}", flush=True)
+    if not gate.passed:
+        save_json(out_dir / "blocked.json", summary)
+        return 1
+
+    listed = [job_out(j, f, d, (prev_jobs.get(j.id) or {}).get("first_seen")) for j, f, d in results if d.listed]
+    save_json(out_dir / "jobs.json", {"country": cc.upper(), "generated_at": now(), "policy": policy["version"], "jobs": listed})
+    with open(out_dir / "decisions.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["listed", "label", "rule", "reason", "employer", "title", "location", "region", "source", "url",
+                    "evidence", "ignored evidence", "id"])
+        for j, found, d in sorted(results, key=lambda r: (not r[2].listed, r[2].rule, r[0].employer)):
+            w.writerow(["yes" if d.listed else "no", d.label, d.rule, d.reason, j.employer, j.title, j.location, j.region, j.src,
+                        j.url, " | ".join(e.summary for e in found if e.id in d.evidence_ids), " | ".join(d.problems), j.id])
+    save_json(out_dir / "run.json", summary | {"health": health})
+    (out_dir / "blocked.json").unlink(missing_ok=True)
+    if places:
+        places.save()
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="One daily run for one country.")
+    ap.add_argument("country", choices=["us", "uk", "ca", "au"])
+    ap.add_argument("--accept", action="store_true", help="publish even if the run checks flag a big change")
+    ap.add_argument("--no-search", action="store_true", help="skip Indeed")
+    ap.add_argument("--searches", type=int, default=8)
+    ap.add_argument("--max-employers", type=int, default=None, help="read only the first N employer boards (for trying out)")
+    a = ap.parse_args(argv)
+    accept = a.accept or os.environ.get("ACCEPT_CHANGES", "").lower() in ("1", "true", "yes")
+    return run(a.country, accept, a.searches, not a.no_search, a.max_employers)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,155 @@
+"""What differs by country: local job titles, regions, and how an employer's name is found on its register.
+
+Everything else (the ad reader, evidence, the brain, the gate) is shared. Country(cc) gives:
+  match(title, region)        the role from roles.json for a local title ("RMN", "Enrolled Nurse", "PSW"...)
+  region_of(*texts)           state, province or nation code from a location
+  register_entry(name, region, title, text)   the employer's entry on the UK register or Canada LMIA list
+"""
+import re
+
+from onise.paths import CONFIG, load_json
+from onise.registers import ca_lmia, uk_register
+from onise.roles import Roles
+from onise.rules import EXCLUDE_TITLE
+
+# Local nursing titles, mapped to the role keys in config/roles.json. Checked before the US title terms.
+ALIASES = {
+    "all": [
+        (r"\b(rmn|registered mental health nurse|mental health nurse|registered psychiatric nurse)\b", "Mental Health Nurse"),
+        (r"\b(ward sister|sister|ward manager|nurse unit manager|\bnum\b|clinical nurse manager|nurse in charge|charge nurse|team leader nurse)\b", "Charge Nurse"),
+        (r"\b(scrub|anaesthetic|anesthetic|recovery|theatre|perioperative|operating (theatre|room)) (nurse|practitioner|rn)\b", "Theatre Nurse"),
+        (r"\b(rgn|registered general nurse|clinical nurse|staff nurse|registered nurse|\brn\b|nurse)\b", "Registered Nurse"),
+    ],
+    "uk": [(r"\bnursing associate\b|\bnurse associate\b", "Nursing Associate"),
+           (r"\b(healthcare assistant|health care assistant|\bhca\b|care assistant|care worker|support worker)\b", "Healthcare Assistant")],
+    "ca": [(r"\b(registered practical nurse|licensed practical nurse|\blpn\b|infirmi[eè]re? auxiliaire)\b", "Nursing Associate"),
+           (r"\b(personal support worker|\bpsw\b|health care aide|healthcare aide|\bhca\b|continuing care assistant|\bcca\b|"
+            r"pr[ée]pos[ée] aux b[ée]n[ée]ficiaires|\bpab\b|resident care aide|care aide)\b", "Healthcare Assistant"),
+           (r"\binfirmi[eè]re?s?( clinicienne)?\b", "Registered Nurse")],
+    "au": [(r"\benrolled nurse\b|^en\b|\ben\s*[-–]", "Nursing Associate"),
+           (r"\b(assistant in nursing|\bain\b|personal care (worker|assistant)|aged care worker|care worker|support worker)\b", "Personal Care Aide")],
+}
+NOT_NURSING = re.compile(r"\b(dental|veterinary|vet|nursery|student|apprentice\w*|trainee|graduate programme|cadet|"
+                         r"midwi\w*|doctor|physician|pharmacist|physio\w*|occupational therapist|paramedic)\b", re.I)
+# Ontario and Manitoba call practical nurses RPNs; the western provinces use RPN for registered psychiatric nurses
+RPN_PSYCH = {"BC", "AB", "SK", "MB"}
+
+LABELS = {
+    "uk": {"Perioperative (OR) nurse": "Theatre nurse", "Emergency (ER) nurse": "Emergency (A&E) nurse",
+           "Pediatric nurse": "Paediatric nurse", "Labor and delivery or maternity nurse": "Maternity nurse",
+           "Psychiatric nurse": "Mental health nurse", "Med-surg nurse": "Ward nurse (medical or surgical)",
+           "Charge nurse or nurse manager": "Ward sister or charge nurse", "Immunization nurse": "Immunisation nurse",
+           "Long-term care nurse": "Care home nurse", "ICU nurse": "Critical care (ICU) nurse"},
+    "ca": {"Licensed practical nurse": "Practical nurse (LPN or RPN)", "Nursing assistant": "Health care aide or PSW",
+           "Personal care aide or caregiver": "Health care aide or PSW", "Psychiatric nurse": "Mental health or psychiatric nurse"},
+    "au": {"Licensed practical nurse": "Enrolled nurse", "Nursing assistant": "Assistant in nursing or aged care worker",
+           "Personal care aide or caregiver": "Assistant in nursing or aged care worker", "Pediatric nurse": "Paediatric nurse",
+           "Labor and delivery or maternity nurse": "Maternity nurse", "Long-term care nurse": "Aged care nurse",
+           "Perioperative (OR) nurse": "Perioperative (theatre) nurse", "Psychiatric nurse": "Mental health nurse",
+           "Emergency (ER) nurse": "Emergency nurse", "Charge nurse or nurse manager": "Nurse unit manager or team leader"},
+}
+
+# Indeed often names the employer only as "NHS" or "NHS Scotland"; the ad text names the trust or health board
+GENERIC_NHS = re.compile(r"^(nhs|nhs scotland|nhs wales|nhs england|nhs jobs|hsc|health and social care trust|nhs professionals)$", re.I)
+NHS_BODY = re.compile(r"(?:(?:[A-Z][\w'’&.,-]*|and|of|the|upon|on|in|&)\s){1,10}?(?:NHS (?:Teaching |Foundation )*Trust|"
+                      r"University Health Board|Teaching Health Board|Health Board|Health and Social Care Trust|Health & Social Care Trust)|"
+                      r"NHS [A-Z][\w&]*(?: [A-Z][\w&]*| and){0,4}")
+# Northern Ireland's trusts usually appear only as initials in the title ("SEHSCT - Diabetes Specialist Nurse")
+NI_TRUSTS = {"BHSCT": "Belfast Health and Social Care Trust", "NHSCT": "Northern Health and Social Care Trust",
+             "SEHSCT": "South Eastern Health and Social Care Trust", "SHSCT": "Southern Health and Social Care Trust",
+             "WHSCT": "Western Health and Social Care Trust"}
+
+NHS_NAME = re.compile(r"\bNHS\b|Health Board|Health (and|&) Social Care Trust", re.I)
+NHS_GENERIC = {"nhs", "foundation", "trust", "university", "teaching", "the", "and", "of", "&", "partnership"}
+_NHS_INDEX = {}
+
+
+def nhs_words(name):
+    """The kind of body (trust, board or other) and its distinctive words; "hospital" and "hospitals" count as one word."""
+    low = name.lower().replace("’", "'").replace("'s", "")
+    kind = "trust" if "trust" in low else "board" if "board" in low else "other"
+    words = re.sub(r"[^a-z0-9& ]", " ", low).replace("hospitals", "hospital").split()
+    return kind, frozenset(w for w in words if w not in NHS_GENERIC)
+
+
+def nhs_lookup(name):
+    """NHS bodies whose names in ads differ from the register in the generic words only ("Chelsea and Westminster
+    Hospital NHS Foundation Trust" is registered as "Chelsea & Westminster NHS Foundation Trust"). The distinctive
+    words must match exactly and point to one register entry, or there is no match."""
+    if not _NHS_INDEX:
+        groups = {}
+        for e in uk_register._load()["emp"].values():
+            if NHS_NAME.search(e["name"]):
+                groups.setdefault(nhs_words(e["name"]), []).append(e)
+        _NHS_INDEX.update({k: v[0] for k, v in groups.items() if len(v) == 1 and k[1]})
+    return _NHS_INDEX.get(nhs_words(name)) if NHS_NAME.search(name) else None
+
+
+class Country:
+    def __init__(self, cc):
+        cc = cc.lower()
+        conf = load_json(CONFIG / "countries.json").get(cc, {}) if cc != "us" else {}
+        self.cc, self.site, self.pipe = cc, conf.get("site", {}), conf.get("pipeline", {})
+        self.regions = self.site.get("regions", {})
+        self.by_name = {v.lower(): k for k, v in self.regions.items()}
+        self.roles = Roles()
+        self.aliases = [(re.compile(rx, re.I), key) for rx, key in ALIASES.get(cc, []) + (ALIASES["all"] if cc != "us" else [])]
+
+    def label(self, role):
+        return LABELS.get(self.cc, {}).get(role["label"], role["label"])
+
+    def region_of(self, *texts):
+        """Region code from 'City, ON, CA' style text or a region name anywhere in it."""
+        for text in texts:
+            parts = [p.strip() for p in str(text or "").split(",")]
+            for p in parts[1:]:
+                if p.upper() in self.regions:
+                    return p.upper()
+            low = str(text or "").lower()
+            for name, code in self.by_name.items():
+                if re.search(r"\b" + re.escape(name) + r"\b", low):
+                    return code
+        return ""
+
+    def match(self, title, region=""):
+        if self.cc == "us":
+            return self.roles.match(title)
+        t = title.lower()
+        if NOT_NURSING.search(t) or EXCLUDE_TITLE.search(t):
+            return None
+        role = self.roles.match(title)
+        # a US title term wins when it names a specialty or role beyond a plain nurse (nurse practitioner, ICU nurse...)
+        if role and role["uk"] not in ("Registered Nurse", "Staff Nurse"):
+            return role
+        if self.cc == "ca" and re.search(r"\brpn\b", t):
+            key = "Mental Health Nurse" if region in RPN_PSYCH and "practical" not in t else "Nursing Associate"
+            return self.roles.all[key]
+        for rx, key in self.aliases:
+            if rx.search(t):
+                if key == "Registered Nurse":
+                    return self.roles.match("registered nurse " + t) or self.roles.all[key]
+                return self.roles.all[key]
+        return role
+
+    def register_entry(self, name, region="", title="", text=""):
+        """(entry, employer name to show) from the country's register, or (None, name)."""
+        if self.cc == "ca":
+            return ca_lmia.lookup(name, region or None), name
+        if self.cc != "uk":
+            return None, name
+
+        def look(n):
+            bare = re.sub(r"\s+NHS( Teaching| Foundation)* Trust$", "", n.strip(), flags=re.I)
+            return uk_register.lookup(n) or nhs_lookup(n) or (uk_register.lookup(bare) if bare != n.strip() else None)
+
+        if not GENERIC_NHS.match(name):
+            return look(name), name
+        # "NHS" or "NHS England" on Indeed usually means a trust: look for the trust named in the ad
+        found = (m.group(0).strip().rstrip(",.").split() for m in NHS_BODY.finditer(text or ""))
+        names = dict.fromkeys(" ".join(w[i:]) for w in found for i in range(max(1, len(w) - 2)))
+        names = {**{NI_TRUSTS[k]: 1 for k in NI_TRUSTS if re.search(r"\b" + k + r"\b", f"{title} {(text or '')[:500]}")}, **names}
+        for n in names:
+            sp = look(n)
+            if sp:
+                return sp, (sp["name"] if sp["name"] != sp["name"].upper() else n)
+        return look(name), name

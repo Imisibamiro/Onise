@@ -398,6 +398,19 @@
     "listed": true,
     "basis": "other_staff"
    }
+  },
+  {
+   "name": "No ad text yet: not listed even with nurse records",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "",
+   "us_counts": {
+    "gc_rn": 12
+   },
+   "expect": {
+    "listed": false,
+    "rule": "no_ad_text"
+   }
   }
  ]
 }

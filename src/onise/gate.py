@@ -5,7 +5,7 @@ It re-checks the finished run independently of the brain, so a bug there can't p
     - no listed job whose ad refuses sponsorship (the ad is re-read here, not taken from the brain)
     - every quote from an ad is in that ad, word for word
     - every listed job has a basis and evidence, and a link that starts with https://
-    - no two listed jobs share an id or a link, or the same employer, title and place
+    - no two listed jobs share an id or a link, and no job-search copy of a job already listed
   Run checks against the last published run (a big change blocks unless accepted by hand):
     - the number of listed jobs can't fall by more than max_drop
     - the share of each basis can't move by more than max_shift
@@ -36,23 +36,31 @@ def place_key(job: Job) -> tuple:
 
 
 def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job]]]:
-    """One job per employer, title and place. The employer's own posting wins over a job-search copy; otherwise the
-    first one seen. Returns (kept, [(dropped, kept instead)])."""
-    kept, dropped = {}, []
-    for j in jobs:
+    """Remove copies, not vacancies. An employer's board can post several jobs with the same title in the same city
+    (different units or shifts): those are all kept. Dropped: a second job with the same link, and a job-search
+    copy when the employer's own board, or an earlier search result, has the same employer, title and place.
+    Returns (kept, [(dropped, kept instead)])."""
+    by_url, by_place, kept, dropped = {}, {}, [], []
+    employer_first = sorted(jobs, key=lambda j: j.src != "employer")  # the employer's copy wins
+    for j in employer_first:
+        if j.url in by_url:
+            dropped.append((j, by_url[j.url]))
+            continue
         k = place_key(j)
-        if k not in kept:
-            kept[k] = j
-        elif j.src == "employer" and kept[k].src != "employer":
-            dropped.append((kept[k], j))
-            kept[k] = j
-        else:
-            dropped.append((j, kept[k]))
-    return list(kept.values()), dropped
+        if j.src != "employer" and k in by_place:
+            dropped.append((j, by_place[k]))
+            continue
+        by_url[j.url] = j
+        by_place.setdefault(k, j)
+        kept.append(j)
+    return kept, dropped
 
 
 def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]]) -> list[tuple[str, str, str]]:
-    problems, ids, urls, places = [], set(), set(), set()
+    problems, ids, urls = [], set(), set()
+    # places of the employers' own listed postings first, so the check doesn't depend on order
+    places = {place_key(j) for j, _, d in results if d.listed and j.src == "employer"}
+    search_places = set()
     for job, evidence, d in results:
         if not d.listed:
             continue
@@ -66,11 +74,15 @@ def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]]) -> l
             problems.append(("listed without a basis or evidence", job.id, d.rule))
         if not job.url.startswith("https://"):
             problems.append(("link is not https", job.id, job.url))
-        for seen, key, rule in ((ids, job.id, "duplicate id"), (urls, job.url, "duplicate link"),
-                                (places, place_key(job), "duplicate employer, title and place")):
+        for seen, key, rule in ((ids, job.id, "duplicate id"), (urls, job.url, "duplicate link")):
             if key in seen:
                 problems.append((rule, job.id, str(key)))
             seen.add(key)
+        if job.src != "employer":
+            k = place_key(job)
+            if k in places or k in search_places:
+                problems.append(("job-search copy of a job already listed", job.id, str(k)))
+            search_places.add(k)
     return problems
 
 

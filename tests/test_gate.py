@@ -43,11 +43,17 @@ def test_forged_quote_blocks():
     assert not r.passed and r.problems[0][0] == "quote not in the ad"
 
 
-def test_duplicates_block_and_dedupe_prefers_employer_copy():
+def test_search_copy_blocks_and_dedupe_prefers_employer_copy():
     a, b = job(1, src="search"), job(2, src="employer")
     assert not check(run([a, b])).passed
     kept, dropped = dedupe([a, b])
     assert [j.id for j in kept] == ["j2"] and dropped[0][0].id == "j1"
+
+
+def test_same_title_vacancies_on_one_board_are_all_kept():
+    a, b = job(1), job(2)  # two "Staff Nurse, Leeds" postings with different links on the employer's own board
+    kept, dropped = dedupe([a, b])
+    assert len(kept) == 2 and not dropped and check(run(kept)).passed
 
 
 def test_big_drop_blocks_unless_accepted():
