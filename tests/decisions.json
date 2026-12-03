@@ -411,6 +411,17 @@
     "listed": false,
     "rule": "no_ad_text"
    }
+  },
+  {
+   "name": "Link isn't https: not listed even when the ad offers sponsorship",
+   "country": "UK",
+   "title": "Staff Nurse",
+   "text": "We offer visa sponsorship for this role under the Skilled Worker route.",
+   "url": "ftp://example.org/job",
+   "expect": {
+    "listed": false,
+    "rule": "no_safe_link"
+   }
   }
  ]
 }

@@ -148,7 +148,10 @@ def build(cc, country, jid, p, role, emp, src, places=None):
         in_country = not detail_cc or detail_cc == cc.upper()
         region = p.get("region") if p.get("region") in country.regions else country.region_of(loc, text)
         city = p.get("city") or loc.split(",")[0].strip()
-    return Job(id=jid, country=cc.upper(), title=p["title"], employer=emp.get("name") or p.get("company", ""), url=p["url"],
+    url = p["url"]
+    if url.startswith("http://"):
+        url = "https://" + url[7:]  # job boards serve https too; the brain still refuses any link that isn't https
+    return Job(id=jid, country=cc.upper(), title=p["title"], employer=emp.get("name") or p.get("company", ""), url=url,
                location=loc, city=city, region=region, role=role, posted=p.get("posted", "") or "", in_country=in_country,
                text=text, src=src)
 

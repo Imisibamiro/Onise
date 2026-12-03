@@ -10,6 +10,7 @@ Rules, in order (the first that applies decides):
   route_closed     the country has no visa route for this kind of role (policy "closed_families")
   too_old          the posting is older than the policy allows
   no_ad_text       we don't have the ad's text yet, so we can't check it doesn't refuse sponsorship: not listed yet
+  no_safe_link     the link to the ad isn't https: not listed
   ad_refuses       the ad says it won't sponsor: always blocks, whatever the records say
   basis            the strongest usable evidence gives the basis (see BASES)
   no_basis         nothing usable: not listed
@@ -88,6 +89,8 @@ def decide(job: Job, evidence: list[Evidence], policy: dict, today: date | None 
             return _no("too_old", f"Posted more than {policy['max_age_days']} days ago.", policy)
     if not (job.text or "").strip():
         return _no("no_ad_text", "We don't have this ad's text yet, so we can't check what it says about sponsorship.", policy)
+    if not job.url.startswith("https://"):
+        return _no("no_safe_link", "The link to the ad isn't a secure (https) link.", policy)
     refusal = next((e for e in evidence if e.kind == "ad_refusal"), None)
     if refusal:
         return Decision(False, None, "", f'The ad refuses sponsorship: "{refusal.quote}"', "ad_refuses", (refusal.id,), (),

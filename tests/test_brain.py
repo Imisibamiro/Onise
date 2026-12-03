@@ -18,7 +18,7 @@ ROLES = Roles()
 
 def build(c):
     role = ROLES.match(c["title"])
-    job = Job(id=c["name"], country=c["country"], title=c["title"], employer="", url="https://example.org/job",
+    job = Job(id=c["name"], country=c["country"], title=c["title"], employer="", url=c.get("url", "https://example.org/job"),
               role=role, posted=c.get("posted", "2026-11-25"), in_country=c.get("in_country", True), text=c["text"])
     found = ev.from_ad(job.text, job.title, job.country)
     if role and "us_counts" in c:
