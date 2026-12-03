@@ -59,6 +59,9 @@
    "color": null,
    "match_rx": "^(queensland health|.*hospital and health service|.*hosp and hlth svc|.*\\bHHS\\b)",
    "nurseProgramUrl": "https://www.careers.health.qld.gov.au/apply-for-a-job/international",
+   "sponsorUrl": "https://www.careers.health.qld.gov.au/apply-for-a-job/international",
+   "sponsorQuote": "You’ll need a visa to live and work in Australia. Our team can assist with this process.",
+   "sponsorChecked": "2026-12-03",
    "_checked": "2026-12-03: 'currently hiring nurses, midwives ... from overseas'; team can assist with visas"
   }
  ]
