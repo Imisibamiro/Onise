@@ -44,6 +44,7 @@ from onise.sources.web import clean_desc
 US_QUERIES = ["nurse", "RN", "float pool", "wound", "navigator", "diabetes educator", "occupational health", "nursing",
               "patient care tech", "home health aide", "caregiver", "dialysis", "clinical research", "regulatory",
               "drug safety", "educator", "informatics", "Epic analyst", "safety specialist"]
+AD_FIELDS = ("text", "loc", "url", "posted", "time_type", "detail_country")
 DETAILS_PER_RUN = 2500  # ad pages fetched per run at most; the rest come next run (texts are cached)
 
 
@@ -84,12 +85,13 @@ def collect_boards(cc, country, store, max_employers=None):
         except Exception as err:  # SourceError or anything else: report it, carry the old jobs forward
             return emp, [], f"{err.__class__.__name__}: {err}"[:200]
 
+    # each employer has its own Workday host (paced per host), so a few run at once; the rest run six at a time
     workday = [e for e in emps if e["ats"].startswith("workday")]
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        results = list(pool.map(read, [e for e in emps if e not in workday]))
-    results += [read(e) for e in workday]  # one at a time: Workday rate-limits
+    with ThreadPoolExecutor(max_workers=3) as wpool, ThreadPoolExecutor(max_workers=6) as pool:
+        later = wpool.map(read, workday)
+        results = list(pool.map(read, [e for e in emps if e not in workday])) + list(later)
 
-    postings, health = [], {}
+    postings, health, to_fetch = [], {}, []
     for emp, raw, err in results:
         kept = 0
         for p in raw:
@@ -100,24 +102,36 @@ def collect_boards(cc, country, store, max_employers=None):
                 continue
             jid = job_id(cc, p["key"])
             saved = store.get(jid)
-            if saved:
+            if saved and saved.get("text"):
                 p.update({k: v for k, v in saved.items() if v and not p.get(k)})
-                p["text"] = p.get("text") or saved.get("text", "")
-            elif "detail" in p and store.fetched < DETAILS_PER_RUN:
-                store.fetched += 1
-                try:
-                    text, loc, ext, time_type, start, ctry = p["detail"]()
-                    p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
-                              "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})
-                except Exception:
-                    p["text"] = p.get("text", "")
-            if not saved:
-                store.put(jid, {k: p.get(k, "") for k in ("text", "loc", "url", "posted", "time_type", "detail_country")}
-                          | {"fetched": now()})
+                p["text"] = p.get("text") or saved["text"]
+            elif "detail" in p:
+                to_fetch.append((jid, p))
+            elif p.get("text"):
+                store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
             postings.append((jid, p, role, emp))
             kept += 1
         health[emp["name"]] = {"ok": err is None, "jobs": kept, "error": err}
         print(f"  {'ok ' if err is None else 'ERR'} {emp['name']}: {kept} jobs", flush=True)
+
+    # ad pages, many at once (each host is still paced); only ads we got are saved, so a failed or skipped page
+    # is tried again next run instead of being remembered as an empty ad
+    def fetch(item):
+        jid, p = item
+        try:
+            text, loc, ext, time_type, start, ctry = p["detail"]()
+        except Exception:
+            return
+        p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
+                  "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})
+        if text:
+            store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
+
+    batch = to_fetch[:DETAILS_PER_RUN]
+    print(f"[{cc}] fetching {len(batch):,} new ad pages ({len(to_fetch) - len(batch):,} left for the next run)", flush=True)
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        list(pool.map(fetch, batch))
+    store.fetched = len(batch)
     return postings, health
 
 

@@ -2,6 +2,7 @@
 import html as htmllib
 import json
 import re
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -18,16 +19,21 @@ class SourceError(RuntimeError):
 MIN_GAP = {"myworkdayjobs.com": 1.0}
 DEFAULT_GAP = 0.3
 MAX_WAIT = 120  # longest we'll honour a Retry-After, in seconds
-_last_hit = {}
+_next_slot = {}
+_pace_lock = threading.Lock()
 
 
 def _pace(url):
+    """Space requests to the same host by its gap, even when several threads share it. Different hosts don't wait
+    for each other."""
     host = urllib.parse.urlsplit(url).hostname or ""
     gap = next((g for suffix, g in MIN_GAP.items() if host.endswith(suffix)), DEFAULT_GAP)
-    wait = _last_hit.get(host, 0) + gap - time.monotonic()
-    if wait > 0:
-        time.sleep(wait)
-    _last_hit[host] = time.monotonic()
+    with _pace_lock:  # book this request's slot, then wait for it outside the lock
+        now = time.monotonic()
+        slot = max(now, _next_slot.get(host, 0))
+        _next_slot[host] = slot + gap
+    if slot > now:
+        time.sleep(slot - now)
 
 
 def http(url, data=None, headers=None, timeout=30, retries=2):
