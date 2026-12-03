@@ -33,7 +33,7 @@ from datetime import date, datetime, timezone
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.countries import Country
-from onise.facts import contacts
+from onise.facts import ContactBook, contacts
 from onise.gate import check, dedupe
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job
@@ -153,7 +153,7 @@ def collect_search(cc, country, store, searches):
     return out, {"indeed": {"ok": not note.startswith("Indeed"), "jobs": len(out), "error": note or None}}
 
 
-def build(cc, country, jid, p, role, emp, src, places=None):
+def build(cc, country, jid, p, role, emp, src, places=None, book=None):
     loc = p.get("loc", "")
     text = p.get("text", "")
     if cc == "us":
@@ -169,7 +169,8 @@ def build(cc, country, jid, p, role, emp, src, places=None):
         url = "https://" + url[7:]  # job boards serve https too; the brain still refuses any link that isn't https
     return Job(id=jid, country=cc.upper(), title=p["title"], employer=emp.get("name") or p.get("company", ""), url=url,
                location=loc, city=city, region=region, role=role, posted=p.get("posted", "") or "", in_country=in_country,
-               text=text, src=src, facts=contacts(text, cc, emp))
+               text=text, src=src,
+               facts=contacts(text, cc, book.get(emp.get("name") or p.get("company", "")) if book else None))
 
 
 def gather_evidence(cc, country, job, emp, sponsors):
@@ -223,13 +224,14 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         from onise.registers.us_match import Sponsors
         sponsors, places = Sponsors(), Places()
     emp_by_name = {e["name"]: e for e in employers_for(cc)}
+    book = ContactBook(cc)
 
     jobs = []
     for jid, p, role, emp in postings:
         src = "search" if emp.get("source") == "aggregator" else "employer"
         if src == "search" and emp["name"] in emp_by_name:
             emp = {**emp_by_name[emp["name"]], "source": "aggregator", "configured": True}
-        jobs.append((build(cc, country, jid, p, role, emp, src, places), emp))
+        jobs.append((build(cc, country, jid, p, role, emp, src, places, book), emp))
 
     # keep last good: a board that failed this run keeps its previously listed jobs (re-judged on today's rules)
     seen = {j.id for j, _ in jobs}
@@ -243,7 +245,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         job = Job(id=old["id"], country=cc.upper(), title=old["title"], employer=old["employer"], url=old["url"],
                   location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,
                   posted=old.get("posted", ""), text=saved.get("text", ""), src=old.get("src", "employer"),
-                  facts=contacts(saved.get("text", ""), cc, emp_by_name.get(old["employer"])))
+                  facts=contacts(saved.get("text", ""), cc, book.get(old["employer"])))
         jobs.append((job, emp_by_name.get(old["employer"], {"name": old["employer"]})))
         carried += 1
 

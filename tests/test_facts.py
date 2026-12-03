@@ -1,7 +1,9 @@
 """Contacts read from ads. The cases copy the shape of real ads, with made-up names and addresses (this repo is public)."""
+from datetime import date
+
 import pytest
 
-from onise.facts import contacts
+from onise.facts import ContactBook, contacts
 from onise.record import quote_is_in
 
 CASES = [
@@ -43,25 +45,40 @@ def test_contacts(cc, text, email, phone):
         assert f.source == "ad" and quote_is_in(f.quote, text)   # every contact keeps the ad's own words, for checking
 
 
-EMP = {"name": "Demo Health", "contactEmail": "nurserecruitment@demosite.org", "contactPhone": "",
-       "contactUrl": "https://demosite.org/careers/nursing",
-       "contactQuote": "Questions? Email our nurse recruitment team at nurserecruitment@demosite.org.", "contactChecked": "2026-11-20"}
+
+ROW = {"country": "US", "employer": "Demo Health", "match": ["Demo Health System"], "kind": "nurse",
+       "email": "nurserecruitment@demosite.org", "phone": "", "form": "", "url": "https://demosite.org/careers/nursing",
+       "quote": "Questions? Email our nurse recruitment team at nurserecruitment@demosite.org.", "via": "text",
+       "checked": "2026-11-20"}
+TODAY = date(2026, 12, 3)
 
 
 def test_employer_contact_fills_in_when_the_ad_has_none():
-    from datetime import date
-    found = contacts("No contact details in this ad.", "us", EMP, today=date(2026, 12, 3))
+    found = contacts("No contact details in this ad.", "us", ROW, today=TODAY)
     assert found["email"].value == "nurserecruitment@demosite.org" and found["email"].source == "employer website"
-    assert found["email"].url == EMP["contactUrl"] and "phone" not in found
-    # the ad's own contact wins
-    ad = contacts("Please contact Jane at jane@demosite.org.", "us", EMP, today=date(2026, 12, 3))
+    assert found["email"].url == ROW["url"] and set(found) == {"email"}
+    ad = contacts("Please contact Jane at jane@demosite.org.", "us", ROW, today=TODAY)   # the ad's own contact wins
     assert ad["email"].value == "jane@demosite.org" and ad["email"].source == "ad"
 
 
-@pytest.mark.parametrize("change", [{"contactChecked": "2026-01-01"},                    # read too long ago
-                                    {"contactUrl": "http://demosite.org/careers"},        # not https
-                                    {"contactEmail": "other@demosite.org"},               # not in the quoted words
-                                    {"contactQuote": ""}])                                # no quote
+@pytest.mark.parametrize("change", [{"checked": "2026-01-01"},                    # read too long ago
+                                    {"url": "http://demosite.org/careers"},       # not https
+                                    {"email": "other@demosite.org"},              # not in the quoted words
+                                    {"quote": ""}])                               # no quote
 def test_employer_contact_needs_link_quote_and_recent_check(change):
-    from datetime import date
-    assert contacts("No contact details in this ad.", "us", EMP | change, today=date(2026, 12, 3)) == {}
+    assert contacts("No contact details in this ad.", "us", ROW | change, today=TODAY) == {}
+
+
+def test_linked_email_and_contact_form():
+    linked = ROW | {"email": "team@demosite.org", "quote": "please reach out to our nursing recruitment team", "via": "link"}
+    assert contacts("", "us", linked, today=TODAY)["email"].value == "team@demosite.org"
+    form = ROW | {"email": "", "form": "https://demosite.org/connect", "quote": "Connect with a nurse recruiter"}
+    assert contacts("", "us", form, today=TODAY)["form"].value == "https://demosite.org/connect"
+    # a form is offered only when there's no email or phone at all
+    assert "form" not in contacts("Call our recruiters on 843-555-2694.", "us", form, today=TODAY)
+
+
+def test_contact_book_finds_employers_by_any_of_their_names():
+    book = ContactBook("us", [ROW, ROW | {"country": "UK", "employer": "Other"}])
+    assert book.get("DEMO HEALTH SYSTEM, INC.") is ROW and book.get("Demo Health") is ROW
+    assert book.get("Other") is None                                              # another country's row

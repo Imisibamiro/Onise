@@ -1,13 +1,16 @@
 """Facts read from the ad, each with the words it was read from. Nothing is guessed: if the ad doesn't say, there's no fact.
 
-  contacts(text, country, emp)   the email address and phone number printed in the ad, for members to get in touch;
+  contacts(text, country, row)   the email address and phone number printed in the ad, for members to get in touch;
                                  when the ad gives none, the employer's recruitment team from its own website
+                                 (config/contacts.json, found with ContactBook): email, phone, or the recruiter contact form
 """
 from __future__ import annotations
 
 import re
 from datetime import date
 
+from onise.common import norm_name
+from onise.paths import CONFIG, load_json
 from onise.record import Fact
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -102,33 +105,56 @@ def find_phone(text: str, country: str) -> Fact | None:
     return None
 
 
-CONTACT_MAX_AGE_DAYS = 180  # recruitment inboxes change: an employer contact read longer ago than this isn't shown
+CONTACT_MAX_AGE_DAYS = 180  # recruitment inboxes change: a contact read longer ago than this isn't used
 
 
-def employer_contact(emp: dict, today: date | None = None) -> dict[str, Fact]:
-    """The recruitment team's contact from the employer's own website (in the employer list, checked by hand): used
-    when the ad gives none. It needs the page link, the exact words from the page containing the contact, and a
-    recent check date."""
-    url, quote, checked = emp.get("contactUrl", ""), emp.get("contactQuote", ""), emp.get("contactChecked", "")
+class ContactBook:
+    """Recruitment contacts from employers' own websites (config/contacts.json), looked up by employer name."""
+
+    def __init__(self, cc: str, rows: list | None = None):
+        rows = rows if rows is not None else (load_json(CONFIG / "contacts.json") or {}).get("contacts", [])
+        self.by_name = {}
+        for r in rows:
+            if r.get("country", "").lower() == cc.lower():
+                for name in [r.get("employer", ""), *r.get("match", [])]:
+                    self.by_name.setdefault(norm_name(name), r)
+
+    def get(self, employer: str) -> dict | None:
+        return self.by_name.get(norm_name(employer))
+
+
+def employer_contact(row: dict | None, today: date | None = None) -> dict[str, Fact]:
+    """The recruitment team's contact from the employer's own website: email, phone and/or the recruiter contact form.
+    It needs the page link, the exact words from the page, and a check date within CONTACT_MAX_AGE_DAYS. An email or
+    phone must be inside the quoted words, unless the row says the quoted words are a link to that address."""
+    row = row or {}
+    url, quote, checked = row.get("url", ""), row.get("quote", ""), row.get("checked", "")
     if not (url.startswith("https://") and quote and re.match(r"\d{4}-\d{2}-\d{2}$", checked)):
         return {}
     if ((today or date.today()) - date.fromisoformat(checked)).days > CONTACT_MAX_AGE_DAYS:
         return {}
     out = {}
     for kind in ("email", "phone"):
-        value = emp.get(f"contact{kind.title()}", "")
-        if value and value in quote:
+        value = row.get(kind, "")
+        if value and (value in quote or (kind == "email" and row.get("via") == "link")):
             out[kind] = Fact(value, "employer website", quote, url, checked)
+    form = row.get("form", "")
+    if form.startswith("https://"):
+        out["form"] = Fact(form, "employer website", quote, url, checked)
     return out
 
 
-def contacts(text: str, country: str, emp: dict | None = None, today: date | None = None) -> dict[str, Fact]:
-    """The ad's own contacts first; the employer's recruitment team fills in whatever the ad doesn't give."""
+def contacts(text: str, country: str, row: dict | None = None, today: date | None = None) -> dict[str, Fact]:
+    """The ad's own contacts first; the employer's recruitment team fills in whatever the ad doesn't give. A contact
+    form is only offered when there's no email or phone at all."""
     out = {}
     if (e := find_email(text)):
         out["email"] = e
     if (p := find_phone(text, country)):
         out["phone"] = p
-    for kind, f in employer_contact(emp or {}, today).items():
-        out.setdefault(kind, f)
+    for kind, f in employer_contact(row, today).items():
+        if kind != "form":
+            out.setdefault(kind, f)
+    if not out and (f := employer_contact(row, today).get("form")):
+        out["form"] = f
     return out

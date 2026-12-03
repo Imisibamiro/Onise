@@ -1,0 +1,149 @@
+{
+ "_about": "Recruitment contacts from employers' own websites, used for a job when its ad gives no contact. One row per employer (any employer with jobs, not only those whose boards we read). 'employer' and 'match' are the names jobs use. 'kind': international, nurse or general recruitment team. Give an email, a phone and/or 'form' (the link to the recruiter contact form). 'url' is the page 'quote' is on; 'quote' is copied word for word from that page and contains the email or phone, unless 'via' is 'link' (the quoted words are a link to that email address). 'checked' is the day the page was read; rows older than 180 days aren't used. Team contacts only: no named person's private address, and never an accommodation, scam-report or technical-help contact.",
+ "contacts": [
+  {
+   "country": "US",
+   "employer": "Cleveland Clinic",
+   "kind": "nurse",
+   "email": "recruitforms@ccf.org",
+   "phone": "",
+   "form": "",
+   "url": "https://my.clevelandclinic.org/departments/nursing/about/contact",
+   "quote": "Nurse Recruitment • Email: recruitforms@ccf.org",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "UAMS",
+   "kind": "nurse",
+   "email": "NurseRecruitment@uams.edu",
+   "phone": "",
+   "form": "",
+   "url": "https://uamshealth.com/nurses/jobs-and-bonuses/contact-us/",
+   "quote": "E-mail Nurse Recruitment at: NurseRecruitment@uams.edu",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "UVM Health Network",
+   "kind": "general",
+   "email": "UVMHNTalentAcquisition@uvmhealth.org",
+   "phone": "802-847-2825",
+   "form": "",
+   "url": "https://www.uvmhealthcareers.org/hiring-process-overview.html",
+   "quote": "Contact the Recruitment team via telephone at 802-847-2825 , Option 3, Monday through Friday from 8 A.M. to 4:30 P.M. EST. or via email at UVMHNTalentAcquisition@uvmhealth.org",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "USC and Keck Medicine",
+   "kind": "nurse",
+   "email": "",
+   "phone": "(323) 442-8628",
+   "form": "",
+   "url": "https://www.keckmedicine.org/careers",
+   "quote": "For current job openings, please visit https://usccareers.usc.edu/ or call (323) 442-8628",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "Tyson Foods",
+   "kind": "general",
+   "email": "",
+   "phone": "1-800-643-3410",
+   "form": "",
+   "url": "https://www.tysonfoods.com/Contact-Us",
+   "quote": "Professional Roles: 1-800-643-3410",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "Shell",
+   "kind": "general",
+   "email": "careers@shell.com",
+   "phone": "",
+   "form": "",
+   "url": "https://www.shell.us/careers/contact-careers-and-faqs/faqs-general.html",
+   "quote": "For any follow-up queries or additional support, during the application process (after you have submitted the application), please contact us at careers@shell.com.",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "University of Rochester",
+   "kind": "nurse",
+   "email": "HH_Nurse_Recruitment@URMC.rochester.edu",
+   "phone": "",
+   "form": "",
+   "url": "https://www.urmc.rochester.edu/highland/careers/highlandcareerscontact-us.aspx",
+   "quote": "Email: HH_Nurse_Recruitment@URMC.rochester.edu",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "UK",
+   "employer": "HCA Healthcare UK",
+   "kind": "general",
+   "email": "careers@hcahealthcare.co.uk",
+   "phone": "",
+   "form": "",
+   "url": "https://www.hcahealthcare.co.uk/careers/contact-us",
+   "quote": "To get in touch please email: careers@hcahealthcare.co.uk",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "CA",
+   "employer": "Scarborough Health Network",
+   "kind": "general",
+   "email": "careers@SHN.ca",
+   "phone": "",
+   "form": "",
+   "url": "https://www.shn.ca/careers-volunteering/careers/",
+   "quote": "If you need additional information, please contact us at careers@SHN.ca",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "CA",
+   "employer": "Saskatchewan Health Authority",
+   "kind": "international",
+   "email": "SHAInternational@saskhealthauthority.ca",
+   "phone": "",
+   "form": "",
+   "url": "https://www.saskhealthauthority.ca/careers-volunteering/careers/internationally-trained-health-care-professionals",
+   "quote": "The Workforce Planning and Employment Strategies, International Recruitment Team can be contacted via email at SHAInternational@saskhealthauthority.ca",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "CA",
+   "employer": "William Osler Health System",
+   "kind": "general",
+   "email": "human.resources@williamoslerhs.ca",
+   "phone": "",
+   "form": "",
+   "url": "https://www.williamoslerhs.ca/careers",
+   "quote": "If you have any questions, please contact us at human.resources@williamoslerhs.ca",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "AU",
+   "employer": "Cabrini Health",
+   "kind": "general",
+   "email": "askhr@cabrini.com.au",
+   "phone": "",
+   "form": "",
+   "url": "https://www.cabrini.com.au/careers",
+   "quote": "Would you like to find out more about current opportunities at Cabrini? Email us at askhr@cabrini.com.au",
+   "via": "text",
+   "checked": "2026-12-03"
+  }
+ ]
+}

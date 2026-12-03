@@ -1,92 +1,13 @@
 {
- "_about": "Canadian employer careers feeds read by fetch_country.py ca. Each entry was test-read with its feed reader on 2026-12-03 and returned 3 or more nursing jobs located in Canada. 'state' is the home province, used only when a job's location does not name one.",
- "employers": [
-  {
-   "name": "Scarborough Health Network",
-   "kind": "Hospital",
-   "ats": "workday",
-   "tenant": "shn",
-   "wd": "wd10",
-   "site": "SHN_External_Career_Site",
-   "color": null,
-   "state": "ON",
-   "contactKind": "general",
-   "contactEmail": "careers@SHN.ca",
-   "contactPhone": "",
-   "contactUrl": "https://www.shn.ca/careers-volunteering/careers/",
-   "contactQuote": "If you need additional information, please contact us at careers@SHN.ca",
-   "contactChecked": "2026-12-03"
-  },
-  {
-   "name": "Medavie Health Services",
-   "kind": "Employer",
-   "ats": "workday",
-   "tenant": "medaviehs",
-   "wd": "wd10",
-   "site": "Medavie_External",
-   "color": null
-  },
-  {
-   "name": "Saskatchewan Health Authority",
-   "kind": "Hospital",
-   "ats": "oracle",
-   "host": "emqk.fa.ca3.oraclecloud.com",
-   "site": "CX_1001",
-   "color": null,
-   "state": "SK",
-   "contactKind": "international",
-   "contactEmail": "SHAInternational@saskhealthauthority.ca",
-   "contactPhone": "",
-   "contactUrl": "https://www.saskhealthauthority.ca/careers-volunteering/careers/internationally-trained-health-care-professionals",
-   "contactQuote": "The Workforce Planning and Employment Strategies, International Recruitment Team can be contacted via email at SHAInternational@saskhealthauthority.ca",
-   "contactChecked": "2026-12-03"
-  },
-  {
-   "name": "Trillium Health Partners",
-   "kind": "Hospital",
-   "ats": "oracle",
-   "host": "iadyup.fa.ocs.oraclecloud.com",
-   "site": "CX_4001",
-   "color": null,
-   "state": "ON"
-  },
-  {
-   "name": "William Osler Health System",
-   "kind": "Hospital",
-   "ats": "smartrecruiters",
-   "token": "WilliamOslerHealthSystem1",
-   "color": null,
-   "state": "ON",
-   "contactKind": "general",
-   "contactEmail": "human.resources@williamoslerhs.ca",
-   "contactPhone": "",
-   "contactUrl": "https://www.williamoslerhs.ca/careers",
-   "contactQuote": "If you have any questions, please contact us at human.resources@williamoslerhs.ca",
-   "contactChecked": "2026-12-03"
-  },
-  {
-   "name": "University Health Network",
-   "kind": "Academic hospital",
-   "ats": "smartrecruiters",
-   "token": "UniversityHealthNetwork",
-   "color": null,
-   "state": "ON"
-  },
-  {
-   "name": "Vancouver Coastal Health",
-   "kind": "Hospital",
-   "ats": "icims",
-   "host": "careers-vch.icims.com",
-   "color": null,
-   "state": "BC"
-  },
-  {
-   "name": "Humber River Health",
-   "kind": "Hospital",
-   "ats": "icims",
-   "host": "careersen-hrrh.icims.com",
-   "color": null,
-   "state": "ON"
-  }
- ]
+  "_about": "Canadian employer careers feeds read by fetch_country.py ca. Each entry was test-read with its feed reader on 2026-12-03 and returned 3 or more nursing jobs located in Canada. 'state' is the home province, used only when a job's location does not name one.",
+  "employers": [
+    {"name": "Scarborough Health Network", "kind": "Hospital", "ats": "workday", "tenant": "shn", "wd": "wd10", "site": "SHN_External_Career_Site", "color": null, "state": "ON"},
+    {"name": "Medavie Health Services", "kind": "Employer", "ats": "workday", "tenant": "medaviehs", "wd": "wd10", "site": "Medavie_External", "color": null},
+    {"name": "Saskatchewan Health Authority", "kind": "Hospital", "ats": "oracle", "host": "emqk.fa.ca3.oraclecloud.com", "site": "CX_1001", "color": null, "state": "SK"},
+    {"name": "Trillium Health Partners", "kind": "Hospital", "ats": "oracle", "host": "iadyup.fa.ocs.oraclecloud.com", "site": "CX_4001", "color": null, "state": "ON"},
+    {"name": "William Osler Health System", "kind": "Hospital", "ats": "smartrecruiters", "token": "WilliamOslerHealthSystem1", "color": null, "state": "ON"},
+    {"name": "University Health Network", "kind": "Academic hospital", "ats": "smartrecruiters", "token": "UniversityHealthNetwork", "color": null, "state": "ON"},
+    {"name": "Vancouver Coastal Health", "kind": "Hospital", "ats": "icims", "host": "careers-vch.icims.com", "color": null, "state": "BC"},
+    {"name": "Humber River Health", "kind": "Hospital", "ats": "icims", "host": "careersen-hrrh.icims.com", "color": null, "state": "ON"}
+  ]
 }
