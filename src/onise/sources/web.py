@@ -16,7 +16,7 @@ class SourceError(RuntimeError):
 
 
 # Politeness: at least this many seconds between requests to the same host (Workday rate-limits hard)
-MIN_GAP = {"myworkdayjobs.com": 1.0}
+MIN_GAP = {"myworkdayjobs.com": 2.0}
 DEFAULT_GAP = 0.3
 MAX_WAIT = 120  # longest we'll honour a Retry-After, in seconds
 _next_slot, _gap_now, _refusals = {}, {}, {}

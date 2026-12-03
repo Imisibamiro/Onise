@@ -16,38 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from onise.sources.web import SourceError, clean_desc, http, strip_html  # noqa: F401
-
-MAX_PER_QUERY = 100
-
-
-def workday(emp, queries):
-    base = f"https://{emp['tenant']}.{emp['wd']}.myworkdayjobs.com"
-    api = f"{base}/wday/cxs/{emp['tenant']}/{emp['site']}"
-    seen = {}
-    for q in queries:
-        offset = 0
-        while offset < MAX_PER_QUERY:
-            res = json.loads(http(api + "/jobs", {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": q}))
-            posts = res.get("jobPostings", [])
-            for p in posts:
-                if p.get("externalPath"):
-                    seen[p["externalPath"]] = p
-            offset += 20
-            if len(posts) < 20:
-                break
-    jobs = []
-    for path, p in seen.items():
-        jobs.append({"key": f"wd:{emp['tenant']}:{path}", "title": p.get("title", ""), "loc": p.get("locationsText", ""),
-                     "url": f"{base}/{emp['site']}{path}", "posted": p.get("postedOn", ""),
-                     "detail": lambda path=path: workday_detail(api, path)})
-    return jobs
-
-
-def workday_detail(api, path):
-    info = json.loads(http(api + path)).get("jobPostingInfo", {})
-    country = ((info.get("jobRequisitionLocation") or {}).get("country") or {}).get("alpha2Code", "")
-    return (strip_html(info.get("jobDescription", "")), info.get("location") or "", info.get("externalUrl"),
-            info.get("timeType") or "", (info.get("startDate") or "")[:10], country)
+from onise.sources.workday import workday
 
 
 def greenhouse(emp, _queries):
@@ -483,34 +452,6 @@ def jibe(emp, queries):
              "text": strip_html(j.get("description", ""))} for rid, j in seen.items()]
 
 
-def workday_filtered(emp, queries):
-    """Workday with appliedFacets from config, e.g. Fresenius's US-only filter on a global board."""
-    base = f"https://{emp['tenant']}.{emp['wd']}.myworkdayjobs.com"
-    api = f"{base}/wday/cxs/{emp['tenant']}/{emp['site']}"
-    seen = {}
-    for q in queries:
-        offset = 0
-        while offset < 100:
-            res = json.loads(http(api + "/jobs", {"appliedFacets": emp.get("facets", {}), "limit": 20, "offset": offset, "searchText": q}))
-            posts = res.get("jobPostings", [])
-            for p in posts:
-                if p.get("externalPath"):
-                    seen[p["externalPath"]] = p
-            offset += 20
-            if len(posts) < 20:
-                break
-
-    def detail(path):
-        info = json.loads(http(api + path)).get("jobPostingInfo", {})
-        country = ((info.get("jobRequisitionLocation") or {}).get("country") or {}).get("alpha2Code", "")
-        return (strip_html(info.get("jobDescription", "")), info.get("location") or "", info.get("externalUrl"),
-                info.get("timeType") or "", (info.get("startDate") or "")[:10], country)
-
-    return [{"key": f"wd:{emp['tenant']}:{path}", "title": p.get("title", ""), "loc": p.get("locationsText", ""),
-             "url": f"{base}/{emp['site']}{path}", "posted": p.get("postedOn", ""),
-             "detail": (lambda path=path: detail(path))} for path, p in seen.items()]
-
-
 def amn_permanent(emp, _queries):
     """AMN Healthcare permanent roles, collected once a day by fetch_after_gc.py (no extra requests here)."""
     path = Path(os.environ.get("ONISE_CACHE", "cache")) / "amn_permanent.json"
@@ -585,7 +526,7 @@ def talentbrew(emp, queries):
 
 
 # The reader for each "ats" value in an employer's config
-SOURCES = {"workday": workday, "workday_filtered": workday_filtered, "greenhouse": greenhouse, "lever": lever,
+SOURCES = {"workday": workday, "workday_filtered": workday, "greenhouse": greenhouse, "lever": lever,
            "smartrecruiters": smartrecruiters, "workable": workable, "ashby": ashby, "icims": icims, "oracle": oracle,
            "successfactors": successfactors, "phenom": phenom, "jibe": jibe, "amn": amn_permanent, "amazon": amazon,
            "eightfold": eightfold, "talentbrew": talentbrew}
