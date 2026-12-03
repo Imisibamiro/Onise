@@ -6,6 +6,8 @@ from pathlib import Path
 CONFIG = Path(__file__).parent / "config"
 DATA = Path(os.environ.get("ONISE_DATA", "data"))      # built sponsor lists and run outputs
 CACHE = Path(os.environ.get("ONISE_CACHE", "cache"))   # downloads and lookups, kept between runs by the workflow cache
+for _d in (DATA, CACHE):
+    _d.mkdir(parents=True, exist_ok=True)  # a fresh runner has neither
 
 
 def load_json(path, default=None):

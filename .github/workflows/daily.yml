@@ -11,6 +11,10 @@ on:
         description: "Publish even if the run checks flag a big change (the must-hold rules still apply)"
         type: boolean
         default: false
+      countries:
+        description: "Which countries to run, as a JSON list"
+        type: string
+        default: '["us", "uk", "ca", "au"]'
 permissions:
   contents: read
 concurrency:
@@ -21,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        country: [us, uk, ca, au]
+        country: ${{ fromJSON(inputs.countries || '["us", "uk", "ca", "au"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     env:

@@ -85,7 +85,7 @@ def plain_get(url, **kw):
 
 def download_dol(kinds=("LCA", "PERM", "PW")):
     dest = CACHE / "dol"
-    dest.mkdir(exist_ok=True)
+    dest.mkdir(parents=True, exist_ok=True)
     html = plain_get(DOL_INDEX).read().decode("utf-8", "replace")
     links = set(re.findall(r'href="([^"]*(?:LCA|PERM|PW)_Disclosure_Data_FY(\d{4})_Q(\d)\.xlsx)"', html))
     newest = lambda kind: sorted((l for l in links if f"/{kind}_" in l[0] or l[0].startswith(kind)),
