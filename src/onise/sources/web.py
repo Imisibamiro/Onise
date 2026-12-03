@@ -19,26 +19,48 @@ class SourceError(RuntimeError):
 MIN_GAP = {"myworkdayjobs.com": 1.0}
 DEFAULT_GAP = 0.3
 MAX_WAIT = 120  # longest we'll honour a Retry-After, in seconds
-_next_slot = {}
+_next_slot, _gap_now, _refusals = {}, {}, {}
 _pace_lock = threading.Lock()
+MAX_GAP = 8.0         # the slowest we'll go after "too many requests" replies, in seconds between requests
+STOP_AFTER_429 = 6    # this many refusals in a row and we leave that site alone for the rest of the run
+
+
+def _key(url):
+    """Sites in MIN_GAP share one queue across all their subdomains: every employer's Workday board sits behind the
+    same gatekeeper, which counts all our requests to Workday together. Other sites are paced per host."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    suffix = next((s for s in MIN_GAP if host.endswith(s)), None)
+    return (suffix, MIN_GAP[suffix]) if suffix else (host, DEFAULT_GAP)
 
 
 def _pace(url):
-    """Space requests to the same host by its gap, even when several threads share it. Different hosts don't wait
-    for each other."""
-    host = urllib.parse.urlsplit(url).hostname or ""
-    gap = next((g for suffix, g in MIN_GAP.items() if host.endswith(suffix)), DEFAULT_GAP)
+    """Space requests to the same site by its gap, even when several threads share it."""
+    key, gap = _key(url)
     with _pace_lock:  # book this request's slot, then wait for it outside the lock
+        if _refusals.get(key, 0) >= STOP_AFTER_429:
+            raise SourceError(f"{key} kept saying too many requests: left alone for the rest of this run")
         now = time.monotonic()
-        slot = max(now, _next_slot.get(host, 0))
-        _next_slot[host] = slot + gap
+        slot = max(now, _next_slot.get(key, 0))
+        _next_slot[key] = slot + _gap_now.get(key, gap)
     if slot > now:
         time.sleep(slot - now)
 
 
+def _answered(url, too_many):
+    """After a "too many requests" reply, slow down for that site (double the gap, up to MAX_GAP); after a normal
+    reply, reset the count of refusals in a row."""
+    key, gap = _key(url)
+    with _pace_lock:
+        if too_many:
+            _refusals[key] = _refusals.get(key, 0) + 1
+            _gap_now[key] = min(_gap_now.get(key, gap) * 2, MAX_GAP)
+        else:
+            _refusals[key] = 0
+
+
 def http(url, data=None, headers=None, timeout=30, retries=2):
-    """GET (or POST when data is given) and return the response body as text. Paces requests per host, and on
-    429 "too many requests" waits as long as the site asks (Retry-After, up to MAX_WAIT) before trying again."""
+    """GET (or POST when data is given) and return the response body as text. Paces requests per site; on 429 "too
+    many requests" it slows down for that site and waits as long as the site asks (Retry-After, up to MAX_WAIT)."""
     body = json.dumps(data).encode() if isinstance(data, (dict, list)) else data
     h = {"User-Agent": UA, "Accept": "application/json, text/plain, */*"}
     if body is not None:
@@ -49,12 +71,16 @@ def http(url, data=None, headers=None, timeout=30, retries=2):
         try:
             req = urllib.request.Request(url, data=body, headers=h)
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read().decode("utf-8", "replace")
+                text = r.read().decode("utf-8", "replace")
+            _answered(url, False)
+            return text
         except Exception as err:
+            too_many = getattr(err, "code", None) == 429
+            if too_many:
+                _answered(url, True)
             if attempt == retries:
                 raise
-            if getattr(err, "code", None) == 429:
-                # slow down: wait as long as the site asks, then try again
+            if too_many:
                 after = (getattr(err, "headers", None) or {}).get("Retry-After") or ""
                 time.sleep(min(int(after) if after.isdigit() else 30 * (attempt + 1), MAX_WAIT))
             else:

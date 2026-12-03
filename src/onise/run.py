@@ -85,7 +85,8 @@ def collect_boards(cc, country, store, max_employers=None):
         except Exception as err:  # SourceError or anything else: report it, carry the old jobs forward
             return emp, [], f"{err.__class__.__name__}: {err}"[:200]
 
-    # each employer has its own Workday host (paced per host), so a few run at once; the rest run six at a time
+    # Workday requests share one queue across all employers (see web._key), so three boards at once only overlap
+    # waiting time; other boards run six at a time
     workday = [e for e in emps if e["ats"].startswith("workday")]
     with ThreadPoolExecutor(max_workers=3) as wpool, ThreadPoolExecutor(max_workers=6) as pool:
         later = wpool.map(read, workday)

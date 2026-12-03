@@ -1,0 +1,28 @@
+"""Politeness rules for every site we read."""
+import pytest
+
+from onise.sources import web
+
+
+def test_workday_boards_share_one_queue():
+    a = web._key("https://hca.wd5.myworkdayjobs.com/wday/cxs/hca/x/jobs")
+    b = web._key("https://banner.wd1.myworkdayjobs.com/wday/cxs/banner/y/jobs")
+    assert a == b == ("myworkdayjobs.com", web.MIN_GAP["myworkdayjobs.com"])
+    assert web._key("https://boards-api.greenhouse.io/v1/boards/x/jobs")[0] == "boards-api.greenhouse.io"
+
+
+def test_refusals_slow_down_then_stop(monkeypatch):
+    monkeypatch.setattr(web, "_refusals", {})
+    monkeypatch.setattr(web, "_gap_now", {})
+    monkeypatch.setattr(web, "_next_slot", {})
+    url = "https://example.wd1.myworkdayjobs.com/jobs"
+    web._answered(url, True)
+    assert web._gap_now["myworkdayjobs.com"] == 2 * web.MIN_GAP["myworkdayjobs.com"]
+    web._answered(url, False)
+    assert web._refusals["myworkdayjobs.com"] == 0          # a normal reply resets the count
+    for _ in range(web.STOP_AFTER_429):
+        web._answered(url, True)
+    assert web._gap_now["myworkdayjobs.com"] == web.MAX_GAP
+    with pytest.raises(web.SourceError):
+        web._pace(url)                                       # left alone for the rest of the run
+    web._pace("https://boards-api.greenhouse.io/x")          # other sites are unaffected
