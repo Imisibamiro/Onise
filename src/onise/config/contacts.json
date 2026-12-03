@@ -195,6 +195,18 @@
   },
   {
    "country": "US",
+   "employer": "Appalachian Regional Healthcare",
+   "kind": "general",
+   "email": "careers@arh.org",
+   "phone": "",
+   "form": "",
+   "url": "https://arh.org/careers",
+   "quote": "For more information about exciting and rewarding careers at Appalachian Regional Healthcare, email us today at careers@arh.org",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
    "employer": "Ballad Health",
    "kind": "general",
    "email": "recruitment@balladhealth.org",
@@ -202,6 +214,18 @@
    "form": "",
    "url": "https://www.balladhealth.org/careers/nursing/travel-nurse",
    "quote": "For further questions or information about Ballad Health careers, you can reach our recruitment team at recruitment@balladhealth.org",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "Beacon Health System",
+   "kind": "general",
+   "email": "",
+   "phone": "574-647-7424",
+   "form": "",
+   "url": "https://www.beaconhealthsystem.org/beacon-careers/",
+   "quote": "are always looking for the best and brightest to become a part of Beacon Health System. For more information call 574-647-7424",
    "via": "text",
    "checked": "2026-12-03"
   },
@@ -231,6 +255,18 @@
   },
   {
    "country": "US",
+   "employer": "CommonSpirit Health",
+   "kind": "general",
+   "email": "careers@commonspirit.org",
+   "phone": "",
+   "form": "",
+   "url": "https://www.commonspirit.careers/OnDemandStaffing",
+   "quote": "If you have questions or want to learn more, please contact our Recruitment team at careers@commonspirit.org",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
    "employer": "Dana-Farber Cancer Institute",
    "kind": "nurse",
    "email": "",
@@ -255,6 +291,18 @@
   },
   {
    "country": "US",
+   "employer": "Hartford Healthcare",
+   "kind": "general",
+   "email": "",
+   "phone": "860.972.2145",
+   "form": "",
+   "url": "https://hartfordhospital.org/contact-us/career-opportunities",
+   "quote": "860.972.2145",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
    "employer": "Johns Hopkins University",
    "kind": "nurse",
    "email": "",
@@ -274,6 +322,18 @@
    "form": "https://marshfieldclinic.org/talent-community/",
    "url": "https://marshfieldclinic.org/careers/nurse-recruitment",
    "quote": "Our team of talented recruiters are eager to connect and help find the right fit for you.",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "Medical College of Wisconsin",
+   "kind": "general",
+   "email": "",
+   "phone": "(414) 955-8245",
+   "form": "",
+   "url": "https://www.mcw.edu/departments/human-resources/careers",
+   "quote": "Inquiries (414) 955-8245",
    "via": "text",
    "checked": "2026-12-03"
   },
@@ -322,6 +382,18 @@
    "form": "https://www.nationwidechildrens.org/careers/whats-your-passion/nursing-careers/ask-nursing-recruitment",
    "url": "https://www.nationwidechildrens.org/careers/whats-your-passion/nursing-careers/ask-nursing-recruitment",
    "quote": "Have a question about Nursing at Nationwide Children's Hospital? Use this form to send us your inquiries and we will be certain to answer all of your questions!",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "Nebraska Medicine",
+   "kind": "general",
+   "email": "",
+   "phone": "",
+   "form": "https://nebraskamed.formstack.com/forms/careers_contact",
+   "url": "https://nebraskamed.com/node/28201",
+   "quote": "Online Form - Careers Contact",
    "via": "text",
    "checked": "2026-12-03"
   },
@@ -447,6 +519,18 @@
   },
   {
    "country": "US",
+   "employer": "University of Illinois",
+   "kind": "nurse",
+   "email": "nursejob@uic.edu",
+   "phone": "",
+   "form": "",
+   "url": "https://hospital.uillinois.edu/primary-and-specialty-care/nursing-at-ui-health/join-our-team",
+   "quote": "For more information or to discuss these opportunities, please contact: nursejob@uic.edu",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
    "employer": "University of Illinois Chicago",
    "kind": "nurse",
    "email": "nursejob@uic.edu",
@@ -495,6 +579,18 @@
   },
   {
    "country": "US",
+   "employer": "University of Utah",
+   "kind": "nurse",
+   "email": "careers@hsc.utah.edu",
+   "phone": "",
+   "form": "",
+   "url": "https://employment.utah.edu/university-of-utah-health-hospitals-and-clinics/nursing-and-support/",
+   "quote": "Have a question? Email us at careers@hsc.utah.edu.",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
    "employer": "UofL Health",
    "kind": "nurse",
    "email": "",
@@ -538,6 +634,18 @@
    "form": "",
    "url": "https://www.uvmhealthcareers.org/hiring-process-overview.html",
    "quote": "Contact the Recruitment team via telephone at 802-847-2825 , Option 3, Monday through Friday from 8 A.M. to 4:30 P.M. EST. or via email at UVMHNTalentAcquisition@uvmhealth.org",
+   "via": "text",
+   "checked": "2026-12-03"
+  },
+  {
+   "country": "US",
+   "employer": "Wellstar Health System",
+   "kind": "general",
+   "email": "Careers@wellstar.org",
+   "phone": "",
+   "form": "",
+   "url": "https://careers.wellstar.org/faq",
+   "quote": "Questions can be directed to Careers@wellstar.org.",
    "via": "text",
    "checked": "2026-12-03"
   }
