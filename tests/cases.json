@@ -1,0 +1,248 @@
+{
+ "_about": "Regression cases for the job rules: real wordings, places and names that went wrong once, with the right answer. Run: python3 tests/run_tests.py. Every new mistake found on the site gets a case here before it's fixed.",
+ "sponsorship": [
+  {
+   "text": "This position is not eligible for immigration sponsorship now or in the future.",
+   "expect": "refuses"
+  },
+  {
+   "text": "Visa Sponsorship: No",
+   "expect": "refuses"
+  },
+  {
+   "text": "Visa Sponsorship Information: Harvard University is unable to provide visa sponsorship for this position",
+   "expect": "refuses"
+  },
+  {
+   "text": "The Department of Health is unable to provide employment visa sponsorship.",
+   "expect": "refuses"
+  },
+  {
+   "text": "**Sponsorship Available:**\n\nNo\n\n**Institution Name:**",
+   "expect": "refuses",
+   "why": "University of Arkansas form field"
+  },
+  {
+   "text": "Sponsorship Available:\nNo",
+   "expect": "refuses",
+   "why": "UAMS form field, 53 jobs were shown as Confirmed"
+  },
+  {
+   "text": "Visa sponsorship is not available for this role",
+   "expect": "refuses"
+  },
+  {
+   "text": "We do not sponsor H-1B visas",
+   "expect": "refuses"
+  },
+  {
+   "text": "We are not able to offer sponsorship",
+   "expect": "refuses"
+  },
+  {
+   "text": "Sponsorship: N/A",
+   "expect": "refuses"
+  },
+  {
+   "text": "Lurie Children's will consider visa sponsorship of qualified candidates for the registered nurse role, subject to applicable law.",
+   "expect": "offers"
+  },
+  {
+   "text": "We also offer the opportunity for Visa Sponsorship to qualified International Registered Nurses.",
+   "expect": "offers"
+  },
+  {
+   "text": "Benefits include relocation. Visa sponsorship is available for experienced RNs.",
+   "expect": "offers"
+  },
+  {
+   "text": "Sponsorship Available: Yes",
+   "expect": "offers"
+  },
+  {
+   "title": "International Registered Nurse – USA EB3 Green Card Sponsorship",
+   "text": "",
+   "expect": "offers"
+  },
+  {
+   "title": "Registered Nurse International Visa Sponsorship Southeast Region",
+   "text": "",
+   "expect": "offers"
+  },
+  {
+   "text": "Candidates who do not require sponsorship are encouraged to apply",
+   "expect": "unclear",
+   "why": "not a refusal, not an offer"
+  },
+  {
+   "text": "Visa sponsorship\nWe are a great place to work.",
+   "expect": "unclear",
+   "why": "a heading"
+  },
+  {
+   "text": "Sponsorship Available:",
+   "expect": "unclear",
+   "why": "a bare label: its answer is missing"
+  },
+  {
+   "text": "Great RN job with sign-on bonus",
+   "expect": "none"
+  }
+ ],
+ "foreign": [
+  {
+   "loc": "Prague, Czechia",
+   "title": "Clinical Research Nurse",
+   "expect": true
+  },
+  {
+   "loc": "CHN-Client",
+   "title": "CRA II - Beijing",
+   "expect": true
+  },
+  {
+   "loc": "AUS-Client",
+   "title": "FSP Clinical Trial Coordinator",
+   "expect": true
+  },
+  {
+   "loc": "Remote, Kenya",
+   "title": "Assistant CRA",
+   "expect": true
+  },
+  {
+   "loc": "4 Locations",
+   "title": "Freelance CRA -  Spain",
+   "expect": true
+  },
+  {
+   "loc": "Riyadh, Saudi Arabia",
+   "title": "CRA II",
+   "expect": true
+  },
+  {
+   "loc": "Albuquerque, New Mexico",
+   "title": "RN",
+   "expect": false
+  },
+  {
+   "loc": "London, KY",
+   "title": "RN",
+   "expect": false
+  },
+  {
+   "loc": "New London, CT",
+   "title": "RN",
+   "expect": false
+  },
+  {
+   "loc": "Peru, IN",
+   "title": "RN",
+   "expect": false
+  },
+  {
+   "loc": "Indianapolis, IN, USA",
+   "title": "RN - Hem Onc",
+   "expect": false
+  },
+  {
+   "loc": "Vienna, VA",
+   "title": "RN",
+   "expect": false
+  },
+  {
+   "loc": "DUBLIN METHODIST HOSPITAL",
+   "title": "Registered Nurse",
+   "expect": false,
+   "why": "Dublin, Ohio"
+  },
+  {
+   "loc": "ADVENTHEALTH LAKE WALES",
+   "title": "Inpatient Wound Care Nurse",
+   "expect": false,
+   "why": "Lake Wales, Florida"
+  },
+  {
+   "loc": "United States",
+   "title": "Community Nurse - Mount Sinai Beth Israel",
+   "expect": false
+  },
+  {
+   "loc": "HUP-Dulles5",
+   "title": "Clinical Research Coordinator",
+   "expect": false,
+   "why": "a Penn campus code, not a country"
+  },
+  {
+   "loc": "USA-WA-Remote",
+   "title": "Research Nurse - Vancouver, WA area",
+   "expect": false
+  },
+  {
+   "loc": "Remote, Georgia",
+   "title": "Sr CRA",
+   "expect": false
+  }
+ ],
+ "titles": [
+  {
+   "title": "Veterinarian/SR Veterinarian, Pharmacovigilance",
+   "expect": null
+  },
+  {
+   "title": "Medical Assistant/Patient Care Coordinator (Outpatient), Full-time",
+   "expect": null
+  },
+  {
+   "title": "Registered Nurse - Medical Surgical",
+   "expect": "any"
+  },
+  {
+   "title": "Registered Nurse - Interventional Radiology",
+   "expect": "any",
+   "why": "radiology unit, still a nursing job"
+  }
+ ],
+ "pay": [
+  {
+   "text": "Pay: $15 – $130 an hour",
+   "title": "RN ICU Traveler $65/hr 36 hrs",
+   "expect_min": 135200,
+   "why": "AdventHealth placeholder band; the title's rate wins"
+  },
+  {
+   "text": "$15 - $130 per hour",
+   "title": "",
+   "expect_min": null
+  },
+  {
+   "text": "$38 - $70 per hour",
+   "title": "",
+   "expect_min": 79040
+  },
+  {
+   "text": "$80,000 - $120,000 a year",
+   "title": "",
+   "expect_min": 80000
+  },
+  {
+   "text": "$3 - $4 an hour",
+   "title": "",
+   "expect_min": null
+  }
+ ],
+ "bad_pay_labels": [
+  {
+   "label": "$15 – $130 an hour",
+   "expect": true
+  },
+  {
+   "label": "$19k – $19k",
+   "expect": true
+  },
+  {
+   "label": "$33 – $58 an hour",
+   "expect": false
+  }
+ ]
+}

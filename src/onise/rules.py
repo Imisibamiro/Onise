@@ -1,0 +1,181 @@
+"""The rules every job is judged by: sponsorship wording, titles, location, pay and posting age.
+
+Pure functions and patterns only (no network, no files), so they can be tested on their own (tests/run_tests.py)
+and applied the same way to new jobs (fetch_jobs.py) and to every kept job on every run (gate.py).
+fetch_jobs.py re-exports these names; fetch_country.py imports some of them from there.
+"""
+import re
+from datetime import datetime, timezone
+
+from onise.common import find_state
+
+# Student, trainee and other-profession titles
+EXCLUDE_TITLE = re.compile(
+    # student or trainee roles
+    r"\b(student\w*|interns?|internships?|externs?|externships?|new grad\w*|graduate nurse|nurse resident|residency|pre-?licens\w*|extender|"
+    r"physician|md|"
+    # other professions that share words with her roles
+    r"spiritual|chaplain|cpht|pharmacy tech\w*|pharmacist|therapist|dietitian|nutritionist|phlebotomist|veterinar\w*|medical assistants?|"
+    r"marketing|sales|recruiter|software|engineer\w*|"
+    # senior leadership, not realistic on arrival
+    r"director|vice president|vp|head of|global head|chief|national manager)\b", re.I)
+
+# words allowed between a refusal and "sponsor": "unable to provide employment visa sponsorship". Kept to a fixed list so
+# "candidates who do not require sponsorship" (not a refusal) never matches.
+_SP_MID = r"(?:(?:visa|work|employment|immigration|h-?1b|green card|any|future|or|current|now|in|the)\s+){0,4}"
+NEG = re.compile(r"((unable|not able) to (provide |offer |support |be able to )?" + _SP_MID + r"sponsor|"
+                 r"(will|does|do|can|are|is) not (provide |offer |support |be able to provide |be able to )?" + _SP_MID + r"sponsor|"
+                 r"not (be )?eligible for " + _SP_MID + r"sponsorship|"
+                 # a form field answered "No", on the same or the next line: "Sponsorship Available:**\n\nNo"
+                 r"sponsor\w*[^.\n:]{0,25}:[*_\s]*(no|none|not available|n/?a)\b|"
+                 r"cannot (provide |offer )?sponsor|(do|does|will) not (offer|provide|support) (visa |work visa |immigration |h-?1b )?sponsorship|"
+                 r"no (visa |h-?1b |immigration )?sponsorship|not (be )?eligible for (visa )?sponsorship|"
+                 r"sponsorship (is )?not (available|offered|provided|possible)|without (the need for )?(current or future )?"
+                 r"(visa |employment |immigration )?sponsorship|not (currently )?sponsoring|h-?1b (visas? )?(is |are )?not (available|accepted|sponsored)|"
+                 r"u\.?s\.? citizens? only|must be a u\.?s\.? citizen|(u\.?s\.?|united states) citizenship (is )?required|"
+                 r"(security|secret) clearance (is )?required|"
+                 # self-employed work can't be visa-sponsored: there's no employer to file
+                 r"\b1099\b|independent(ly)? contract(or|ed))", re.I)
+# Positive statements about sponsorship (checked only after NEG, so "no visa sponsorship" never counts)
+POS = re.compile(r"(visa sponsorship (is )?(available|offered|provided|considered)|(will|can|may) sponsor|sponsorship (is )?available|"
+                 r"(offer|offers|provide|provides) (visa |immigration |h-?1b |green card )?sponsorship|"
+                 r"(green card|immigration|visa|h-?1b) sponsorship|international (nurse|nursing) (program|recruitment|candidates)|"
+                 r"(open to|welcome) international (candidates|applicants|nurses))", re.I)
+H1B_TEXT = re.compile(r"\bh-?1b\b", re.I)
+GREEN_CARD_TEXT = re.compile(r"\b(eb-?[23]|green card|permanent residen(cy|ce)|immigrant visa)\b", re.I)
+INTL_NURSE = re.compile(r"international (registered )?(nurse|nurses|nursing|rn)|foreign[- ]educated nurse|internationally educated nurse|"
+                        r"\beb-?3\b", re.I)
+J1_TEXT = re.compile(r"\bj-?1\b", re.I)
+TYPES = [(re.compile(r"per diem|\bprn\b", re.I), "Per diem"), (re.compile(r"part[- ]time", re.I), "Part time"),
+         (re.compile(r"full[- ]time", re.I), "Full time")]
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PAY = re.compile(r"\$\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)\s*(?:-|–|—|to)\s*\$?\s?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?)")
+
+HOURLY_RATE = re.compile(r"\$\s?(\d{2,3}(?:\.\d{1,2})?)\s*(?:/|per|an|a)\s*(?:hr|hour)\b", re.I)
+
+
+def find_pay(text, title=""):
+    """Return (pay label, annual minimum or None). A rate in the title ("RN ICU Traveler $65/hr") wins over the ad text."""
+    if (m := HOURLY_RATE.search(title or "")) and 20 <= float(m.group(1)) <= 200:
+        rate = float(m.group(1))
+        return f"${rate:,.2f} an hour".replace(".00 ", " "), int(rate * 2080)
+    for m in PAY.finditer(text or ""):
+        lo, hi = (float(x.replace(",", "")) for x in m.groups())
+        if lo <= 0 or hi < lo or hi > 4 * lo:
+            continue  # a placeholder band like "$15 – $130 an hour" says nothing about this job
+        if hi < 300 and lo > 120:
+            continue  # not a believable hourly wage (usually a per-visit or per-shift rate)
+        if hi < 300:  # hourly
+            if lo < 15:
+                continue
+            return f"${lo:,.0f} – ${hi:,.0f} an hour", int(lo * 2080)
+        if lo < MIN_ANNUAL_PAY:
+            continue
+        return f"${lo / 1000:,.0f}k – ${hi / 1000:,.0f}k", int(lo)
+    return "", None
+
+
+MIN_ANNUAL_PAY = 30000  # below this it's a monthly, weekly or misparsed figure, not a nurse's yearly pay
+
+
+def pay_is_bad(label):
+    """A stored pay label the rules above would reject: a band wider than 4 to 1, or under the yearly floor."""
+    nums = [float(x.replace(",", "")) for x in re.findall(r"\$([\d,.]+)", label or "")]
+    if len(nums) == 2 and (nums[0] <= 0 or nums[1] > 4 * nums[0]):
+        return True
+    low = pay_min_of(label)
+    return low is not None and low < MIN_ANNUAL_PAY
+
+
+def pay_min_of(label):
+    """Annual minimum from a stored pay label."""
+    m = re.match(r"\$([\d,]+)(k?)", label or "")
+    if not m:
+        return None
+    n = float(m.group(1).replace(",", ""))
+    return int(n * 1000) if m.group(2) else int(n * 2080) if "hour" in label else int(n)
+
+
+
+def quote(rx, text):
+    """The sentence in the ad that triggered a match, for showing as evidence."""
+    m = rx.search(text or "")
+    if not m:
+        return ""
+    start = max(text.rfind(".", 0, m.start()), text.rfind("\n", 0, m.start())) + 1
+    end_ = min([i for i in (text.find(".", m.end()), text.find("\n", m.end())) if i != -1] or [len(text)])
+    return re.sub(r"\s+", " ", text[start:end_ + 1]).strip()[:220]
+
+
+
+# Other countries. Names that are also US places stay out of the title check (London KY, Peru IN, Poland OH, Georgia).
+_COUNTRIES = (r"singapore|india|canada|united kingdom|ireland|germany|deutschland|france|spain|italy|netherlands|belgium|china|"
+              r"japan|korea|australia|new zealand|brazil|(?<!new )mexico|argentina|philippines|south africa|romania|bulgaria|"
+              r"hungary|czech\w*|serbia|ukraine|taiwan|malaysia|thailand|colombia|chile|austria|switzerland|sweden|denmark|"
+              r"norway|finland|portugal|greece|turkey|t[uü]rkiye|saudi arabia|saudi|united arab emirates|uae|qatar|egypt|kenya|nigeria|"
+              r"ghana|south korea|vietnam|indonesia|slovakia|croatia|lithuania|latvia|estonia|slovenia|"
+              r"emea|apac|latam|europe|beijing|shanghai|guangzhou|shenzhen|tokyo|osaka|seoul|munich|frankfurt|madrid|"
+              r"barcelona|milan|warsaw|budapest|bucharest|belgrade|toronto|montreal|mumbai|bangalore|"
+              r"bengaluru|hyderabad|chennai|manila|sydney|tel aviv|são paulo|sao paulo|buenos aires|mexico city|m/w/d")
+# Also US places, so only in a location that names no US state: London KY, Poland OH, Melbourne FL, Vancouver WA, Israel (Beth Israel)
+NON_US = re.compile(r"\b(" + _COUNTRIES + r"|israel|uk|london|poland|peru|melbourne|vancouver)\b", re.I)
+NON_US_TITLE = re.compile(r"\b(" + _COUNTRIES + r")\b", re.I)
+# Workday country prefixes: "CHN-Client", "DEU-Remote", "AUS-Client", "JPN-Tokyo-Hybrid"
+ISO3_PREFIX = re.compile(r"^(ARE|ARG|AUS|AUT|BEL|BGR|BRA|CAN|CHE|CHL|CHN|COL|CZE|DEU|DNK|EGY|ESP|EST|FIN|FRA|GBR|GRC|HRV|HUN|IDN|"
+                         r"IND|IRL|ISR|ITA|JPN|KOR|LTU|LVA|MDA|MEX|MYS|NLD|NOR|NZL|PHL|POL|PRT|ROU|SAU|SGP|SRB|SVK|SVN|SWE|THA|"
+                         r"TUR|TWN|UKR|VNM|ZAF)-")
+
+
+def is_foreign(loc, title=""):
+    """True when the location or title places the job outside the US. Locations naming a US state are trusted."""
+    loc = loc or ""
+    if ISO3_PREFIX.match(loc.strip()):
+        return True
+    if NON_US.search(loc) and not find_state(loc):
+        return True
+    return bool(NON_US_TITLE.search(title or ""))
+
+MAX_FEED_AGE_DAYS = 365  # employer boards keep "evergreen" ads up for years; past a year they're stale
+
+
+def stale_feed_post(j):
+    posted = j.get("posted") or ""
+    return bool(ISO_DATE.match(posted)) and (datetime.now(timezone.utc).date() - datetime.fromisoformat(posted).date()).days > MAX_FEED_AGE_DAYS
+
+
+# ---------- what the ad says about sponsorship ----------
+
+# A clear offer. Bare phrases ("visa sponsorship", "Sponsorship Available:") are not offers: they're often a heading or a form
+# label whose answer is "No". Checked only after NEG, and only in a sentence with no negative word near it.
+OFFER = re.compile(
+    r"(visa |immigration |green card |eb-?3 |h-?1b )?sponsorship (is )?(available|offered|provided|considered)\b(?![*_\s]*:)"
+    r"|\b(will|can|may) (consider |provide |offer )?(visa |immigration |green card |h-?1b |eb-?3 )?sponsor"
+    r"|\b(offer|offers|provide|provides|offering|providing) (the opportunity for |full )?((visa|immigration|h-?1b|green card|eb-?3) )*sponsorship"
+    r"|\binternational (registered )?(nurse|nursing|rn)s? (program|recruitment)"
+    r"|\b(open to|welcome|welcomes|welcoming) international (candidates|applicants|nurses)"
+    r"|sponsor\w*[^.\n:]{0,25}:[*_\s]*(yes|available)\b", re.I)
+# In a job title these are an offer on their own: "International Registered Nurse - EB3 Green Card Sponsorship"
+TITLE_OFFER = re.compile(r"visa sponsorship|green card sponsorship|\beb-?3\b|\binternational (registered )?(nurse|rn)s?\b", re.I)
+NEAR_NEGATIVE = re.compile(r"\b(not|no|unable|cannot|can't|won't|without|ineligible|n/a)\b|n't\b", re.I)
+MENTIONS_SPONSOR = re.compile(r"sponsor", re.I)
+
+
+def read_sponsorship(text, title=""):
+    """What the ad says about visa sponsorship: ('refuses' | 'offers' | 'unclear' | 'none', the sentence to quote).
+
+    'unclear' means the ad mentions sponsorship but not as a clear offer: the job may still be shown on the strength
+    of the employer's visa filings, but the ad is never quoted as proof and never makes the job Confirmed by itself."""
+    full = f"{title or ''}\n{text or ''}"
+    if NEG.search(full):
+        return "refuses", quote(NEG, full)
+    if title and TITLE_OFFER.search(title) and not NEAR_NEGATIVE.search(title):
+        return "offers", re.sub(r"\s+", " ", title).strip()[:220]
+    body = text or ""
+    for m in OFFER.finditer(body):
+        start = max(body.rfind(".", 0, m.start()), body.rfind("\n", 0, m.start())) + 1
+        stop = body.find("\n", m.end())
+        nxt = body[stop + 1:stop + 60] if stop != -1 else ""
+        sentence = quote(OFFER, body[start:])
+        if not NEAR_NEGATIVE.search(sentence) and not re.match(r"[*_\s]*(no|none|n/a)\b", nxt, re.I):
+            return "offers", sentence
+    return ("unclear", "") if MENTIONS_SPONSOR.search(full) else ("none", "")

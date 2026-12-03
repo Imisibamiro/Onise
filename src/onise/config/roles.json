@@ -1,0 +1,2371 @@
+{
+ "_about": "Her UK job titles mapped to the titles US employers use. 'soc' are US occupation codes used to match Department of Labor visa filings. 'routes' are the visa routes realistically open to a UK citizen for that role. Roles with include=false are not shown: their US equivalents are almost never sponsored. 'label' is the US role name shown on the site; 'uk' is only kept as an internal key.",
+ "roles": [
+  {
+   "uk": "Registered Nurse",
+   "family": "Nursing",
+   "us": [
+    "registered nurse",
+    "rn",
+    "staff nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Registered nurse"
+  },
+  {
+   "uk": "Staff Nurse",
+   "family": "Nursing",
+   "us": [
+    "staff nurse",
+    "staff rn",
+    "clinical nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Registered nurse"
+  },
+  {
+   "uk": "Community Nurse",
+   "family": "Nursing",
+   "us": [
+    "community health nurse",
+    "community nurse",
+    "home health rn",
+    "home health nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Community health nurse"
+  },
+  {
+   "uk": "District Nurse",
+   "family": "Nursing",
+   "us": [
+    "home health rn",
+    "home health nurse",
+    "visiting nurse",
+    "home care rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Home health nurse"
+  },
+  {
+   "uk": "Practice Nurse",
+   "family": "Nursing",
+   "us": [
+    "ambulatory care rn",
+    "ambulatory nurse",
+    "clinic nurse",
+    "clinic registered nurse",
+    "clinic rn",
+    "family practice rn",
+    "physician practice rn",
+    "primary care nurse",
+    "primary care rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Ambulatory care nurse"
+  },
+  {
+   "uk": "Mental Health Nurse",
+   "family": "Nursing",
+   "us": [
+    "psychiatric rn",
+    "psychiatric nurse",
+    "behavioral health rn",
+    "behavioral health nurse",
+    "mental health rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Psychiatric nurse"
+  },
+  {
+   "uk": "Paediatric Nurse",
+   "family": "Nursing",
+   "us": [
+    "pediatric rn",
+    "pediatric nurse",
+    "picu rn",
+    "nicu rn",
+    "pediatric registered nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Pediatric nurse"
+  },
+  {
+   "uk": "Theatre Nurse",
+   "family": "Nursing",
+   "us": [
+    "perioperative rn",
+    "perioperative nurse",
+    "operating room rn",
+    "or rn",
+    "or nurse",
+    "surgical services rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Perioperative (OR) nurse"
+  },
+  {
+   "uk": "Intensive Care Nurse",
+   "family": "Nursing",
+   "us": [
+    "icu rn",
+    "icu nurse",
+    "critical care rn",
+    "critical care nurse",
+    "intensive care rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "ICU nurse"
+  },
+  {
+   "uk": "Occupational Health Nurse",
+   "family": "Nursing",
+   "us": [
+    "company nurse",
+    "corporate nurse",
+    "employee health nurse",
+    "employee health rn",
+    "industrial nurse",
+    "occupational health adviser",
+    "occupational health advisor",
+    "occupational health nurse",
+    "occupational health rn",
+    "occupational health screening nurse",
+    "occupational nurse",
+    "on-site nurse",
+    "onsite nurse",
+    "onsite occupational health nurse",
+    "plant nurse",
+    "refinery nurse",
+    "site nurse",
+    "workplace health nurse",
+    "workplace nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Occupational health nurse"
+  },
+  {
+   "uk": "Research Nurse",
+   "family": "Research",
+   "us": [
+    "research nurse",
+    "clinical research nurse",
+    "research rn"
+   ],
+   "soc": [
+    "29-1141",
+    "19-1042"
+   ],
+   "routes": [
+    "Nurse green card",
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Clinical research nurse"
+  },
+  {
+   "uk": "Infection Prevention and Control Nurse",
+   "family": "Nursing",
+   "us": [
+    "infection preventionist",
+    "infection prevention nurse",
+    "infection control nurse",
+    "infection prevention rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card",
+    "H-1B"
+   ],
+   "label": "Infection preventionist"
+  },
+  {
+   "uk": "Nursing Associate",
+   "family": "Nursing support",
+   "us": [
+    "licensed practical nurse",
+    "lpn",
+    "licensed vocational nurse",
+    "lvn"
+   ],
+   "soc": [
+    "29-2061"
+   ],
+   "routes": [
+    "EB-3 green card"
+   ],
+   "label": "Licensed practical nurse"
+  },
+  {
+   "uk": "Healthcare Assistant",
+   "family": "Nursing support",
+   "us": [
+    "certified nursing assistant",
+    "cna",
+    "nursing assistant",
+    "nurse aide",
+    "nursing aide"
+   ],
+   "soc": [
+    "31-1131"
+   ],
+   "routes": [
+    "EB-3 green card"
+   ],
+   "label": "Nursing assistant"
+  },
+  {
+   "uk": "Healthcare Support Worker",
+   "family": "Nursing support",
+   "us": [
+    "patient care technician",
+    "patient care tech",
+    "pct"
+   ],
+   "soc": [
+    "31-1131"
+   ],
+   "routes": [
+    "EB-3 green card"
+   ],
+   "label": "Patient care technician"
+  },
+  {
+   "uk": "Clinical Support Worker",
+   "family": "Nursing",
+   "us": [
+    "patient care technician",
+    "nursing assistant"
+   ],
+   "soc": [
+    "31-1131"
+   ],
+   "routes": [],
+   "include": false,
+   "why": "Nursing aide roles are almost never sponsored.",
+   "label": "Patient care technician"
+  },
+  {
+   "uk": "Public Health Nurse",
+   "family": "Nursing",
+   "us": [
+    "public health nurse",
+    "public health rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card",
+    "H-1B"
+   ],
+   "label": "Public health nurse"
+  },
+  {
+   "uk": "School Nurse",
+   "family": "Nursing",
+   "us": [
+    "school nurse",
+    "school rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "School nurse"
+  },
+  {
+   "uk": "Health Visitor",
+   "family": "Nursing",
+   "us": [
+    "home visiting nurse",
+    "maternal child health nurse",
+    "nurse home visitor",
+    "public health nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Home visiting nurse"
+  },
+  {
+   "uk": "Sexual Health Nurse",
+   "family": "Nursing",
+   "us": [
+    "family planning nurse",
+    "hiv nurse",
+    "prep nurse",
+    "reproductive health nurse",
+    "sexual and reproductive health nurse",
+    "sexual health nurse",
+    "std clinic nurse",
+    "std nurse",
+    "sti nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Reproductive health nurse"
+  },
+  {
+   "uk": "Immunisation Nurse",
+   "family": "Nursing",
+   "us": [
+    "community immunization nurse",
+    "corporate vaccination nurse",
+    "covid vaccine nurse",
+    "flu clinic nurse",
+    "flu nurse",
+    "flu shot nurse",
+    "flu vaccination nurse",
+    "immunisation nurse",
+    "immunization clinic nurse",
+    "immunization nurse",
+    "immunization rn",
+    "immunizations nurse",
+    "influenza vaccination nurse",
+    "mobile vaccination nurse",
+    "nurse vaccinator",
+    "onsite vaccination nurse",
+    "per diem immunization nurse",
+    "school immunization nurse",
+    "vaccination nurse",
+    "vaccination rn",
+    "vaccinator rn",
+    "vaccine clinic nurse",
+    "vaccine clinic rn",
+    "vaccine nurse",
+    "vaccine rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "label": "Immunization nurse"
+  },
+  {
+   "uk": "Specialist Community Public Health Nurse",
+   "family": "Nursing",
+   "us": [
+    "public health nurse",
+    "community health nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card",
+    "H-1B"
+   ],
+   "label": "Public health nurse"
+  },
+  {
+   "uk": "Public Health Officer",
+   "family": "Public health",
+   "us": [
+    "public health specialist",
+    "public health officer"
+   ],
+   "soc": [
+    "21-1091",
+    "19-1041"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Public health specialist",
+   "include": false
+  },
+  {
+   "uk": "Public Health Practitioner",
+   "family": "Public health",
+   "us": [
+    "public health specialist",
+    "public health practitioner",
+    "public health educator"
+   ],
+   "soc": [
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Public health specialist",
+   "include": false
+  },
+  {
+   "uk": "Public Health Specialist",
+   "family": "Public health",
+   "us": [
+    "public health specialist"
+   ],
+   "soc": [
+    "21-1091",
+    "19-1041"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Public health specialist",
+   "include": false
+  },
+  {
+   "uk": "Public Health Consultant",
+   "family": "Public health",
+   "us": [
+    "public health consultant",
+    "public health advisor",
+    "public health director"
+   ],
+   "soc": [
+    "11-9111",
+    "19-1041"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Public health advisor",
+   "include": false
+  },
+  {
+   "uk": "Public Health Analyst",
+   "family": "Public health",
+   "us": [
+    "public health analyst",
+    "public health data analyst"
+   ],
+   "soc": [
+    "15-2051",
+    "15-2041",
+    "13-1111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Public health analyst",
+   "include": false
+  },
+  {
+   "uk": "Public Health Intelligence Analyst",
+   "family": "Public health",
+   "us": [
+    "public health data analyst",
+    "public health informatics",
+    "health informatics analyst"
+   ],
+   "soc": [
+    "15-2051",
+    "29-9021"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Public health informatics analyst",
+   "include": false
+  },
+  {
+   "uk": "Public Health Research Assistant",
+   "family": "Research",
+   "us": [
+    "public health research assistant",
+    "research assistant public health"
+   ],
+   "soc": [
+    "19-4061",
+    "19-1042"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "J-1"
+   ],
+   "label": "Public health research assistant",
+   "include": false
+  },
+  {
+   "uk": "Public Health Research Officer",
+   "family": "Research",
+   "us": [
+    "public health research associate",
+    "research associate public health",
+    "research coordinator public health"
+   ],
+   "soc": [
+    "19-1042",
+    "19-4061"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "J-1"
+   ],
+   "label": "Public health research associate",
+   "include": false
+  },
+  {
+   "uk": "Public Health Project Coordinator",
+   "family": "Public health",
+   "us": [
+    "public health program coordinator",
+    "public health program specialist",
+    "public health project coordinator",
+    "public health project officer"
+   ],
+   "soc": [
+    "13-1082",
+    "11-9111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Public health program coordinator",
+   "include": false
+  },
+  {
+   "uk": "Public Health Programme Manager",
+   "family": "Public health",
+   "us": [
+    "public health program manager"
+   ],
+   "soc": [
+    "11-9111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Public health program manager",
+   "include": false
+  },
+  {
+   "uk": "Health Promotion Officer",
+   "family": "Public health",
+   "us": [
+    "health education specialist",
+    "health educator",
+    "health promotion specialist"
+   ],
+   "soc": [
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Health education specialist"
+  },
+  {
+   "uk": "Health Improvement Practitioner",
+   "family": "Public health",
+   "us": [
+    "health education specialist",
+    "health improvement specialist",
+    "wellness specialist"
+   ],
+   "soc": [
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Health education specialist",
+   "include": false
+  },
+  {
+   "uk": "Health Protection Practitioner",
+   "family": "Public health",
+   "us": [
+    "communicable disease specialist",
+    "disease investigator",
+    "health protection specialist"
+   ],
+   "soc": [
+    "19-1041",
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Disease investigator",
+   "include": false
+  },
+  {
+   "uk": "Health and Wellbeing Coordinator",
+   "family": "Public health",
+   "us": [
+    "wellness coordinator",
+    "health and wellness coordinator",
+    "wellbeing coordinator"
+   ],
+   "soc": [
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "label": "Wellness coordinator",
+   "include": false
+  },
+  {
+   "uk": "Health Policy Officer",
+   "family": "Public health",
+   "us": [
+    "health policy analyst",
+    "health policy associate"
+   ],
+   "soc": [
+    "19-3099",
+    "13-1111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Health policy analyst",
+   "include": false
+  },
+  {
+   "uk": "Health Inequalities Officer",
+   "family": "Public health",
+   "us": [
+    "health equity specialist",
+    "health equity coordinator",
+    "health equity analyst"
+   ],
+   "soc": [
+    "21-1091",
+    "13-1111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Health equity specialist",
+   "include": false
+  },
+  {
+   "uk": "Community Health Officer",
+   "family": "Public health",
+   "us": [
+    "community health specialist",
+    "community health coordinator"
+   ],
+   "soc": [
+    "21-1091",
+    "21-1094"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Community health specialist",
+   "include": false
+  },
+  {
+   "uk": "Community Health Worker",
+   "family": "Public health",
+   "us": [
+    "community health worker"
+   ],
+   "soc": [
+    "21-1094"
+   ],
+   "routes": [
+    "H-1B, no lottery"
+   ],
+   "label": "Community health worker",
+   "include": false
+  },
+  {
+   "uk": "Community Engagement Officer",
+   "family": "Public health",
+   "us": [
+    "community engagement coordinator",
+    "community engagement specialist",
+    "community outreach coordinator"
+   ],
+   "soc": [
+    "21-1091",
+    "13-1199"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Community engagement coordinator",
+   "include": false
+  },
+  {
+   "uk": "Population Health Coordinator",
+   "family": "Public health",
+   "us": [
+    "population health coordinator",
+    "population health specialist"
+   ],
+   "soc": [
+    "11-9111",
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Population health coordinator",
+   "include": false
+  },
+  {
+   "uk": "Epidemiologist",
+   "family": "Public health",
+   "us": [
+    "epidemiologist"
+   ],
+   "soc": [
+    "19-1041"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Epidemiologist",
+   "include": false
+  },
+  {
+   "uk": "Environmental Health Practitioner",
+   "family": "Public health",
+   "us": [
+    "environmental health specialist",
+    "sanitarian"
+   ],
+   "soc": [
+    "19-5011",
+    "19-2041"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "label": "Environmental health specialist",
+   "include": false
+  },
+  {
+   "uk": "Environmental Health Officer",
+   "family": "Public health",
+   "us": [
+    "environmental health specialist",
+    "environmental health officer",
+    "sanitarian"
+   ],
+   "soc": [
+    "19-5011",
+    "19-2041"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "label": "Environmental health specialist",
+   "include": false
+  },
+  {
+   "uk": "Health Data Analyst",
+   "family": "Research",
+   "us": [
+    "health data analyst",
+    "healthcare data analyst",
+    "clinical data analyst",
+    "health analytics"
+   ],
+   "soc": [
+    "15-2051",
+    "15-2041",
+    "29-9021"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Health data analyst",
+   "include": false
+  },
+  {
+   "uk": "Health Services Researcher",
+   "family": "Research",
+   "us": [
+    "health services researcher",
+    "health services research"
+   ],
+   "soc": [
+    "19-1042",
+    "19-3099"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "EB-2 green card",
+    "J-1"
+   ],
+   "label": "Health services researcher",
+   "include": false
+  },
+  {
+   "uk": "Clinical Research Coordinator",
+   "family": "Research",
+   "us": [
+    "clinical research coordinator",
+    "clinical trial coordinator",
+    "clinical trials coordinator",
+    "research coordinator",
+    "study coordinator",
+    "vaccine trial coordinator"
+   ],
+   "soc": [
+    "11-9121",
+    "19-1042",
+    "13-1111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Clinical research coordinator"
+  },
+  {
+   "uk": "Clinical Research Associate",
+   "family": "Research",
+   "us": [
+    "clinical research associate",
+    "cra"
+   ],
+   "soc": [
+    "11-9121",
+    "19-1042"
+   ],
+   "routes": [
+    "H-1B",
+    "L-1 transfer",
+    "H-1B, no lottery"
+   ],
+   "label": "Clinical research associate"
+  },
+  {
+   "uk": "Clinical Trials Assistant",
+   "family": "Research",
+   "us": [
+    "clinical trial assistant",
+    "clinical trials assistant",
+    "clinical research assistant"
+   ],
+   "soc": [
+    "19-4099",
+    "19-1042"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "L-1 transfer"
+   ],
+   "label": "Clinical trial assistant",
+   "include": false
+  },
+  {
+   "uk": "Clinical Research Nurse",
+   "family": "Research",
+   "us": [
+    "clinical research nurse",
+    "clinical trial nurse",
+    "clinical trials nurse",
+    "clinical trials rn",
+    "research nurse",
+    "research nurse coordinator",
+    "vaccine trial nurse"
+   ],
+   "soc": [
+    "29-1141",
+    "19-1042"
+   ],
+   "routes": [
+    "Nurse green card",
+    "H-1B, no lottery"
+   ],
+   "label": "Clinical research nurse",
+   "include": false
+  },
+  {
+   "uk": "Screening Programme Coordinator",
+   "family": "Public health",
+   "us": [
+    "screening program coordinator",
+    "cancer screening coordinator",
+    "screening coordinator"
+   ],
+   "soc": [
+    "11-9111",
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Screening program coordinator",
+   "include": false
+  },
+  {
+   "uk": "Health Programme Assistant",
+   "family": "Public health",
+   "us": [
+    "health program assistant",
+    "program assistant public health"
+   ],
+   "soc": [
+    "43-9061"
+   ],
+   "routes": [
+    "H-1B, no lottery"
+   ],
+   "weak": true,
+   "label": "Health program assistant",
+   "include": false
+  },
+  {
+   "uk": "Health Outreach Worker",
+   "family": "Public health",
+   "us": [
+    "health outreach worker",
+    "outreach worker",
+    "community outreach worker"
+   ],
+   "soc": [
+    "21-1094"
+   ],
+   "routes": [
+    "H-1B, no lottery"
+   ],
+   "weak": true,
+   "label": "Community outreach worker",
+   "include": false
+  },
+  {
+   "uk": "Health Trainer",
+   "family": "Public health",
+   "us": [
+    "health coach",
+    "wellness coach",
+    "health educator"
+   ],
+   "soc": [
+    "21-1091",
+    "21-1094"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "label": "Health coach",
+   "include": false
+  },
+  {
+   "uk": "Social Prescribing Link Worker",
+   "family": "Public health",
+   "us": [
+    "community health worker",
+    "care navigator",
+    "patient navigator"
+   ],
+   "soc": [
+    "21-1094"
+   ],
+   "routes": [
+    "H-1B, no lottery"
+   ],
+   "weak": true,
+   "label": "Patient navigator",
+   "include": false
+  },
+  {
+   "uk": "Patient Care Coordinator",
+   "family": "Nursing",
+   "us": [
+    "patient care coordinator",
+    "nurse care coordinator",
+    "rn care coordinator",
+    "care coordinator rn",
+    "care coordinator (rn)",
+    "clinical care coordinator",
+    "registered nurse care coordinator"
+   ],
+   "soc": [
+    "29-1141",
+    "11-9111",
+    "29-2099"
+   ],
+   "routes": [
+    "Nurse green card",
+    "H-1B"
+   ],
+   "label": "Care coordinator"
+  },
+  {
+   "uk": "Health Education Officer",
+   "family": "Public health",
+   "us": [
+    "health education specialist",
+    "health educator"
+   ],
+   "soc": [
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Health education specialist",
+   "include": false
+  },
+  {
+   "uk": "Healthcare Project Administrator",
+   "family": "Public health",
+   "us": [
+    "healthcare project coordinator",
+    "project coordinator healthcare"
+   ],
+   "soc": [
+    "13-1082"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "weak": true,
+   "label": "Healthcare project coordinator",
+   "include": false
+  },
+  {
+   "uk": "Healthcare Service Improvement Officer",
+   "family": "Public health",
+   "us": [
+    "quality improvement specialist",
+    "performance improvement specialist",
+    "process improvement specialist healthcare"
+   ],
+   "soc": [
+    "13-1111",
+    "11-9111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Quality improvement specialist",
+   "include": false
+  },
+  {
+   "uk": "Health and Safety Officer",
+   "family": "Public health",
+   "us": [
+    "ehs specialist",
+    "environmental health and safety specialist",
+    "health and safety specialist",
+    "hse advisor",
+    "hse specialist",
+    "industrial hygiene",
+    "industrial hygienist",
+    "occupational safety and health",
+    "occupational safety specialist",
+    "safety and health specialist"
+   ],
+   "soc": [
+    "19-5011"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "label": "Health and safety (EHS) specialist"
+  },
+  {
+   "uk": "Health Protection Officer",
+   "family": "Public health",
+   "us": [
+    "communicable disease investigator",
+    "disease intervention specialist",
+    "health protection specialist"
+   ],
+   "soc": [
+    "19-1041",
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Disease investigator",
+   "include": false
+  },
+  {
+   "uk": "Communicable Disease Control Officer",
+   "family": "Public health",
+   "us": [
+    "communicable disease specialist",
+    "communicable disease epidemiologist",
+    "disease investigator"
+   ],
+   "soc": [
+    "19-1041"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Communicable disease specialist",
+   "include": false
+  },
+  {
+   "uk": "Disease Surveillance Officer",
+   "family": "Public health",
+   "us": [
+    "surveillance epidemiologist",
+    "disease surveillance",
+    "surveillance specialist"
+   ],
+   "soc": [
+    "19-1041"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Surveillance epidemiologist",
+   "include": false
+  },
+  {
+   "uk": "Population Health Analyst",
+   "family": "Public health",
+   "us": [
+    "population health analyst"
+   ],
+   "soc": [
+    "15-2051",
+    "13-1111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Population health analyst",
+   "include": false
+  },
+  {
+   "uk": "Global Health Programme Officer",
+   "family": "Public health",
+   "us": [
+    "global health program officer",
+    "global health program coordinator",
+    "global health program manager"
+   ],
+   "soc": [
+    "11-9111",
+    "13-1199"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Global health program officer",
+   "include": false
+  },
+  {
+   "uk": "Global Health Research Assistant",
+   "family": "Research",
+   "us": [
+    "global health research assistant",
+    "research assistant global health"
+   ],
+   "soc": [
+    "19-4061",
+    "19-1042"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "J-1"
+   ],
+   "label": "Global health research assistant",
+   "include": false
+  },
+  {
+   "uk": "Public Health Evaluation Officer",
+   "family": "Public health",
+   "us": [
+    "program evaluator",
+    "evaluation specialist",
+    "evaluation coordinator",
+    "public health evaluator"
+   ],
+   "soc": [
+    "19-3099",
+    "13-1111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "label": "Program evaluator",
+   "include": false
+  },
+  {
+   "uk": "Community Wellbeing Officer",
+   "family": "Public health",
+   "us": [
+    "community wellness coordinator",
+    "community health coordinator"
+   ],
+   "soc": [
+    "21-1091",
+    "21-1094"
+   ],
+   "routes": [
+    "H-1B, no lottery"
+   ],
+   "weak": true,
+   "label": "Community wellness coordinator",
+   "include": false
+  },
+  {
+   "uk": "Health Programme Evaluation Specialist",
+   "family": "Public health",
+   "us": [
+    "program evaluation specialist",
+    "evaluation specialist",
+    "evaluation scientist"
+   ],
+   "soc": [
+    "19-3099",
+    "13-1111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "label": "Program evaluation specialist",
+   "include": false
+  },
+  {
+   "uk": "Travel Health Nurse",
+   "label": "Travel health nurse",
+   "family": "Nursing",
+   "us": [
+    "international travel clinic",
+    "lead travel clinic nurse",
+    "travel and immunization",
+    "travel and immunization nurse",
+    "travel clinic",
+    "travel clinic nurse",
+    "travel clinic rn",
+    "travel health and immunisation nurse",
+    "travel health and immunization nurse",
+    "travel health nurse",
+    "travel health rn",
+    "travel immunization",
+    "travel immunization nurse",
+    "travel medicine nurse",
+    "travel medicine rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Travel Health Specialist",
+   "label": "Travel health specialist",
+   "family": "Public health",
+   "us": [
+    "travel health adviser",
+    "travel health advisor",
+    "travel health consultant",
+    "travel health coordinator",
+    "travel health educator",
+    "travel health specialist",
+    "travel medicine advisor",
+    "travel medicine specialist"
+   ],
+   "soc": [
+    "21-1091",
+    "29-1141"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Travel Nurse",
+   "label": "Travel or float nurse",
+   "family": "Nursing",
+   "us": [
+    "travel nurse",
+    "travel rn",
+    "rn traveler",
+    "traveler rn",
+    "traveling nurse",
+    "travelling nurse",
+    "rn travel",
+    "travel registered nurse",
+    "float pool rn",
+    "float pool nurse",
+    "float nurse",
+    "resource pool rn",
+    "resource team rn",
+    "float rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Nurse Case Manager",
+   "label": "Nurse case manager",
+   "family": "Nursing",
+   "us": [
+    "nurse case manager",
+    "rn case manager",
+    "case manager rn",
+    "case manager - rn",
+    "rn care manager",
+    "care manager rn",
+    "nurse care manager"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Utilization Review Nurse",
+   "label": "Utilization review nurse",
+   "family": "Nursing",
+   "us": [
+    "utilization review nurse",
+    "utilization review rn",
+    "utilization management nurse",
+    "utilization management rn",
+    "prior authorization nurse",
+    "prior authorization rn",
+    "um nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Telehealth Nurse",
+   "label": "Telehealth or triage nurse",
+   "family": "Nursing",
+   "us": [
+    "telehealth nurse",
+    "telehealth rn",
+    "virtual nurse",
+    "virtual rn",
+    "telephone triage nurse",
+    "triage nurse",
+    "triage rn",
+    "nurse advice line",
+    "nurse line rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Dialysis Nurse",
+   "label": "Dialysis nurse",
+   "family": "Nursing",
+   "us": [
+    "dialysis nurse",
+    "dialysis rn",
+    "hemodialysis rn",
+    "hemodialysis nurse",
+    "home dialysis rn",
+    "peritoneal dialysis rn",
+    "nephrology nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Infusion Nurse",
+   "label": "Infusion nurse",
+   "family": "Nursing",
+   "us": [
+    "infusion nurse",
+    "infusion rn",
+    "home infusion nurse",
+    "home infusion rn",
+    "specialty infusion rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Hospice Nurse",
+   "label": "Hospice or palliative nurse",
+   "family": "Nursing",
+   "us": [
+    "hospice nurse",
+    "hospice rn",
+    "palliative care nurse",
+    "palliative care rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Long Term Care Nurse",
+   "label": "Long-term care nurse",
+   "family": "Nursing",
+   "us": [
+    "long term care nurse",
+    "long-term care nurse",
+    "skilled nursing rn",
+    "snf rn",
+    "nursing home rn",
+    "rehab rn",
+    "post acute rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Clinical Documentation Specialist",
+   "label": "Clinical documentation specialist",
+   "family": "Nursing",
+   "us": [
+    "clinical documentation specialist",
+    "clinical documentation integrity",
+    "cdi specialist",
+    "cdi nurse",
+    "clinical documentation improvement"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Nurse Informaticist",
+   "label": "Nurse informaticist",
+   "family": "Nursing",
+   "us": [
+    "nurse informaticist",
+    "nursing informatics",
+    "clinical informatics nurse",
+    "informatics nurse",
+    "clinical informatics rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Clinical Nurse Educator",
+   "label": "Clinical nurse educator",
+   "family": "Nursing",
+   "us": [
+    "clinical nurse educator",
+    "nurse educator",
+    "clinical educator rn",
+    "rn clinical educator",
+    "clinical education specialist"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Quality Nurse",
+   "label": "Quality or audit nurse",
+   "family": "Nursing",
+   "us": [
+    "quality nurse",
+    "quality improvement nurse",
+    "clinical quality nurse",
+    "nurse auditor",
+    "hedis nurse",
+    "quality rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ],
+   "sector": "Private"
+  },
+  {
+   "uk": "Occupational Health Technician",
+   "label": "Occupational health technician",
+   "family": "Public health",
+   "us": [
+    "occupational health technician",
+    "occupational health tech",
+    "occ health technician",
+    "hearing conservation technician",
+    "audiometric technician",
+    "occupational health specialist"
+   ],
+   "soc": [
+    "29-2099",
+    "19-5011"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "weak": true,
+   "include": false
+  },
+  {
+   "uk": "Clinical Nurse Advisor",
+   "label": "Clinical nurse advisor",
+   "family": "Nursing",
+   "us": [
+    "clinical nurse advisor",
+    "clinical nurse adviser",
+    "nurse advisor",
+    "nurse consultant",
+    "clinical nurse consultant",
+    "rn consultant",
+    "nurse liaison",
+    "clinical liaison rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Health Screening Nurse",
+   "label": "Health screening nurse",
+   "family": "Nursing",
+   "us": [
+    "health screening nurse",
+    "screening nurse",
+    "screening rn",
+    "biometric screening nurse",
+    "biometric screener",
+    "wellness screening nurse",
+    "preventive health nurse",
+    "health screening rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Vaccination Programme Coordinator",
+   "label": "Vaccine or immunization program coordinator",
+   "family": "Public health",
+   "us": [
+    "vaccination program coordinator",
+    "vaccine program coordinator",
+    "immunization program coordinator",
+    "immunization coordinator",
+    "vaccine coordinator",
+    "vaccines for children coordinator",
+    "vfc coordinator",
+    "immunization program specialist",
+    "immunization outreach coordinator"
+   ],
+   "soc": [
+    "11-9111",
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Immunisation Programme Manager",
+   "label": "Vaccine or immunization program manager",
+   "family": "Public health",
+   "us": [
+    "immunization program manager",
+    "vaccine program manager",
+    "immunization manager",
+    "vaccine program lead",
+    "vaccination program manager",
+    "immunization program director"
+   ],
+   "soc": [
+    "11-9111"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Clinic Administrator",
+   "label": "Vaccine, travel or occupational health clinic coordinator",
+   "family": "Public health",
+   "us": [
+    "vaccination clinic coordinator",
+    "vaccine clinic coordinator",
+    "travel clinic coordinator",
+    "travel clinic administrator",
+    "occupational health coordinator",
+    "occupational health administrator",
+    "employee health coordinator",
+    "immunization clinic coordinator"
+   ],
+   "soc": [
+    "43-6013",
+    "11-9111"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "weak": true,
+   "include": false
+  },
+  {
+   "uk": "Vaccine Research Assistant",
+   "label": "Vaccine research assistant",
+   "family": "Research",
+   "us": [
+    "vaccine research assistant",
+    "research assistant vaccine",
+    "vaccine research technician",
+    "vaccine research associate",
+    "immunology research assistant"
+   ],
+   "soc": [
+    "19-4021",
+    "19-1042"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "J-1"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Vaccine Research Scientist",
+   "label": "Vaccine or clinical research scientist",
+   "family": "Research",
+   "us": [
+    "vaccine scientist",
+    "vaccine research scientist",
+    "clinical research scientist",
+    "clinical scientist",
+    "vaccine clinical scientist",
+    "research scientist vaccine",
+    "immunologist"
+   ],
+   "soc": [
+    "19-1042",
+    "19-1029"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Medical Science Liaison",
+   "label": "Medical science liaison",
+   "family": "Research",
+   "us": [
+    "medical science liaison",
+    "medical scientific liaison",
+    "msl",
+    "field medical liaison",
+    "medical liaison"
+   ],
+   "soc": [
+    "19-1042",
+    "11-9121"
+   ],
+   "routes": [
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Medical Affairs Specialist",
+   "label": "Medical affairs specialist",
+   "family": "Research",
+   "us": [
+    "medical affairs specialist",
+    "medical affairs associate",
+    "medical affairs manager",
+    "medical information specialist",
+    "medical affairs scientist"
+   ],
+   "soc": [
+    "19-1042",
+    "13-1199"
+   ],
+   "routes": [
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Pharmacovigilance Officer",
+   "label": "Pharmacovigilance or drug safety specialist",
+   "family": "Research",
+   "us": [
+    "pharmacovigilance",
+    "pharmacovigilance specialist",
+    "pharmacovigilance associate",
+    "pharmacovigilance scientist",
+    "drug safety associate",
+    "drug safety specialist",
+    "drug safety scientist",
+    "case processing specialist",
+    "adverse event specialist",
+    "drug safety associate"
+   ],
+   "soc": [
+    "19-1042",
+    "29-1199",
+    "13-1041"
+   ],
+   "routes": [
+    "H-1B",
+    "EB-2 green card"
+   ]
+  },
+  {
+   "uk": "Regulatory Affairs Associate",
+   "label": "Regulatory affairs associate",
+   "family": "Research",
+   "us": [
+    "regulatory affairs associate",
+    "regulatory affairs specialist",
+    "regulatory affairs manager",
+    "regulatory specialist",
+    "regulatory associate",
+    "regulatory coordinator",
+    "regulatory submissions"
+   ],
+   "soc": [
+    "13-1041",
+    "11-9199"
+   ],
+   "routes": [
+    "H-1B",
+    "EB-2 green card"
+   ]
+  },
+  {
+   "uk": "Vaccine Quality Assurance",
+   "label": "Quality assurance specialist (vaccines and pharma)",
+   "family": "Research",
+   "us": [
+    "quality assurance specialist",
+    "qa specialist",
+    "quality assurance associate",
+    "qa associate",
+    "gmp quality",
+    "quality compliance specialist",
+    "validation specialist"
+   ],
+   "soc": [
+    "13-1041",
+    "19-4099"
+   ],
+   "routes": [
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "weak": true,
+   "include": false
+  },
+  {
+   "uk": "Vaccine Supply Chain Coordinator",
+   "label": "Vaccine supply chain coordinator",
+   "family": "Public health",
+   "us": [
+    "vaccine supply chain",
+    "vaccine distribution coordinator",
+    "cold chain coordinator",
+    "vaccine logistics",
+    "vaccine inventory coordinator",
+    "vaccine management coordinator"
+   ],
+   "soc": [
+    "13-1081"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Health and Wellbeing Advisor",
+   "label": "Wellness or corporate health advisor",
+   "family": "Public health",
+   "us": [
+    "health and wellbeing advisor",
+    "wellbeing advisor",
+    "wellness advisor",
+    "corporate health advisor",
+    "corporate wellness",
+    "employee wellness specialist",
+    "wellness consultant",
+    "wellbeing specialist",
+    "onsite wellness"
+   ],
+   "soc": [
+    "21-1091"
+   ],
+   "routes": [
+    "H-1B"
+   ],
+   "weak": true,
+   "include": false
+  },
+  {
+   "uk": "Emergency Nurse",
+   "label": "Emergency (ER) nurse",
+   "family": "Nursing",
+   "us": [
+    "emergency department rn",
+    "emergency room rn",
+    "er rn",
+    "ed rn",
+    "emergency nurse",
+    "emergency rn",
+    "trauma rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Labour and Delivery Nurse",
+   "label": "Labor and delivery or maternity nurse",
+   "family": "Nursing",
+   "us": [
+    "labor and delivery rn",
+    "labor & delivery rn",
+    "l&d rn",
+    "mother baby rn",
+    "postpartum rn",
+    "maternity nurse",
+    "obstetric nurse",
+    "antepartum rn",
+    "midwifery nurse"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Medical Surgical Nurse",
+   "label": "Med-surg nurse",
+   "family": "Nursing",
+   "us": [
+    "med surg rn",
+    "med/surg rn",
+    "medical surgical rn",
+    "med-surg rn",
+    "medical-surgical nurse",
+    "telemetry rn",
+    "progressive care rn",
+    "pcu rn",
+    "step down rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Oncology Nurse",
+   "label": "Oncology nurse",
+   "family": "Nursing",
+   "us": [
+    "oncology rn",
+    "oncology nurse",
+    "chemotherapy nurse",
+    "bone marrow transplant rn",
+    "hematology oncology rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Cardiac Nurse",
+   "label": "Cardiac nurse",
+   "family": "Nursing",
+   "us": [
+    "cardiac rn",
+    "cardiac nurse",
+    "cardiovascular rn",
+    "cath lab rn",
+    "cardiac cath lab rn",
+    "cvicu rn",
+    "electrophysiology rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Wound Care Nurse",
+   "label": "Wound care nurse",
+   "family": "Nursing",
+   "us": [
+    "wound care nurse",
+    "wound care rn",
+    "wound ostomy nurse",
+    "wocn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Nurse Navigator",
+   "label": "Nurse navigator",
+   "family": "Nursing",
+   "us": [
+    "nurse navigator",
+    "rn navigator",
+    "oncology nurse navigator",
+    "patient navigator rn",
+    "care navigator rn"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Diabetes Nurse Educator",
+   "label": "Diabetes nurse educator",
+   "family": "Nursing",
+   "us": [
+    "diabetes educator",
+    "diabetes nurse educator",
+    "certified diabetes educator",
+    "cdces"
+   ],
+   "soc": [
+    "29-1141"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Charge Nurse",
+   "label": "Charge nurse or nurse manager",
+   "family": "Nursing",
+   "us": [
+    "charge nurse",
+    "charge rn",
+    "nurse manager",
+    "clinical nurse manager",
+    "assistant nurse manager",
+    "nurse supervisor",
+    "house supervisor rn"
+   ],
+   "soc": [
+    "29-1141",
+    "11-9111"
+   ],
+   "routes": [
+    "Nurse green card"
+   ]
+  },
+  {
+   "uk": "Clinical Research Manager",
+   "label": "Clinical research or trial manager",
+   "family": "Research",
+   "us": [
+    "clinical research manager",
+    "clinical trial manager",
+    "clinical project manager",
+    "study manager",
+    "clinical operations manager",
+    "research program manager"
+   ],
+   "soc": [
+    "11-9121",
+    "13-1082"
+   ],
+   "routes": [
+    "H-1B",
+    "EB-2 green card"
+   ]
+  },
+  {
+   "uk": "Medical Writer",
+   "label": "Medical writer",
+   "family": "Research",
+   "us": [
+    "medical writer",
+    "scientific writer",
+    "regulatory writer"
+   ],
+   "soc": [
+    "27-3042"
+   ],
+   "routes": [
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Biostatistician",
+   "label": "Biostatistician",
+   "family": "Research",
+   "us": [
+    "biostatistician",
+    "statistical programmer",
+    "clinical data manager",
+    "clinical data analyst"
+   ],
+   "soc": [
+    "15-2041",
+    "15-2051"
+   ],
+   "routes": [
+    "H-1B, no lottery",
+    "H-1B",
+    "EB-2 green card"
+   ],
+   "include": false
+  },
+  {
+   "uk": "Nurse Practitioner",
+   "label": "Nurse practitioner",
+   "family": "Advanced nursing",
+   "us": [
+    "nurse practitioner",
+    "np",
+    "aprn",
+    "advanced practice registered nurse",
+    "family nurse practitioner",
+    "fnp",
+    "acnp",
+    "agacnp",
+    "pmhnp",
+    "agpcnp"
+   ],
+   "soc": [
+    "29-1171"
+   ],
+   "routes": [
+    "EB-2 green card",
+    "H-1B"
+   ]
+  },
+  {
+   "uk": "Nurse Anesthetist",
+   "label": "Nurse anesthetist (CRNA)",
+   "family": "Advanced nursing",
+   "us": [
+    "nurse anesthetist",
+    "crna",
+    "certified registered nurse anesthetist"
+   ],
+   "soc": [
+    "29-1151"
+   ],
+   "routes": [
+    "EB-2 green card",
+    "H-1B"
+   ]
+  },
+  {
+   "uk": "Nurse Midwife",
+   "label": "Nurse midwife",
+   "family": "Advanced nursing",
+   "us": [
+    "nurse midwife",
+    "certified nurse midwife",
+    "midwife",
+    "cnm"
+   ],
+   "soc": [
+    "29-1161"
+   ],
+   "routes": [
+    "EB-2 green card",
+    "H-1B"
+   ]
+  },
+  {
+   "uk": "Nursing Lecturer",
+   "label": "Nursing faculty or instructor",
+   "family": "Advanced nursing",
+   "us": [
+    "nursing instructor",
+    "nursing faculty",
+    "faculty nursing",
+    "nurse faculty",
+    "professor of nursing",
+    "nursing professor",
+    "clinical nursing instructor",
+    "nursing lecturer"
+   ],
+   "soc": [
+    "25-1072"
+   ],
+   "routes": [
+    "EB-2 green card",
+    "H-1B, no lottery"
+   ]
+  },
+  {
+   "uk": "Home Health Aide",
+   "label": "Home health aide",
+   "family": "Nursing support",
+   "us": [
+    "home health aide",
+    "hha",
+    "home care aide"
+   ],
+   "soc": [
+    "31-1121"
+   ],
+   "routes": [
+    "EB-3 green card"
+   ]
+  },
+  {
+   "uk": "Personal Care Aide",
+   "label": "Personal care aide or caregiver",
+   "family": "Nursing support",
+   "us": [
+    "personal care aide",
+    "personal care assistant",
+    "caregiver"
+   ],
+   "soc": [
+    "31-1122"
+   ],
+   "routes": [
+    "EB-3 green card"
+   ]
+  },
+  {
+   "uk": "Dialysis Technician",
+   "label": "Dialysis technician",
+   "family": "Nursing support",
+   "us": [
+    "dialysis technician",
+    "hemodialysis technician",
+    "dialysis tech",
+    "dialysis patient care technician"
+   ],
+   "soc": [
+    "29-2099"
+   ],
+   "routes": [
+    "EB-3 green card"
+   ]
+  },
+  {
+   "uk": "Clinical Educator",
+   "label": "Clinical educator or trainer",
+   "family": "Public health",
+   "us": [
+    "clinical educator",
+    "clinical trainer",
+    "clinical training specialist",
+    "staff development specialist",
+    "education specialist",
+    "clinical education coordinator"
+   ],
+   "soc": [
+    "13-1151"
+   ],
+   "routes": [
+    "EB-2 green card",
+    "H-1B"
+   ]
+  },
+  {
+   "uk": "Clinical Informatics Analyst",
+   "label": "Clinical informatics or EHR analyst",
+   "family": "Research",
+   "us": [
+    "clinical informatics analyst",
+    "clinical informatics specialist",
+    "ehr analyst",
+    "epic analyst",
+    "epic application analyst",
+    "clinical applications analyst",
+    "clinical systems analyst",
+    "cerner analyst"
+   ],
+   "soc": [
+    "29-9021",
+    "15-1211"
+   ],
+   "routes": [
+    "H-1B",
+    "EB-2 green card"
+   ]
+  }
+ ]
+}
