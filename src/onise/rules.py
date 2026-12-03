@@ -152,8 +152,10 @@ OFFER = re.compile(
     r"|\b(will|can|may) (consider |provide |offer )?(visa |immigration |green card |h-?1b |eb-?3 )?sponsor"
     r"|\b(offer|offers|provide|provides|offering|providing) (the opportunity for |full )?((visa|immigration|h-?1b|green card|eb-?3) )*sponsorship"
     r"|\binternational (registered )?(nurse|nursing|rn)s? (program|recruitment)"
-    r"|\b(open to|welcome|welcomes|welcoming) international (candidates|applicants|nurses)"
+    r"|\bwe (proudly |gladly )?sponsor\w* [^.\n]{0,40}(visas?|green cards?|h-?1b|eb-?3)\b"
     r"|sponsor\w*[^.\n:]{0,25}:[*_\s]*(yes|available)\b", re.I)
+# Only welcomes overseas nurses, without offering a visa: shown as a note, never a reason to list (same as other countries)
+WELCOME = re.compile(r"\b(open to|welcome|welcomes|welcoming) international (candidates|applicants|nurses)", re.I)
 # In a job title these are an offer on their own: "International Registered Nurse - EB3 Green Card Sponsorship"
 TITLE_OFFER = re.compile(r"visa sponsorship|green card sponsorship|\beb-?3\b|\binternational (registered )?(nurse|rn)s?\b", re.I)
 NEAR_NEGATIVE = re.compile(r"\b(not|no|unable|cannot|can't|won't|without|ineligible|n/a)\b|n't\b", re.I)

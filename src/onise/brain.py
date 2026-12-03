@@ -1,0 +1,107 @@
+"""The brain: one set of rules that decides, for every country, whether a job is listed, and why.
+
+It is pure: it reads a job, the evidence about it and the country's policy file, and returns a Decision.
+It fetches nothing and changes nothing, so the same inputs always give the same answer, and every answer
+names the rule that decided it and the evidence it rests on.
+
+Rules, in order (the first that applies decides):
+  not_our_role     the title isn't one of the roles we list
+  outside_country  the job is abroad
+  route_closed     the country has no visa route for this kind of role (policy "closed_families")
+  too_old          the posting is older than the policy allows
+  ad_refuses       the ad says it won't sponsor: always blocks, whatever the records say
+  basis            the strongest usable evidence gives the basis (see BASES)
+  no_basis         nothing usable: not listed
+"""
+from __future__ import annotations
+
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+from onise.record import EVIDENCE_KINDS, Decision, Evidence, Job, quote_is_in
+
+POLICY_DIR = Path(__file__).parent / "policy"
+
+# The listing bases, strongest first. The same in every country; the policy file says which evidence counts for which.
+BASES = (
+    ("ad_offer", "Ad offers sponsorship"),
+    ("sponsored_role", "Has sponsored nurses"),
+    ("licensed", "Licensed to sponsor"),
+    ("employer_says", "Employer says it sponsors"),
+    ("other_staff", "Sponsors other staff, no nurse record"),
+)
+NURSE_FAMILIES = ("Nursing", "Advanced nursing")
+# An employer page only counts when it talks about visas or sponsorship, not just "we recruit overseas nurses"
+VISA_WORDS = re.compile(r"\bvisas?\b|sponsor|\bH-?1B\b|green card|\bEB-?3\b|\b482\b|skills in demand|certificate of sponsorship|"
+                        r"health and care worker|skilled worker|\bLMIA\b|work permit|immigration", re.I)
+
+
+def load_policy(country: str) -> dict:
+    return json.loads((POLICY_DIR / f"{country.lower()}.json").read_text())
+
+
+def _no(rule, reason, policy, problems=()):
+    return Decision(False, None, "", reason, rule, (), tuple(problems), policy["version"])
+
+
+def _label(basis, job):
+    if basis == "sponsored_role" and (job.role or {}).get("family") not in NURSE_FAMILIES:
+        return "Has sponsored this kind of role"
+    return dict(BASES)[basis]
+
+
+def usable(ev: Evidence, job: Job, policy: dict, today: date):
+    """(basis, None) when this evidence can support listing the job, else (None, why not) or (None, None) to ignore."""
+    basis = policy["counts_as"].get(ev.kind)
+    if not basis:
+        return None, None  # notes, and kinds this country doesn't use
+    if ev.kind == "ad_offer" and not quote_is_in(ev.quote, job.title, job.text):
+        return None, "the quoted words aren't in the ad"
+    if ev.kind == "employer_page":
+        if not ev.url or not VISA_WORDS.search(ev.quote or ""):
+            return None, "the employer page doesn't mention visas or sponsorship"
+        max_age = policy.get("employer_page_max_age_days", 45)
+        if not ev.checked or (today - date.fromisoformat(ev.checked[:10])).days > max_age:
+            return None, f"the employer page wasn't re-checked in the last {max_age} days"
+    minimum = policy.get("min_count", {}).get(ev.kind)
+    if minimum and ev.count < minimum:
+        return None, f"{ev.count} filings is below the {minimum} this basis needs"
+    if ev.kind == "other_staff_record" and (job.role or {}).get("family") not in policy.get("other_staff_families", []):
+        return None, "filings for other staff don't count for this kind of role"
+    return basis, None
+
+
+def decide(job: Job, evidence: list[Evidence], policy: dict, today: date | None = None) -> Decision:
+    today = today or date.today()
+    if not job.role:
+        return _no("not_our_role", "The job title isn't one of the roles we list.", policy)
+    if not job.in_country or job.country != policy["country"]:
+        return _no("outside_country", f"The job isn't in {policy['country_name']}.", policy)
+    closed = policy.get("closed_families", {}).get(job.role.get("family"))
+    if closed:
+        return _no("route_closed", closed, policy)
+    if job.posted and re.match(r"\d{4}-\d{2}-\d{2}", job.posted):
+        if (today - date.fromisoformat(job.posted[:10])).days > policy["max_age_days"]:
+            return _no("too_old", f"Posted more than {policy['max_age_days']} days ago.", policy)
+    refusal = next((e for e in evidence if e.kind == "ad_refusal"), None)
+    if refusal:
+        return Decision(False, None, "", f'The ad refuses sponsorship: "{refusal.quote}"', "ad_refuses", (refusal.id,), (),
+                        policy["version"])
+
+    support, problems = {}, []
+    for ev in evidence:
+        basis, why = usable(ev, job, policy, today)
+        if basis:
+            support.setdefault(basis, []).append(ev)
+        elif why:
+            problems.append(f"{ev.id} ({ev.kind}): {why}")
+    for basis, _ in BASES:
+        if basis in support:
+            # strongest first (nurse records before role records, bigger counts first); the input order never matters
+            evs = sorted(support[basis], key=lambda e: (EVIDENCE_KINDS.index(e.kind), -e.count, e.id))
+            return Decision(True, basis, _label(basis, job), evs[0].summary, "basis", tuple(e.id for e in evs), tuple(sorted(problems)),
+                            policy["version"])
+    return _no("no_basis", "No sponsorship evidence: the ad doesn't offer it and no usable public record, licence or "
+                           "employer statement was found.", policy, sorted(problems))

@@ -1,0 +1,15 @@
+{
+ "version": "au-2026-12-03.1",
+ "country": "AU",
+ "country_name": "Australia",
+ "about": "Australia: there is no public list of approved sponsors, so a public labour agreement is the licence evidence. Bump the version on change.",
+ "max_age_days": 120,
+ "counts_as": {
+  "ad_offer": "ad_offer",
+  "licence": "licensed",
+  "employer_page": "employer_says"
+ },
+ "min_count": {},
+ "other_staff_families": [],
+ "employer_page_max_age_days": 45
+}

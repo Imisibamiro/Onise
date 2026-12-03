@@ -1,0 +1,119 @@
+"""What a job ad says about visa sponsorship, the same way for every country.
+
+read_sponsorship(text, title, country) returns (stance, quote):
+  "refuses"   the ad says it won't sponsor (quote = the sentence): the brain always blocks the job
+  "offers"    the ad clearly offers sponsorship (quote = the sentence): basis "Ad offers sponsorship"
+  "welcomes"  the ad only welcomes overseas or international nurses, without offering a visa: not a basis on its own
+  "unclear"   the ad mentions sponsorship but not as an offer
+  "none"      nothing about sponsorship
+The US wordings are in rules.py; the UK, Canada and Australia ones are here. Shared refusals apply everywhere.
+"""
+import re
+
+from onise import rules
+
+POS = {
+    "uk": re.compile(r"certificate of sponsorship|\bcos\b|health and care (worker )?visa|skilled worker (visa|sponsorship|route)|"
+                     r"(visa )?sponsorship (is |may be |will be )?(available|offered|provided|considered)|(will|can|may) sponsor|"
+                     r"(open to|welcome)[^.\n]{0,30}(overseas|international)[^.\n]{0,20}(nurses?|applicants|candidates)|"
+                     r"(overseas|international(ly)?)[- ](educated |trained |recruited )?nurses?|\bosce\b[^.\n]{0,60}(support|training|paid|preparation)|"
+                     r"applications? from (job ?seekers|candidates) who require[^.\n]{0,40}sponsorship[^.\n]{0,40}(welcome|considered)", re.I),
+    "ca": re.compile(r"\blmia\b|labou?r market impact|(support|assist\w*|help|sponsor\w*|obtain\w*|appl\w* for|process\w*)[^.\n]{0,30}work permit|temporary foreign worker|\btfw\b|"
+                     r"provincial nominee|\bpnp\b|(will|can|may) sponsor|(visa |immigration )?sponsorship (is )?(available|offered|provided)|"
+                     r"immigration (support|assistance)", re.I),
+    "au": re.compile(r"\b(482|186|494)\b[^.\n]{0,30}visa|visa[^.\n]{0,30}\b(482|186|494)\b|skills in demand|\btss\b visa|\bdama\b|"
+                     r"labour agreement|(visa )?sponsorship (is |may be |will be )?(available|offered|provided|considered)|(will|can|may) sponsor|"
+                     r"sponsorship opportunit|\biqrn\b|internationally qualified (registered )?nurses?|"
+                     r"(overseas|international(ly)?)[- ](qualified |trained |educated )?nurses?|"
+                     r"(open to|welcome)[^.\n]{0,30}(overseas|international)[^.\n]{0,20}(nurses?|applicants|candidates)", re.I),
+}
+
+# A clear offer, sentence by sentence. A bare mention of a visa name ("Skilled Worker visa and Health and Care Worker
+# visa"), advice ("applicants who require sponsorship are advised to check the criteria") or a condition ("can only
+# issue a CoS where these are met") is not an offer.
+_OFFER_ANY = (r"(visa |immigration )?sponsorship (is |may be |will be |can be )?(available|offered|provided|considered)|"
+              r"\b(will|can|may) (be able to )?(sponsor|offer sponsorship|provide sponsorship)|"
+              r"\b(eligible|considered) for (visa |skilled worker |ukvi |immigration )?sponsorship|sponsorship opportunit")
+# A sentence with these is a condition or a caution, never an offer: "some roles may not be eligible for sponsorship",
+# "may no longer be eligible", "for certain roles, provided...", "applicants must initially have full working rights"
+NOT_AN_OFFER = re.compile(r"\bnot\b|\bno longer\b|\bunable\b|\bcannot\b|\bcertain (roles|posts)\b|"
+                          r"must (initially |already )?(have|hold)[^.\n]{0,40}working rights", re.I)
+OFFER_LOCAL = {
+    "uk": re.compile(_OFFER_ANY + r"|requir\w*[^.\n]{0,60}sponsorship[^.\n]{0,60}(welcome|will be considered|are encouraged)|"
+                     r"certificate of sponsorship[^.\n]{0,30}(is |will be |may be |can be )?(available|offered|provided)|"
+                     r"\b(we|the trust|the board|the organisation) (can |will |may )?(offer|provide|issue)[^.\n]{0,30}"
+                     r"(sponsorship|certificate of sponsorship|\bcos\b)", re.I),
+    "ca": re.compile(_OFFER_ANY + r"|\blmia\b[^.\n]{0,25}(approved|available|support|supported|provided)|"
+                     r"(support|assist\w*|help|sponsor\w*|obtain\w*|appl\w* for|process\w*)[^.\n]{0,30}(work permit|\blmia\b)", re.I),
+    "au": re.compile(_OFFER_ANY + r"|\b(482|186|494)\b[^.\n]{0,25}(visa|sponsor)|visa[^.\n]{0,25}\b(482|186|494)\b|"
+                     r"skills in demand (visa|sponsor)|labour agreement|\bdama\b", re.I),
+}
+
+# Refusals in any country: "the Trust is unable to offer Skilled Worker visa sponsorship for this post", "ellenor is not
+# currently offering sponsorship", "NO Certificate of sponsorship available", "This role does not meet the eligibility
+# criteria for a Skilled Worker visa", "not suitable for applicants who are required to undertake the OSCE"
+
+REFUSE = (r"\b(not|unable to|cannot|can't|won't|will not|do not|does not|are not|is not|no longer)\s+(currently\s+|presently\s+|"
+          r"able to\s+|in a position to\s+)?(offer|provid|issu|support|sponsor|grant)\w*[^.\n]{0,50}"
+          r"(sponsor\w*|certificate of sponsorship|\bcos\b|visa|work permit|\blmia\b)|"
+          r"does not meet[^.\n]{0,80}(sponsor\w*|visa|skilled worker)|"
+          r"\bno\b[^.\n]{0,15}(certificate of sponsorship|\bcos\b|sponsorship)[^.\n]{0,20}(available|offered|provided)|"
+          r"(sponsorship|visa)[^.\n]{0,20}\b(is |are )?not (available|offered|provided|possible)|"
+          r"\b(ineligible|not eligible) (for|to (receive|be granted))[^.\n]{0,40}(sponsor\w*|visa|certificate of sponsorship)|"
+          r"not suitable for[^.\n]{0,60}(osce|overseas|international|sponsor\w*)")
+
+# "Applications from candidates requiring Skilled Worker sponsorship ... are unfortunately ineligible for this position"
+
+REQUIRES_INELIGIBLE = (r"requir\w*[^.\n]{0,60}(sponsorship|visa|work permit)[^.\n]{0,80}"
+                       r"(ineligible|not (be )?eligible|will not be considered|cannot be considered|can't be considered|unable to be considered)")
+
+NEG_LOCAL = {
+    "uk": re.compile(r"(not|unable to|cannot|can't) (be )?(offer|provide|issue|eligible for|suitable for)[^.\n]{0,20}(certificate of sponsorship|\bcos\b|sponsorship)|"
+                     r"does not meet the (eligibility )?(criteria|requirements|threshold) for (visa )?sponsorship|"
+                     r"(we are )?unable to (consider|accept) applic\w+ (from|who)[^.\n]{0,40}sponsor|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
+    "ca": re.compile(r"(canadian )?citizens? (and|or) permanent residents? only|only (canadian )?citizens? (and|or) permanent residents|"
+                     r"(not|unable to|cannot) (support|provide|offer)[^.\n]{0,15}(lmia|work permit)|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
+    "au": re.compile(r"(australian )?citizens? (and|or) permanent residents? only|only (australian )?citizens? (and|or) permanent residents|"
+                     r"must be an? (australian )?(citizen|permanent resident)|(not|unable to|cannot) (offer|provide)[^.\n]{0,15}(482|visa|sponsorship)|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
+}
+
+HEDGE = re.compile(r"\bmay not\b|\bmight not\b|\bsome (roles|posts|positions)\b|\b(for )?all roles\b|\bif (the )?(preferred )?candidate\b|"
+                   r"\bbands? [1-4]\b(?![^.\n]{0,40}\bthis (role|post))|\b(lower|below)[- ]band", re.I)
+
+
+def _sentences(text):
+    return [s for s in re.split(r"(?<=[.!?])\s+|\n+", text or "") if s.strip()]
+
+
+def _clean(sentence):
+    return re.sub(r"\s+", " ", sentence).strip()[:220]
+
+
+def _refuses(cc, sentence):
+    return bool(rules.NEG.search(sentence) or NEG_LOCAL[cc].search(sentence)) and not HEDGE.search(sentence)
+
+
+def read_sponsorship(text, title="", country="US"):
+    cc = country.lower()
+    if cc == "us":
+        stance, said = rules.read_sponsorship(text, title)
+        if stance in ("unclear", "none"):
+            welcome = rules.quote(rules.WELCOME, f"{title or ''}\n{text or ''}")
+            if welcome:
+                return "welcomes", welcome
+        return stance, said
+    sentences = _sentences(f"{title or ''}\n{text or ''}")
+    for s in sentences:
+        if _refuses(cc, s):
+            return "refuses", _clean(s)
+    welcomes = ""
+    for s in sentences:
+        if len(re.findall(r"[^\W_]+", s)) < 5:
+            continue  # a heading or a list item, not a statement
+        if OFFER_LOCAL[cc].search(s) and not NOT_AN_OFFER.search(s) and not HEDGE.search(s):
+            return "offers", _clean(s)
+        if not welcomes and POS[cc].search(s):
+            welcomes = _clean(s)
+    if welcomes:
+        return "welcomes", welcomes
+    return ("unclear", "") if rules.MENTIONS_SPONSOR.search(f"{title}\n{text}") else ("none", "")

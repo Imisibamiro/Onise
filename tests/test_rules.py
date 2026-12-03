@@ -6,6 +6,7 @@ import pytest
 
 from onise.roles import Roles
 from onise.rules import find_pay, is_foreign, pay_is_bad, read_sponsorship
+from onise.sponsorship import read_sponsorship as read_any
 
 CASES = json.loads((Path(__file__).parent / "cases.json").read_text())
 ROLES = Roles()
@@ -44,3 +45,12 @@ def test_pay(c):
 @pytest.mark.parametrize("c", CASES["bad_pay_labels"], ids=ids("bad_pay_labels", "label"))
 def test_bad_pay_label(c):
     assert pay_is_bad(c["label"]) == c["expect"]
+
+
+@pytest.mark.parametrize("c", CASES["country_sponsorship"], ids=[f'{c["country"]}: {c["text"][:50]}' for c in CASES["country_sponsorship"]])
+def test_country_sponsorship(c):
+    got = read_any(c["text"], "Registered Nurse", c["country"])[0]
+    if c["expect"] == "no offer":  # a mention, caution or condition: anything but an offer or a refusal
+        assert got in ("none", "unclear", "welcomes"), got
+    else:
+        assert got == c["expect"]

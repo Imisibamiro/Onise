@@ -87,6 +87,16 @@
   {
    "text": "Great RN job with sign-on bonus",
    "expect": "none"
+  },
+  {
+   "text": "We sponsor H-1B and EB-3 visas for qualified nurses.",
+   "title": "Registered Nurse",
+   "expect": "offers"
+  },
+  {
+   "text": "We do not sponsor visas for this position.",
+   "title": "Registered Nurse",
+   "expect": "refuses"
   }
  ],
  "foreign": [
@@ -243,6 +253,68 @@
   {
    "label": "$33 – $58 an hour",
    "expect": false
+  }
+ ],
+ "country_sponsorship": [
+  {
+   "country": "UK",
+   "text": "Skilled Worker visa and Health and Care Worker visa",
+   "expect": "no offer"
+  },
+  {
+   "country": "UK",
+   "text": "Applicants who require sponsorship to work in the UK are advised to carefully review the eligibility criteria for the Skilled Worker or Health and Care Worker visa routes.",
+   "expect": "no offer"
+  },
+  {
+   "country": "UK",
+   "text": "Due to upcoming immigration rule changes, some roles may not be eligible for visa sponsorship.",
+   "expect": "no offer"
+  },
+  {
+   "country": "UK",
+   "text": "NHS Greater Glasgow and Clyde (NHSGGC) can only issue a Certificate of Sponsorship (CoS) where these are met.",
+   "expect": "no offer"
+  },
+  {
+   "country": "UK",
+   "text": "Applications from job seekers who require current Skilled worker sponsorship to work in the UK are welcome and will be considered alongside all other applications.",
+   "expect": "offers"
+  },
+  {
+   "country": "UK",
+   "text": "This role may be eligible for sponsorship under the UK Visas & Immigration (UKVI) Skilled Worker route.",
+   "expect": "offers"
+  },
+  {
+   "country": "UK",
+   "text": "Please note the Trust is unable to offer Skilled Worker visa sponsorship for this post.",
+   "expect": "refuses"
+  },
+  {
+   "country": "CA",
+   "text": "This position is open to Canadian citizens and permanent residents only.",
+   "expect": "refuses"
+  },
+  {
+   "country": "AU",
+   "text": "Visa sponsorship may be available for eligible candidates; however, applicants must initially have full and unrestricted working rights.",
+   "expect": "no offer"
+  },
+  {
+   "country": "AU",
+   "text": "* 482 Sponsorship Visa may be available, eligibility assessed on an individual basis",
+   "expect": "offers"
+  },
+  {
+   "country": "AU",
+   "text": "Call us on 494 555 for details about the ward and the team.",
+   "expect": "no offer"
+  },
+  {
+   "country": "AU",
+   "text": "Must be an Australian citizen or permanent resident to apply.",
+   "expect": "refuses"
   }
  ]
 }

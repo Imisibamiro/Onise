@@ -1,0 +1,57 @@
+"""Golden decisions (tests/decisions.json): the brain must give each job exactly this answer, in every country."""
+import json
+from dataclasses import replace
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from onise import evidence as ev
+from onise.brain import decide, load_policy
+from onise.record import Evidence, Job
+from onise.roles import Roles
+
+GOLDEN = json.loads((Path(__file__).parent / "decisions.json").read_text())
+TODAY = date.fromisoformat(GOLDEN["today"])
+ROLES = Roles()
+
+
+def build(c):
+    role = ROLES.match(c["title"])
+    job = Job(id=c["name"], country=c["country"], title=c["title"], employer="", url="https://example.org/job",
+              role=role, posted=c.get("posted", "2026-11-25"), in_country=c.get("in_country", True), text=c["text"])
+    found = ev.from_ad(job.text, job.title, job.country)
+    if role and "us_counts" in c:
+        found += ev.us_records(c["us_counts"], role)
+    found += ev.uk_licence(c.get("uk_register")) + ev.ca_lmia(c.get("ca_lmia"))
+    if "employer_page" in c:
+        found += ev.employer_page(**c["employer_page"])
+    found += [Evidence(**e) for e in c.get("extra_evidence", [])]
+    return job, found
+
+
+@pytest.mark.parametrize("c", GOLDEN["cases"], ids=[c["name"] for c in GOLDEN["cases"]])
+def test_decision(c):
+    job, found = build(c)
+    d = decide(job, found, load_policy(c["country"]), TODAY)
+    want = c["expect"]
+    assert d.listed == want["listed"], d.reason
+    for key in ("basis", "label", "rule"):
+        if key in want:
+            assert getattr(d, key) == want[key], d
+    if "problems" in want:
+        assert len(d.problems) == want["problems"], d.problems
+    if d.listed:
+        assert d.evidence_ids and d.policy_version
+
+
+def test_same_inputs_same_answer():
+    job, found = build(GOLDEN["cases"][0])
+    policy = load_policy("US")
+    assert decide(job, found, policy, TODAY) == decide(replace(job), list(reversed(found)), policy, TODAY)
+
+
+def test_every_country_has_a_policy():
+    for cc in ("US", "UK", "CA", "AU"):
+        p = load_policy(cc)
+        assert p["country"] == cc and p["version"].startswith(cc.lower())

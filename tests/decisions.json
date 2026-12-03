@@ -1,0 +1,403 @@
+{
+ "_about": "Golden decisions for the brain, across all four countries. Each case is a job, the sources found for it, and the decision it must get. Today is fixed at 2026-12-03 so the answers never drift.",
+ "today": "2026-12-03",
+ "cases": [
+  {
+   "name": "US nurse green cards on record",
+   "country": "US",
+   "title": "RN - Pediatrics",
+   "text": "Provide family-centred care on a 24-bed unit.",
+   "us_counts": {
+    "gc_rn": 3,
+    "h1b_soc": {
+     "29-1141": 1
+    }
+   },
+   "expect": {
+    "listed": true,
+    "basis": "sponsored_role",
+    "label": "Has sponsored nurses"
+   }
+  },
+  {
+   "name": "US label-form refusal beats nurse records",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "Shift: Nights\nVisa Sponsorship Available: No\nLocation: Little Rock",
+   "us_counts": {
+    "gc_rn": 5
+   },
+   "expect": {
+    "listed": false,
+    "rule": "ad_refuses"
+   }
+  },
+  {
+   "name": "US ad offers sponsorship",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "We sponsor H-1B and EB-3 visas for qualified nurses. Night shift differential.",
+   "expect": {
+    "listed": true,
+    "basis": "ad_offer",
+    "label": "Ad offers sponsorship"
+   }
+  },
+  {
+   "name": "US other staff only, enough filings",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "Join our team.",
+   "us_counts": {
+    "h1b": 40,
+    "perm": 25
+   },
+   "expect": {
+    "listed": true,
+    "basis": "other_staff",
+    "label": "Sponsors other staff, no nurse record"
+   }
+  },
+  {
+   "name": "US other staff only, too few green cards for a nursing job",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "Join our team.",
+   "us_counts": {
+    "h1b": 40,
+    "perm": 5
+   },
+   "expect": {
+    "listed": false,
+    "rule": "no_basis"
+   }
+  },
+  {
+   "name": "US aide: H-1B filings for other staff don't count",
+   "country": "US",
+   "title": "Certified Nursing Assistant",
+   "text": "Assist residents with daily care.",
+   "us_counts": {
+    "h1b": 40,
+    "h1b_soc": {
+     "31-1131": 3
+    }
+   },
+   "expect": {
+    "listed": false,
+    "rule": "no_basis"
+   }
+  },
+  {
+   "name": "US occupational health nurse with no records (was 'Unverified')",
+   "country": "US",
+   "title": "Occupational Health Nurse",
+   "text": "Employee health clinic.",
+   "expect": {
+    "listed": false,
+    "rule": "no_basis"
+   }
+  },
+  {
+   "name": "US quote that isn't in the ad is ignored",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "Great benefits.",
+   "extra_evidence": [
+    {
+     "kind": "ad_offer",
+     "summary": "The ad says: \"We sponsor visas\"",
+     "source": "ad",
+     "quote": "We sponsor visas"
+    }
+   ],
+   "expect": {
+    "listed": false,
+    "rule": "no_basis",
+    "problems": 1
+   }
+  },
+  {
+   "name": "US year-old posting",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "Join us.",
+   "posted": "2025-06-01",
+   "us_counts": {
+    "gc_rn": 9
+   },
+   "expect": {
+    "listed": false,
+    "rule": "too_old"
+   }
+  },
+  {
+   "name": "Abroad",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "Join us.",
+   "in_country": false,
+   "us_counts": {
+    "gc_rn": 9
+   },
+   "expect": {
+    "listed": false,
+    "rule": "outside_country"
+   }
+  },
+  {
+   "name": "Not one of our roles",
+   "country": "US",
+   "title": "Software Engineer",
+   "text": "We sponsor H-1B visas.",
+   "expect": {
+    "listed": false,
+    "rule": "not_our_role"
+   }
+  },
+  {
+   "name": "US nurse practitioner with role filings",
+   "country": "US",
+   "title": "Nurse Practitioner",
+   "text": "Primary care clinic.",
+   "us_counts": {
+    "h1b_soc": {
+     "29-1171": 4
+    }
+   },
+   "expect": {
+    "listed": true,
+    "basis": "sponsored_role",
+    "label": "Has sponsored nurses"
+   }
+  },
+  {
+   "name": "UK trust on the sponsor register",
+   "country": "UK",
+   "title": "Staff Nurse",
+   "text": "Band 5 staff nurse on a surgical ward.",
+   "uk_register": {
+    "name": "Leeds Teaching Hospitals NHS Trust",
+    "routes": [
+     "Skilled Worker"
+    ],
+    "ratings": [
+     "Worker (A rating)"
+    ]
+   },
+   "expect": {
+    "listed": true,
+    "basis": "licensed",
+    "label": "Licensed to sponsor"
+   }
+  },
+  {
+   "name": "UK register but the ad refuses",
+   "country": "UK",
+   "title": "Staff Nurse",
+   "text": "Please note the Trust is unable to offer Skilled Worker visa sponsorship for this post.",
+   "uk_register": {
+    "name": "Leeds Teaching Hospitals NHS Trust",
+    "routes": [
+     "Skilled Worker"
+    ],
+    "ratings": [
+     "Worker (A rating)"
+    ]
+   },
+   "expect": {
+    "listed": false,
+    "rule": "ad_refuses"
+   }
+  },
+  {
+   "name": "UK ad offers a certificate of sponsorship",
+   "country": "UK",
+   "title": "Staff Nurse",
+   "text": "A certificate of sponsorship is available for the right candidate in this post.",
+   "expect": {
+    "listed": true,
+    "basis": "ad_offer"
+   }
+  },
+  {
+   "name": "UK care worker route closed",
+   "country": "UK",
+   "title": "Certified Nursing Assistant",
+   "text": "Support patients with daily care.",
+   "uk_register": {
+    "name": "Care Home Ltd",
+    "routes": [
+     "Skilled Worker"
+    ],
+    "ratings": [
+     "Worker (A rating)"
+    ]
+   },
+   "expect": {
+    "listed": false,
+    "rule": "route_closed"
+   }
+  },
+  {
+   "name": "Canada LMIA for nursing",
+   "country": "CA",
+   "title": "Registered Nurse",
+   "text": "Acute care, full time.",
+   "ca_lmia": {
+    "name": "Horizon Health Network",
+    "positions": 18,
+    "nursing": {
+     "31301": 5
+    },
+    "quarters": [
+     "2026Q2",
+     "2025Q3"
+    ]
+   },
+   "expect": {
+    "listed": true,
+    "basis": "sponsored_role",
+    "label": "Has sponsored nurses"
+   }
+  },
+  {
+   "name": "Canada LMIA for other staff only",
+   "country": "CA",
+   "title": "Registered Nurse",
+   "text": "Acute care, full time.",
+   "ca_lmia": {
+    "name": "Some Health Inc.",
+    "positions": 4,
+    "nursing": {},
+    "quarters": [
+     "2026Q2"
+    ]
+   },
+   "expect": {
+    "listed": true,
+    "basis": "other_staff"
+   }
+  },
+  {
+   "name": "Canada citizens and permanent residents only",
+   "country": "CA",
+   "title": "Registered Nurse",
+   "text": "This position is open to Canadian citizens and permanent residents only.",
+   "ca_lmia": {
+    "name": "Horizon Health Network",
+    "positions": 18,
+    "nursing": {
+     "31301": 5
+    },
+    "quarters": [
+     "2026Q2"
+    ]
+   },
+   "expect": {
+    "listed": false,
+    "rule": "ad_refuses"
+   }
+  },
+  {
+   "name": "Australia ad offers a 482 visa",
+   "country": "AU",
+   "title": "Registered Nurse",
+   "text": "482 visa sponsorship is available for suitable candidates on this ward.",
+   "expect": {
+    "listed": true,
+    "basis": "ad_offer"
+   }
+  },
+  {
+   "name": "Australia employer page about visas, checked recently",
+   "country": "AU",
+   "title": "Registered Nurse",
+   "text": "Rural hospital.",
+   "employer_page": {
+    "url": "https://example.org/international",
+    "quote": "We support visa sponsorship nominations (subclass 494) for overseas-qualified nurses.",
+    "checked": "2026-11-20"
+   },
+   "expect": {
+    "listed": true,
+    "basis": "employer_says",
+    "label": "Employer says it sponsors"
+   }
+  },
+  {
+   "name": "Australia employer page only says it recruits overseas",
+   "country": "AU",
+   "title": "Registered Nurse",
+   "text": "Rural hospital.",
+   "employer_page": {
+    "url": "https://example.org/international",
+    "quote": "We recruit nurses from overseas.",
+    "checked": "2026-11-20"
+   },
+   "expect": {
+    "listed": false,
+    "rule": "no_basis",
+    "problems": 1
+   }
+  },
+  {
+   "name": "Australia employer page not re-checked",
+   "country": "AU",
+   "title": "Registered Nurse",
+   "text": "Rural hospital.",
+   "employer_page": {
+    "url": "https://example.org/international",
+    "quote": "We support visa sponsorship nominations (subclass 494) for overseas-qualified nurses.",
+    "checked": "2026-08-01"
+   },
+   "expect": {
+    "listed": false,
+    "rule": "no_basis",
+    "problems": 1
+   }
+  },
+  {
+   "name": "Australia ad only welcomes overseas nurses",
+   "country": "AU",
+   "title": "Registered Nurse",
+   "text": "We welcome internationally qualified nurses to apply for this role.",
+   "expect": {
+    "listed": false,
+    "rule": "no_basis"
+   }
+  },
+  {
+   "name": "US nurse practitioner, H-1Bs for other staff count",
+   "country": "US",
+   "title": "Nurse Practitioner",
+   "text": "Primary care clinic.",
+   "us_counts": {
+    "h1b": 135,
+    "perm": 4
+   },
+   "expect": {
+    "listed": true,
+    "basis": "other_staff"
+   }
+  },
+  {
+   "name": "Canada practical nurse, LMIA for other staff",
+   "country": "CA",
+   "title": "Licensed Practical Nurse",
+   "text": "Long term care.",
+   "ca_lmia": {
+    "name": "Alberta Health Services",
+    "positions": 104,
+    "nursing": {},
+    "quarters": [
+     "2026Q2"
+    ]
+   },
+   "expect": {
+    "listed": true,
+    "basis": "other_staff"
+   }
+  }
+ ]
+}

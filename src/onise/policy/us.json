@@ -1,0 +1,17 @@
+{
+ "version": "us-2026-12-03.1",
+ "country": "US",
+ "country_name": "the US",
+ "about": "Which evidence counts for which listing basis in the US. Changing this file changes what is listed: bump the version.",
+ "max_age_days": 365,
+ "counts_as": {
+  "ad_offer": "ad_offer",
+  "nurse_record": "sponsored_role",
+  "role_record": "sponsored_role",
+  "employer_page": "employer_says",
+  "other_staff_record": "other_staff"
+ },
+ "min_count": {"nurse_record": 1, "role_record": 1, "other_staff_record": 10},
+ "other_staff_families": ["Nursing", "Advanced nursing", "Public health", "Research"],
+ "employer_page_max_age_days": 45
+}
