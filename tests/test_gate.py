@@ -1,0 +1,58 @@
+"""The gate blocks broken runs the same way in every country."""
+from datetime import date
+
+from onise import evidence as ev
+from onise.brain import decide, load_policy
+from onise.gate import check, dedupe
+from onise.record import Decision, Evidence, Job
+
+TODAY = date(2026, 12, 3)
+RN = {"label": "Registered nurse", "family": "Nursing", "soc": ["29-1141"], "routes": ["Nurse green card"]}
+
+
+def job(i, country="UK", text="Band 5 ward.", src="employer", title="Staff Nurse", city="Leeds", employer="Leeds Teaching Hospitals"):
+    return Job(id=f"j{i}", country=country, title=title, employer=employer, url=f"https://example.org/{i}", city=city,
+               role=RN, posted="2026-11-30", text=text, src=src)
+
+
+def run(jobs, country="UK"):
+    reg = {"name": "Leeds Teaching Hospitals NHS Trust", "routes": ["Skilled Worker"], "ratings": ["Worker (A rating)"]}
+    out = []
+    for j in jobs:
+        found = ev.from_ad(j.text, j.title, j.country) + (ev.uk_licence(reg) if country == "UK" else [])
+        out.append((j, found, decide(j, found, load_policy(country), TODAY)))
+    return out
+
+
+def test_clean_run_passes():
+    r = check(run([job(1), job(2, title="Theatre Nurse")]))
+    assert r.passed and r.stats["listed"] == 2 and r.stats["by_basis"] == {"licensed": 2}
+
+
+def test_refusal_that_slipped_through_blocks():
+    j = job(1, text="We are unable to offer Skilled Worker visa sponsorship for this post.")
+    forged = (j, [], Decision(True, "licensed", "Licensed to sponsor", "bug", "basis", ("x",)))
+    r = check([forged])
+    assert not r.passed and r.problems[0][0] == "ad refuses sponsorship"
+
+
+def test_forged_quote_blocks():
+    j = job(1, text="Great team.")
+    e = Evidence("ad_offer", "fake", "ad", quote="We sponsor visas")
+    r = check([(j, [e], Decision(True, "ad_offer", "Ad offers sponsorship", "bug", "basis", (e.id,)))])
+    assert not r.passed and r.problems[0][0] == "quote not in the ad"
+
+
+def test_duplicates_block_and_dedupe_prefers_employer_copy():
+    a, b = job(1, src="search"), job(2, src="employer")
+    assert not check(run([a, b])).passed
+    kept, dropped = dedupe([a, b])
+    assert [j.id for j in kept] == ["j2"] and dropped[0][0].id == "j1"
+
+
+def test_big_drop_blocks_unless_accepted():
+    prev = {"listed": 100, "by_basis": {"licensed": 100}, "sources": {"nhs": 90}}
+    results = run([job(1)])
+    r = check(results, prev, source_counts={"nhs": 0})
+    assert not r.passed and any("fell" in w for w in r.warnings) and any("nhs" in w for w in r.warnings)
+    assert check(results, prev, source_counts={"nhs": 0}, accept=True).passed

@@ -1,0 +1,100 @@
+"""The gate: the last check before anything is published, the same for every country.
+
+It re-checks the finished run independently of the brain, so a bug there can't publish bad data:
+  Rules that must always hold (any break blocks the run):
+    - no listed job whose ad refuses sponsorship (the ad is re-read here, not taken from the brain)
+    - every quote from an ad is in that ad, word for word
+    - every listed job has a basis and evidence, and a link that starts with https://
+    - no two listed jobs share an id or a link, or the same employer, title and place
+  Run checks against the last published run (a big change blocks unless accepted by hand):
+    - the number of listed jobs can't fall by more than max_drop
+    - the share of each basis can't move by more than max_shift
+    - a source that returned jobs last time can't return none (reported, never silently treated as "no jobs")
+If the gate fails, nothing is published and the site keeps the last good data.
+"""
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import dataclass, field
+
+from onise.record import Decision, Evidence, Job, quote_is_in
+from onise.sponsorship import read_sponsorship
+
+DEFAULTS = {"max_drop": 0.25, "max_shift": 0.10}
+
+
+@dataclass
+class GateResult:
+    passed: bool
+    problems: list = field(default_factory=list)   # rules that must always hold: (rule, job id, detail)
+    warnings: list = field(default_factory=list)   # run checks that failed (block unless accepted)
+    stats: dict = field(default_factory=dict)
+
+
+def place_key(job: Job) -> tuple:
+    return (job.employer.lower().strip(), " ".join(job.title.lower().split()), (job.city or job.location).lower().strip())
+
+
+def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job]]]:
+    """One job per employer, title and place. The employer's own posting wins over a job-search copy; otherwise the
+    first one seen. Returns (kept, [(dropped, kept instead)])."""
+    kept, dropped = {}, []
+    for j in jobs:
+        k = place_key(j)
+        if k not in kept:
+            kept[k] = j
+        elif j.src == "employer" and kept[k].src != "employer":
+            dropped.append((kept[k], j))
+            kept[k] = j
+        else:
+            dropped.append((j, kept[k]))
+    return list(kept.values()), dropped
+
+
+def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]]) -> list[tuple[str, str, str]]:
+    problems, ids, urls, places = [], set(), set(), set()
+    for job, evidence, d in results:
+        if not d.listed:
+            continue
+        stance, said = read_sponsorship(job.text, job.title, job.country)
+        if stance == "refuses":
+            problems.append(("ad refuses sponsorship", job.id, said))
+        for e in evidence:
+            if e.kind in ("ad_offer", "ad_refusal") and e.id in d.evidence_ids and not quote_is_in(e.quote, job.title, job.text):
+                problems.append(("quote not in the ad", job.id, e.quote))
+        if not d.basis or not d.evidence_ids:
+            problems.append(("listed without a basis or evidence", job.id, d.rule))
+        if not job.url.startswith("https://"):
+            problems.append(("link is not https", job.id, job.url))
+        for seen, key, rule in ((ids, job.id, "duplicate id"), (urls, job.url, "duplicate link"),
+                                (places, place_key(job), "duplicate employer, title and place")):
+            if key in seen:
+                problems.append((rule, job.id, str(key)))
+            seen.add(key)
+    return problems
+
+
+def check(results: list[tuple[Job, list[Evidence], Decision]], previous: dict | None = None,
+          source_counts: dict | None = None, limits: dict | None = None, accept: bool = False) -> GateResult:
+    """previous: the last published run's stats ({"listed": n, "by_basis": {...}, "sources": {...}}), or None the first time.
+    source_counts: postings each source returned this run."""
+    lim = {**DEFAULTS, **(limits or {})}
+    listed = [d for _, _, d in results if d.listed]
+    by_basis = Counter(d.basis for d in listed)
+    stats = {"jobs_seen": len(results), "listed": len(listed), "by_basis": dict(by_basis),
+             "not_listed": dict(Counter(d.rule for _, _, d in results if not d.listed)), "sources": dict(source_counts or {})}
+    problems = invariant_problems(results)
+    warnings = []
+    if previous and previous.get("listed"):
+        before, now = previous["listed"], len(listed)
+        if now < (1 - lim["max_drop"]) * before:
+            warnings.append(f"listed jobs fell from {before:,} to {now:,} (limit {lim['max_drop']:.0%})")
+        for basis in set(by_basis) | set(previous.get("by_basis", {})):
+            shift = by_basis.get(basis, 0) / max(now, 1) - previous.get("by_basis", {}).get(basis, 0) / before
+            if abs(shift) > lim["max_shift"]:
+                warnings.append(f"the share of '{basis}' moved {shift:+.0%} (limit {lim['max_shift']:.0%})")
+        for src, n in (previous.get("sources") or {}).items():
+            if n and source_counts is not None and source_counts.get(src, 0) == 0:
+                warnings.append(f"source {src} returned no jobs (it returned {n:,} last time)")
+    passed = not problems and (accept or not warnings)
+    return GateResult(passed, problems, warnings, stats)
