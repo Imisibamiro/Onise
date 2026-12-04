@@ -62,3 +62,11 @@ def test_big_drop_blocks_unless_accepted():
     r = check(results, prev, source_counts={"nhs": 0})
     assert not r.passed and any("fell" in w for w in r.warnings) and any("nhs" in w for w in r.warnings)
     assert check(results, prev, source_counts={"nhs": 0}, accept=True).passed
+
+
+def test_a_band_read_from_the_title_passes():
+    from onise.facts import band
+    j = job(1, title="Band 6 Sister - Ward 3", text="Lead a stroke ward.")
+    j.facts = {"band": band(j.title, j.text, "uk")}
+    r = check(run([j]))
+    assert r.passed, r.problems

@@ -293,6 +293,12 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         jobs.append((job, emp_by_name.get(old["employer"], {"name": old["employer"]})))
         carried += 1
 
+    # the register's name for the employer first ("NHS" on a job-search site -> the trust named in the ad), so a
+    # job-search copy of a national board's ad is seen as the same job and removed
+    if cc in ("uk", "ca"):
+        for job, _emp in jobs:
+            if job.role:
+                job.employer = country.register_entry(job.employer, job.region, job.title, job.text)[1]
     jobs_only, dropped = dedupe([j for j, _ in jobs])
     keep = {id(j) for j in jobs_only}
     results = []

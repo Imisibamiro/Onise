@@ -71,7 +71,7 @@ def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]]) -> l
             if e.kind in ("ad_offer", "ad_refusal") and e.id in d.evidence_ids and not quote_is_in(e.quote, job.title, job.text):
                 problems.append(("quote not in the ad", job.id, e.quote))
         for name, f in (job.facts or {}).items():
-            if f and f.source == "ad" and not quote_is_in(f.quote, job.text):
+            if f and f.source == "ad" and not quote_is_in(f.quote, job.title, job.text):   # the title is part of the ad
                 problems.append(("fact quote not in the ad", job.id, name))
         if not d.basis or not d.evidence_ids:
             problems.append(("listed without a basis or evidence", job.id, d.rule))
