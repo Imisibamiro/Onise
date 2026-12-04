@@ -88,6 +88,26 @@ def nhs_lookup(name):
 POSTCODE = re.compile(r"([A-Z]{1,2})\d[A-Z\d]?\s*\d[A-Z]{2}")
 
 
+# GP practices, care homes and the like share names across towns ("Central Surgery" in Rugby and "The Central Surgery"
+# in Barton-upon-Humber are two practices)
+LOCAL_EMPLOYER = re.compile(r"surgery|medical (centre|center|practice|group)|health cent(re|er)|practice|clinic\b|dental|"
+                            r"pharmacy|care home|nursing home|\bhouse\b|\blodge\b|\bmanor\b", re.I)
+
+
+def _plain(s):
+    return " " + " ".join(re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).split()) + " "
+
+
+def licence_is_here(entry, employer, location="", text=""):
+    """UK: a register entry found by name counts for a local employer (a GP practice, a care home) only when the
+    register's town or county is in the job's location or its ad, not counting the employer's own name ("St Helens
+    Medical Centre" on the Isle of Wight is not the one in St Helens). Larger employers work across many places."""
+    if not (LOCAL_EMPLOYER.search(employer) or LOCAL_EMPLOYER.search(entry.get("name", ""))):
+        return True
+    where = _plain(location) + _plain(text).replace(_plain(employer), " ").replace(_plain(entry.get("name", "")), " ")
+    return any(p.strip() and p in where for p in (_plain(entry.get("town")), _plain(entry.get("county"))))
+
+
 class Country:
     def __init__(self, cc):
         cc = cc.lower()

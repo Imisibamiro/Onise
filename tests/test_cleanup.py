@@ -111,3 +111,34 @@ def test_a_run_lists_a_repeated_ad_once_and_says_so_in_the_owner_table(one_run):
     run_json = json.loads((one_run / "run.json").read_text())
     assert run_json["repeats_grouped"] == 2 and run_json["gate"]["stats"]["listed"] == 4   # the gate checked all four
 
+
+
+@pytest.mark.parametrize("employer, location, text, entry, counts", [
+    # two practices with one name: the licence is Rugby's, the job is in Barton-upon-Humber
+    ("The Central Surgery", "Barton-upon-humber, DN18 5ER", "Practice nurse wanted.", {"name": "Central Surgery", "town": "Rugby", "county": "Warwickshire"}, False),
+    ("Central Surgery", "Rugby, CV21 3SP", "Practice nurse wanted.", {"name": "Central Surgery", "town": "Rugby", "county": "Warwickshire"}, True),
+    ("Wetmore Road Surgery", "Burton-on-trent, DE14 1SL", "", {"name": "Wetmore Road Surgery", "town": "Burton on Trent"}, True),
+    ("Millrise Medical Practice", "ST2 7BW", "Our practice in Stoke-on-Trent.", {"name": "Millrise Medical Practice", "town": "Stoke on Trent"}, True),
+    # the town is part of the practice's own name: that doesn't count as the place
+    ("St Helens Medical Centre", "Ryde, PO33 1UG", "Join St Helens Medical Centre.", {"name": "St Helens Medical Centre", "town": "St Helens", "county": "Merseyside"}, False),
+    # a large employer works in many places: no town check
+    ("Spire Healthcare", "Leeds", "Ward nurse.", {"name": "Spire Healthcare Ltd", "town": "London"}, True),
+])
+def test_a_practice_licence_counts_only_in_its_own_town(employer, location, text, entry, counts):
+    from onise.countries import licence_is_here
+    assert licence_is_here(entry, employer, location, text) is counts
+
+
+def test_the_evidence_step_leaves_out_a_licence_held_in_another_town(monkeypatch):
+    rugby = {"name": "Central Surgery", "town": "Rugby", "county": "Warwickshire", "routes": ["Skilled Worker"],
+             "ratings": ["Worker (A rating)"]}
+    monkeypatch.setattr(Country, "register_entry", lambda self, name, *a: (rugby, name))
+    uk = Country("uk")
+    barton = Job(id="j1", country="UK", title="Practice Nurse", employer="The Central Surgery", url=f"{SITE}/1",
+                 location="Barton-upon-humber, DN18 5ER", role=RN, text="Practice nurse wanted.")
+    here = Job(id="j2", country="UK", title="Practice Nurse", employer="Central Surgery", url=f"{SITE}/2",
+               location="Rugby, CV21 3SP", role=RN, text="Practice nurse wanted.")
+    run.LICENCE_ELSEWHERE.clear()
+    assert not any(e.kind == "licence" for e in run.gather_evidence("uk", uk, barton, {}, None))
+    assert any(e.kind == "licence" for e in run.gather_evidence("uk", uk, here, {}, None))
+    assert run.LICENCE_ELSEWHERE == {"j1"}

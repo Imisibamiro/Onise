@@ -35,7 +35,7 @@ from datetime import date, datetime, timezone
 
 from onise import evidence as ev
 from onise.brain import decide, load_policy
-from onise.countries import Country
+from onise.countries import LOCAL_EMPLOYER, Country, licence_is_here
 from onise.facts import ContactBook, band, closing, contacts
 from onise.gate import check, dedupe, group_repeats
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
@@ -228,6 +228,9 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
                confirmed=p.get("confirmed") or date.today().isoformat(), via=p.get("via", "board"), found=p.get("found", ""))
 
 
+LICENCE_ELSEWHERE = set()   # UK jobs whose same-named register entry is in another town (this run)
+
+
 def gather_evidence(cc, country, job, emp, sponsors):
     found = ev.from_ad(job.text, job.title, job.country, url=job.url, checked=date.today().isoformat())
     if not job.role:
@@ -238,6 +241,9 @@ def gather_evidence(cc, country, job, emp, sponsors):
         entry, shown = country.register_entry(job.employer, job.region, job.title, job.text)
         if shown != job.employer:
             job.employer = shown  # "NHS" on Indeed -> the trust named in the ad
+        if cc == "uk" and entry and not licence_is_here(entry, job.employer, job.location, job.text):
+            entry = None  # a practice or care home with the same name elsewhere holds that licence, not this one
+            LICENCE_ELSEWHERE.add(job.id)
         found += ev.uk_licence(entry) if cc == "uk" else ev.ca_lmia(entry)
     # The employer's own page counts only with a quote copied word for word and the date it was read
     # (only for the roles the page is about, when it names them: "Visa Sponsorship for Registered Nurses")
@@ -247,11 +253,6 @@ def gather_evidence(cc, country, job, emp, sponsors):
     if emp.get("sponsorUrl") and emp.get("sponsorQuote") and emp.get("sponsorChecked"):
         found += ev.employer_page(emp["sponsorUrl"], emp["sponsorQuote"], emp["sponsorChecked"])
     return found
-
-
-# GP practices, care homes and the like share names across towns ("Central Surgery" in Rugby and in Barton): never merged
-LOCAL_EMPLOYER = re.compile(r"surgery|medical (centre|center|practice|group)|health cent(re|er)|practice|clinic\b|dental|"
-                            r"pharmacy|care home|nursing home|\bhouse\b|\blodge\b|\bmanor\b", re.I)
 
 
 def _name_words(name):
@@ -316,6 +317,7 @@ def job_out(job, found, d, first_seen, repeats=()):
 
 def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
     cc = cc.lower()
+    LICENCE_ELSEWHERE.clear()
     country, policy = Country(cc), load_policy(cc)
     out_dir = DATA / "out" / cc
     prev_run = load_json(out_dir / "run.json") or {}
@@ -443,6 +445,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
     results, more = group_repeats(all_results)
     shown_as = {r.id: shown for shown, rs in more.items() for r in rs}
     summary["repeats_grouped"] = len(shown_as)
+    summary["licence_elsewhere"] = len(LICENCE_ELSEWHERE & {j.id for j, _f, _d in all_results})
     print(f"  the same ad under several links, listed once: {len(more):,} jobs with {len(shown_as):,} more openings", flush=True)
 
     def first_seen(j):
