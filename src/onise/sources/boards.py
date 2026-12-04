@@ -292,6 +292,19 @@ def job_posting(url):
     return {}
 
 
+def iso_date(value):
+    """'2026-12-01T08:00Z', 'Dec 1, 2026', 'December 1, 2026' or '12/01/2026' -> '2026-12-01' ('' when unreadable)."""
+    value = str(value or "").strip()
+    if re.match(r"\d{4}-\d{2}-\d{2}", value):
+        return value[:10]
+    for form in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y"):
+        try:
+            return datetime.strptime(value, form).strftime("%Y-%m-%d")
+        except ValueError:
+            pass
+    return ""
+
+
 def posting_detail(url, item=None):
     """(description, place, url, employment type, posted, country) from a page's schema.org job data."""
     item = job_posting(url) if item is None else item
@@ -304,8 +317,11 @@ def posting_detail(url, item=None):
     country = country_code(country)
     kind = item.get("employmentType") or ""
     types = ", ".join(str(k) for k in (kind if isinstance(kind, list) else [kind]) if k).replace("_", " ").title()
-    return (clean_desc(strip_html(item.get("description") or "")), loc, "", types,
-            (item.get("datePosted") or "")[:10], country)
+    desc = item.get("description") or ""
+    if "%3C" in desc[:200] and "<" not in desc[:200]:   # some sites put the ad in URL-encoded ("%3Cp%3E...")
+        desc = urllib.parse.unquote_plus(desc)
+    return (clean_desc(strip_html(desc)), loc, "", types,
+            iso_date(item.get("datePosted")), country)
 
 
 def successfactors(emp, queries):
@@ -537,6 +553,9 @@ JOB_URL = [re.compile(p) for p in (
     r"/job/(?P<id>[^/]+)/(?P<slug>[^/?#]+?)/?$",                # Phenom and others: /job/<id>/<title>
     r"/jobs/(?P<slug>[a-z0-9-]+?)-(?P<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
     r"/jobs/(?P<id>(?P<slug>[a-z0-9-]+-[a-z0-9-]+))$",          # /jobs/<title-and-place>
+    r"/(?P<slug>[^/]+)/(?P<id>[0-9A-F]{32})/job/?$",            # DirectEmployers: /<place>/<title>/<id>/job/
+    r"/job-listings/(?P<slug>[a-z0-9-]+?)-(?P<id>\d{4,})$",    # /job-listings/<title>-<id>
+    r"/posting/(?P<slug>[^/]+)/(?P<id>R\d+)/?$",               # /posting/<title>/<requisition>
 )]
 
 
@@ -565,25 +584,64 @@ def _locs(xml):
     return [html.unescape(u) for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", xml)]
 
 
-def careers_site_detail(url):
-    """The ad page's schema.org job data, plus the ad's own title (the address only gives a rough one)."""
+def _ad_html(url, ad):
+    """An ad shown only as HTML (no schema.org data): the text between ad["from"] and ad["to"] (patterns), the page's
+    heading as its title, and the place and date picked out by the ad["loc"] and ad["posted"] patterns."""
+    page = http(url)
+    start = re.search(ad["from"], page)
+    if not start:
+        return "", "", "", "", "", "", ""
+    end = re.search(ad["to"], page[start.end():])
+    text = clean_desc(strip_html(page[start.start():start.end() + end.start() if end else None]))
+    loc = re.search(ad["loc"], page) if ad.get("loc") else None
+    posted = re.search(ad["posted"], page) if ad.get("posted") else None
+    title = re.search(r"(?is)<h1[^>]*>(.*?)</h1>", page)
+    return (text, strip_html(loc.group(1)) if loc else "", "", "", iso_date(posted.group(1)) if posted else "", "",
+            strip_html(title.group(1)) if title else "")
+
+
+def _ad_data(url, data):
+    """An ad the page loads from a data file (DirectEmployers sites): data is that file's address with {id}."""
+    job = json.loads(http(data.format(id=url.rstrip("/").split("/")[-2])))
+    return (clean_desc(strip_html(job.get("html_description") or job.get("description") or "")), job.get("location", ""),
+            "", job.get("job_type", ""), iso_date(job.get("date_new")), job.get("country_short", ""), job.get("title", ""))
+
+
+def careers_site_detail(url, emp=None):
+    """The whole ad and its own title (the address only gives a rough one): from the page's schema.org job data,
+    or, where the config says so, from the page's HTML ("ad") or from the data file the page loads ("data")."""
+    emp = emp or {}
+    if emp.get("data"):
+        return _ad_data(url, emp["data"])
+    if emp.get("ad"):
+        return _ad_html(url, emp["ad"])
     item = job_posting(url)
     return (*posting_detail(url, item), strip_html(item.get("title") or ""))
 
 
-def careers_site(emp, _queries):
-    """Every job page in the site's sitemaps whose address matches JOB_URL. The config gives "careers" (the site's
-    address) and may give "sitemaps" (otherwise the ones robots.txt lists) and "prefer" (a part of the address
-    to prefer when the same job is listed in several languages, e.g. "/us/en/"). Respects robots.txt and its
-    Crawl-delay."""
-    base = emp["careers"].rstrip("/")
-    host = urllib.parse.urlsplit(base).hostname
-    rules, delay, listed = _robots(base)
-    if delay:
-        set_gap(base, delay)
-    maps = emp.get("sitemaps") or listed or [base + "/sitemap.xml"]
-    prefer, jobs, tally, done = emp.get("prefer", ""), {}, _Tally(f"careers site {host}"), set()
-    todo = list(maps)
+def _listing_pages(emp, tally):
+    """Job page addresses linked from the site's own job list (config "pages"; "{n}" counts up through page numbers
+    until a page adds nothing new), for sites whose sitemaps don't list their jobs."""
+    found = []
+    for page in emp["pages"]:
+        for n in range(1, 101 if "{n}" in page else 2):
+            try:
+                text = http(page.format(n=n))
+                tally.ok()
+            except Exception as err:
+                tally.failed(err)
+                break
+            links = [urllib.parse.urljoin(page, html.unescape(h)) for h in re.findall(r'href="?([^"\s>]+)', text)]
+            new = [u for u in dict.fromkeys(links) if u not in found]
+            found += new
+            if not any(p.search(urllib.parse.urlsplit(u).path) for u in new for p in JOB_URL):
+                break
+    return found
+
+
+def _sitemap_pages(base, maps, prefer, tally):
+    """Every address in the site's sitemaps, following sitemap indexes (at most 60 sitemaps)."""
+    found, todo, done = [], list(maps), set()
     while todo and len(done) < 60:
         sm = todo.pop(0)
         if sm in done:
@@ -597,28 +655,90 @@ def careers_site(emp, _queries):
             continue
         if "<sitemapindex" in xml:
             todo += [u for u in _locs(xml) if not prefer or prefer in u or not re.search(r"/[a-z]{2}/[a-z]{2}/", u)]
+        else:
+            found += _locs(xml)
+    return found
+
+
+def careers_site(emp, _queries):
+    """Every job page on the employer's own careers site whose address matches JOB_URL. The config gives "careers"
+    (the site's address) and may give "sitemaps" (otherwise the ones robots.txt lists), "pages" (the site's job list,
+    for sites whose sitemaps don't list their jobs) and "prefer" (a part of the address to prefer when the same job
+    is listed in several languages, e.g. "/us/en/"). Respects robots.txt and its Crawl-delay."""
+    base = emp["careers"].rstrip("/")
+    host = urllib.parse.urlsplit(base).hostname
+    rules, delay, listed = _robots(base)
+    if delay:
+        set_gap(base, delay)
+    prefer, jobs, tally = emp.get("prefer", ""), {}, _Tally(f"careers site {host}")
+    if emp.get("pages"):
+        urls = _listing_pages(emp, tally)
+    else:
+        urls = _sitemap_pages(base, emp.get("sitemaps") or listed or [base + "/sitemap.xml"], prefer, tally)
+    for url in urls:
+        path = urllib.parse.urlsplit(url).path
+        if any(path.startswith(r) for r in rules) or (emp.get("pages") and urllib.parse.urlsplit(url).hostname != host):
             continue
-        for url in _locs(xml):
-            path = urllib.parse.urlsplit(url).path
-            if any(path.startswith(r) for r in rules):
-                continue
-            m = next((m for p in JOB_URL if (m := p.search(path))), None)
-            if not m or "__" in m.group("id"):  # "__es-mx": the same job in another language
-                continue
-            jid = m.group("id")
-            if jid in jobs and not (prefer and prefer in url and prefer not in jobs[jid][0]):
-                continue
-            title = re.sub(r"[-_+]+", " ", urllib.parse.unquote(m.group("slug"))).strip()
-            jobs[jid] = (url, title)
+        m = next((m for p in JOB_URL if (m := p.search(path))), None)
+        if not m or "__" in m.group("id"):  # "__es-mx": the same job in another language
+            continue
+        jid = m.group("id")
+        if jid in jobs and not (prefer and prefer in url and prefer not in jobs[jid][0]):
+            continue
+        title = re.sub(r"[-_+]+", " ", urllib.parse.unquote(m.group("slug"))).strip()
+        jobs[jid] = (url, title)
     tally.check()
     if not jobs:
-        raise SourceError(f"careers site {host}: no job pages found in its sitemaps")
+        raise SourceError(f"careers site {host}: no job pages found")
     return [{"key": f"cs:{host}:{jid}", "title": title, "loc": "", "url": url, "posted": "",
-             "detail": (lambda u=url: careers_site_detail(u))} for jid, (url, title) in jobs.items()]
+             "detail": (lambda u=url: careers_site_detail(u, emp))} for jid, (url, title) in jobs.items()]
+
+
+MCLOUD = {  # Radancy's job search service behind some employers' careers sites: (address, page size)
+    "internal": "https://jobsapi-internal.m-cloud.io/api/job?Organization={org}&Limit=100&offset={offset}"
+                "&sortfield=open_date&sortorder=descending",
+    "google": "https://jobsapi-google.m-cloud.io/api/job/search?companyName={org}&pageSize=100&offset={offset}"
+              "&orderBy=posting_publish_time%20desc",
+}
+
+
+KIND = re.compile(r"full|part|prn|per diem|temporary|contract", re.I)   # full or part time, not working hours
+
+
+def mcloud(emp, _queries):
+    """Careers sites run on Radancy's job search service (config "mcloud": {"api": "internal" or "google", "org":
+    the site's organisation, and "filter": the same filter the site's own search page adds}): the site's own search answers with every job and its whole ad, so no ad pages are
+    fetched. Jobs in other countries are left out here."""
+    cfg, jobs, tally = emp["mcloud"], {}, _Tally(f"job search {emp['name']}")
+    for page in range(200):
+        offset = page * 100 + (1 if cfg["api"] == "internal" else 0)   # the internal service counts from 1
+        try:
+            data = json.loads(http(MCLOUD[cfg["api"]].format(org=urllib.parse.quote(str(cfg["org"]), safe=""),
+                                                             offset=offset) + cfg.get("filter", "")))
+            tally.ok()
+        except Exception as err:
+            tally.failed(err)
+            break
+        batch = [r.get("job", r) for r in data.get("searchResults") or data.get("queryResult") or []]
+        for j in batch:
+            if j.get("primary_country") and not _in_country(j["primary_country"], emp):
+                continue
+            ad = "\n\n".join(strip_html(j.get(k) or "") for k in ("description", "level") if j.get(k))
+            loc = ", ".join(x for x in (j.get("primary_city"), j.get("primary_state")) if x)
+            jobs[str(j["id"])] = {
+                "key": f"mc:{cfg['org']}:{j['id']}", "title": j.get("title", ""), "loc": loc, "url": j.get("url", ""),
+                "posted": iso_date(j.get("open_date")), "text": clean_desc(ad), "time_type": next((j[k] for k in ("schedule", "employment_type") if KIND.search(str(j.get(k) or ""))), ""),
+                "detail_country": country_code(j.get("primary_country") or "")}
+        if len(batch) < 100 or offset + 100 > int(data.get("totalHits") or 0) + 1:
+            break
+    tally.check()
+    if not jobs:
+        raise SourceError(f"job search {emp['name']}: no jobs")
+    return list(jobs.values())
 
 
 # The reader for each "ats" value in an employer's config
 SOURCES = {"workday": workday, "workday_filtered": workday, "greenhouse": greenhouse, "lever": lever,
            "smartrecruiters": smartrecruiters, "workable": workable, "ashby": ashby, "icims": icims, "oracle": oracle,
            "successfactors": successfactors, "phenom": phenom, "jibe": jibe, "amn": amn_permanent, "amazon": amazon,
-           "eightfold": eightfold, "talentbrew": talentbrew, "careers_site": careers_site}
+           "eightfold": eightfold, "talentbrew": talentbrew, "careers_site": careers_site, "mcloud": mcloud}

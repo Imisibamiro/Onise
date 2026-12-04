@@ -1,4 +1,5 @@
 """Fetching web pages politely, and turning HTML into plain text."""
+import gzip
 import html as htmllib
 import json
 import re
@@ -110,7 +111,10 @@ def http(url, data=None, headers=None, timeout=30, retries=2):
         try:
             req = urllib.request.Request(url, data=body, headers=h)
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                text = r.read().decode("utf-8", "replace")
+                raw = r.read()
+            if raw[:2] == b"\x1f\x8b":   # some servers send gzip even when it wasn't asked for
+                raw = gzip.decompress(raw)
+            text = raw.decode("utf-8", "replace")
             _answered(url, False)
             return text
         except Exception as err:

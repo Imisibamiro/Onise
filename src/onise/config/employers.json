@@ -25,7 +25,7 @@
   {
    "name": "Cleveland Clinic",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "mcloud",
    "tenant": "ccf",
    "wd": "wd1",
    "site": "ClevelandClinicCareers",
@@ -36,7 +36,13 @@
    "capExempt": true,
    "nurseProgram": false,
    "color": null,
-   "state": "OH"
+   "state": "OH",
+   "workday_ats": "workday",
+   "mcloud": {
+    "api": "google",
+    "org": "companies/ed426cce-a5ac-48b0-ba13-35fa552c0bd9",
+    "filter": "&customAttributeFilter=(ats_portalid%3D%22ClevelandClinic-Workday-External%22)%20AND%20(is_internal%3D%22ClevelandClinicCareers%22%20OR%20is_internal%3D%22External%22)"
+   }
   },
   {
    "name": "Ochsner Health",
@@ -215,7 +221,7 @@
   {
    "name": "Advocate Health",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "mcloud",
    "tenant": "aah",
    "wd": "wd5",
    "site": "External",
@@ -227,7 +233,12 @@
    ],
    "capExempt": false,
    "nurseProgram": false,
-   "color": null
+   "color": null,
+   "workday_ats": "workday",
+   "mcloud": {
+    "api": "internal",
+    "org": 2297
+   }
   },
   {
    "name": "Dana-Farber Cancer Institute",
@@ -250,7 +261,7 @@
   {
    "name": "Sanford Health",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "sanford",
    "wd": "wd5",
    "site": "SanfordHealth",
@@ -261,7 +272,10 @@
    "capExempt": false,
    "nurseProgram": false,
    "color": null,
-   "state": "SD"
+   "state": "SD",
+   "workday_ats": "workday",
+   "careers": "https://sanfordcareers.com",
+   "data": "https://microsites.dejobs.org/sanfordcareers-com/data/{id}.json"
   },
   {
    "name": "HSHS",
@@ -302,7 +316,7 @@
   {
    "name": "University of Kansas Health System",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "kansashealthsystem",
    "wd": "wd1",
    "site": "careers",
@@ -313,7 +327,14 @@
    "capExempt": true,
    "nurseProgram": false,
    "color": null,
-   "state": "KS"
+   "state": "KS",
+   "workday_ats": "workday",
+   "careers": "https://jobs.kansashealthsystem.com",
+   "ad": {
+    "from": "<section id=\"anchor-job-description\"",
+    "to": "</section>",
+    "loc": "\"Locations\":\\[\\{[^\\]]*?\"FormattedName\":\"([^\"]+)\""
+   }
   },
   {
    "name": "Saint Luke's Health System",
@@ -439,7 +460,7 @@
   {
    "name": "Baptist Health Jacksonville",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "baptistfirst",
    "wd": "wd12",
    "site": "baptistfirst",
@@ -450,7 +471,18 @@
    "capExempt": false,
    "nurseProgram": false,
    "color": null,
-   "state": "FL"
+   "state": "FL",
+   "workday_ats": "workday",
+   "careers": "https://www.baptistjax.com",
+   "pages": [
+    "https://www.baptistjax.com/about-us/careers/job-listings"
+   ],
+   "ad": {
+    "from": "<span>Date Posted:</span>",
+    "to": "About Baptist Health",
+    "loc": "(?s)<address[^>]*>(?:(?!</address>).)*?<br />\\s*([^<]+?),\\s*\\d{5}",
+    "posted": "Date Posted:</span>\\s*([A-Z][a-z]{2} \\d{1,2}, \\d{4})"
+   }
   },
   {
    "name": "University of Pennsylvania",
@@ -977,7 +1009,7 @@
   {
    "name": "Option Care Health",
    "kind": "Private company",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "optioncare",
    "wd": "wd1",
    "site": "OptionCare",
@@ -997,7 +1029,12 @@
     "vaccin",
     "infection prevention"
    ],
-   "color": null
+   "color": null,
+   "workday_ats": "workday",
+   "careers": "https://optioncarehealth.com",
+   "pages": [
+    "https://optioncarehealth.com/careers/career-search?spage={n}"
+   ]
   },
   {
    "name": "Accredo (Cigna)",

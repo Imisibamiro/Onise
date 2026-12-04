@@ -71,3 +71,65 @@ def test_crawl_delay_spaces_requests_to_that_site_only():
     web.set_gap("https://slow.demosite.org/x", 5)
     assert web._key("https://slow.demosite.org/y") == ("slow.demosite.org", 5.0)
     assert web._key("https://fast.demosite.org/y")[1] == web.DEFAULT_GAP
+
+
+def test_dates_in_any_common_form():
+    assert boards.iso_date("2026-12-01T08:00:00Z") == "2026-12-01"
+    assert boards.iso_date("Dec 1, 2026") == boards.iso_date("December 1, 2026") == "2026-12-01"
+    assert boards.iso_date("soon") == ""
+
+
+LIST = """<ul><li><a href=/careers/job-listings/registered-nurse-icu-nights-8001>RN</a></li>
+<li><a href="/careers/job-listings/payroll-clerk-8002">Clerk</a></li>
+<li><a href="https://elsewhere.demosite.org/careers/job-listings/staff-nurse-9999">Other site</a></li></ul>"""
+PAGE = """<html><h1> Registered Nurse - ICU Nights </h1><p><span>Date Posted:</span> Nov 16, 2026</p>
+<section>Care for patients in the ICU.</section><address><p>Main Campus<br />
+1 Health Way<br />
+Springfield, Illinois, 62701</p></address><footer>About Demo Health</footer></html>"""
+
+
+def test_job_list_page_and_an_ad_shown_only_as_html(monkeypatch):
+    pages = {SITE + "/robots.txt": "", SITE + "/careers/job-listings": LIST}
+    monkeypatch.setattr(boards, "http", lambda url, data=None, **_kw: pages.get(url) or PAGE)
+    emp = {"careers": SITE, "pages": [SITE + "/careers/job-listings"],
+           "ad": {"from": "<span>Date Posted:</span>", "to": "About Demo Health",
+                  "loc": r"(?s)<address[^>]*>(?:(?!</address>).)*?<br />\s*([^<]+?),\s*\d{5}",
+                  "posted": r"Date Posted:</span>\s*([A-Z][a-z]{2} \d{1,2}, \d{4})"}}
+    jobs = boards.careers_site(emp, [])
+    assert sorted(j["key"] for j in jobs) == ["cs:careers.demosite.org:8001", "cs:careers.demosite.org:8002"]  # own site only
+    text, loc, _url, _kind, posted, _ctry, title = jobs[0]["detail"]()
+    assert "Care for patients in the ICU" in text and "About Demo Health" not in text
+    assert (loc, posted, title) == ("Springfield, Illinois", "2026-11-16", "Registered Nurse - ICU Nights")
+
+
+def test_an_ad_from_the_data_file_the_page_loads(monkeypatch):
+    data = json.dumps({"title": "Charge Nurse - RN", "html_description": "<p>Lead the shift.</p>", "location": "Elk Horn, IA",
+                       "country_short": "USA", "date_new": "2026-11-30T17:53:18Z"})
+    monkeypatch.setattr(boards, "http", lambda url, data_=None, **_kw: data if url.endswith("/ABC123.json") else "")
+    got = boards.careers_site_detail(SITE + "/elk-horn-ia/charge-nurse-rn/ABC123/job/",
+                                     {"data": "https://data.demosite.org/site/{id}.json"})
+    assert got == ("Lead the shift.", "Elk Horn, IA", "", "", "2026-11-30", "USA", "Charge Nurse - RN")
+
+
+def test_url_encoded_ads_are_decoded():
+    item = {"description": "%3Cp%3ECare+for+patients.%3C%2Fp%3E"}
+    assert boards.posting_detail("x", item)[0] == "Care for patients."
+
+
+def test_job_search_service_gives_whole_ads_and_drops_other_countries(monkeypatch):
+    rows = [{"id": 1, "title": "Registered Nurse", "primary_city": "Matthews", "primary_state": "NC", "primary_country": "US",
+             "description": "<p>Nights on LDRP.</p>", "open_date": "2026-12-03T00:00:00Z", "url": SITE + "/job/1/rn/",
+             "employment_type": "7:00pm-7:30am", "schedule": "Full Time"},
+            {"id": 2, "title": "Staff Nurse", "primary_city": "Abu Dhabi", "primary_country": "AE", "description": "x"}]
+    asked = []
+
+    def fake(url, data=None, **_kw):
+        asked.append(url)
+        return json.dumps({"totalHits": 2, "searchResults": [{"job": r} for r in rows]})
+    monkeypatch.setattr(boards, "http", fake)
+    jobs = boards.mcloud({"name": "Demo", "country": "US", "mcloud": {"api": "google", "org": "companies/demo",
+                                                                        "filter": "&f=1"}}, [])
+    assert len(jobs) == 1 and len(asked) == 1 and asked[0].endswith("&f=1") and "companies%2Fdemo" in asked[0]
+    j = jobs[0]
+    assert (j["loc"], j["posted"], j["text"], j["time_type"], j["detail_country"]) == \
+        ("Matthews, NC", "2026-12-03", "Nights on LDRP.", "Full Time", "US")
