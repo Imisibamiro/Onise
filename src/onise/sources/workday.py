@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
 import zlib
 from datetime import date, timedelta
 
@@ -28,11 +29,19 @@ DAILY_MAX_PAGES = 15       # the daily check reads at most this many pages (300 
 SWEEP_DAYS = 7             # each board is read in full once a week
 SWEEP_PAGES_PER_RUN = 400  # list pages spent on full reads in one run (about 15 minutes at Workday's pace)
 MINUTES_PER_RUN = 120      # Workday gets at most this long in a run (lists and ads), so the run always finishes
+LIST_MINUTES = 70          # after this long, boards not yet read keep their saved jobs, leaving time for new ads
 STALE_DAYS = 21            # a job not seen on its board for this long is dropped even without a full read
 SPLIT_BY = ("jobFamilyGroup", "jobFamily")  # filters used to read a board bigger than LIST_CAP, in order of choice
 
 _budget = {"pages": SWEEP_PAGES_PER_RUN}
+_list_start = {}
 _budget_lock = threading.Lock()
+
+
+def last_read(emp) -> str:
+    """When this board was last read without trouble ("" if never), so the longest-waiting boards go first."""
+    board = re.sub(r"[^A-Za-z0-9_-]", "_", f"{emp['tenant']}_{emp['site']}")
+    return (load_json(CACHE / "workday" / f"{board}.json") or {}).get("read", "")
 
 
 def _today() -> date:
@@ -67,7 +76,7 @@ def _sweep(api, facets, state, found, save):
         split = _split(res, facets) if (res.get("total") or 0) >= LIST_CAP else None
         r = state["resume"] = {"started": _today().isoformat(), "by": split[0] if split else "",
                                "parts": [v["id"] for v in split[1]] if split else [None], "part": 0, "offset": 0,
-                               "found": [], "cut_short": False}
+                               "found": [], "cut_short": False, "total": res.get("total") or 0}
         if not split:
             found.update((p["externalPath"], p) for p in posts)
             r["found"] += [p["externalPath"] for p in posts]
@@ -158,6 +167,13 @@ def workday(emp, _queries=None):
         del state["resume"]                                  # a full read left too long ago: start it again
     found = {}
     stop_after(api, MINUTES_PER_RUN * 60)
+    _list_start.setdefault("t", time.monotonic())
+    if time.monotonic() - _list_start["t"] > LIST_MINUTES * 60:
+        out = _jobs(base, api, tenant, site, state["jobs"])
+        print(f"    workday {board}: not read (time for lists is up); {len(out)} saved jobs kept", flush=True)
+        if out:
+            raise KeptJobs(f"not read this run (kept {len(out)} jobs from earlier reads)", out)
+        raise SourceError("not read this run: time for Workday lists is up")
 
     def save():  # add what was found so far, and keep it, so nothing read is lost if the run stops
         for key, p in found.items():
@@ -174,6 +190,8 @@ def workday(emp, _queries=None):
         if state.get("resume") or _sweep_due(state, zlib.crc32(board.encode()) % SWEEP_DAYS, today):
             if _sweep(api, facets, state, found, save):
                 r = state.pop("resume")
+                if len(r["found"]) < 0.9 * r.get("total", 0):   # the list came back much shorter than it said
+                    r["cut_short"] = True
                 if not r["cut_short"]:  # read to the end: jobs not seen since it began are no longer listed
                     save()
                     state["jobs"] = {k: v for k, v in state["jobs"].items() if v.get("seen", "") >= r["started"]}
@@ -189,6 +207,7 @@ def workday(emp, _queries=None):
         if out:
             raise KeptJobs(f"{err} (kept {len(out)} jobs from earlier reads)", out) from err
         raise
+    state["read"] = today.isoformat()
     save()
     cutoff = (today - timedelta(days=STALE_DAYS)).isoformat()
     state["jobs"] = {k: v for k, v in state["jobs"].items() if v.get("seen", "") >= cutoff}

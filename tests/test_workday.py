@@ -123,3 +123,16 @@ def test_a_refusal_mid_read_keeps_what_was_read(board):
     assert len(stopped.value.jobs) == 100                # the board still shows the jobs read so far
     state = json.loads((wd.CACHE / "workday" / "demo_Careers.json").read_text())
     assert len(state["jobs"]) == 100 and state["resume"]["offset"] == 100
+
+
+def test_a_list_that_comes_back_short_drops_nothing(board):
+    b = board(300)
+    day = date(2026, 12, 1)
+    run(day)
+    real = b.http
+    b.http = lambda url, data=None: json.dumps({**json.loads(real(url, data)), "jobPostings": []} if data["offset"] else json.loads(real(url, data)))
+    wd.http = b.http
+    state = json.loads((wd.CACHE / "workday" / "demo_Careers.json").read_text())
+    state["swept"] = ""
+    (wd.CACHE / "workday" / "demo_Careers.json").write_text(json.dumps(state))
+    assert len(run(day + timedelta(days=1))) == 300      # only 20 of 300 came back: nothing dropped

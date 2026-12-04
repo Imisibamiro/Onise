@@ -36,3 +36,16 @@ def test_a_site_gets_a_time_limit_per_run(monkeypatch):
     web.stop_after(url, -1)                                  # already out of time
     with pytest.raises(web.SourceError):
         web._pace(url)
+
+
+def test_speeds_up_again_after_answers(monkeypatch):
+    for name in ("_refusals", "_gap_now", "_next_slot", "_streak"):
+        monkeypatch.setattr(web, name, {})
+    url = "https://example.wd1.myworkdayjobs.com/jobs"
+    normal = web.MIN_GAP["myworkdayjobs.com"]
+    web._answered(url, True)
+    web._answered(url, True)
+    assert web._gap_now["myworkdayjobs.com"] == 4 * normal
+    for _ in range(2 * web.SPEED_UP_AFTER):
+        web._answered(url, False)
+    assert web._gap_now["myworkdayjobs.com"] == normal

@@ -27,7 +27,8 @@ class KeptJobs(SourceError):
 MIN_GAP = {"myworkdayjobs.com": 2.0}
 DEFAULT_GAP = 0.3
 MAX_WAIT = 300  # longest pause after a refusal, in seconds
-_next_slot, _gap_now, _refusals = {}, {}, {}
+_next_slot, _gap_now, _refusals, _streak = {}, {}, {}, {}
+SPEED_UP_AFTER = 10   # this many answers in a row and the gap halves again (back down to the site's normal gap)
 asked, refused = {}, {}   # requests and refusals per site this run, for the log
 _stop_at = {}             # site -> time after which it isn't asked again this run (see stop_after)
 
@@ -68,7 +69,7 @@ def _pace(url):
 def _answered(url, too_many, retry_after=0):
     """After a "too many requests" reply, every request to that site waits (COOL_DOWN for each refusal in a row, or
     as long as the site asks, up to MAX_WAIT) and then goes slower (double the gap, up to MAX_GAP). After a normal
-    reply, the count of refusals in a row starts again."""
+    reply, the count of refusals in a row starts again, and after SPEED_UP_AFTER answers in a row it speeds up again."""
     key, gap = _key(url)
     with _pace_lock:
         asked[key] = asked.get(key, 0) + 1
@@ -80,6 +81,11 @@ def _answered(url, too_many, retry_after=0):
             _next_slot[key] = max(_next_slot.get(key, 0), time.monotonic() + pause)
         else:
             _refusals[key] = 0
+            _streak[key] = _streak.get(key, 0) + 1
+            if _streak[key] >= SPEED_UP_AFTER and _gap_now.get(key, gap) > gap:
+                _gap_now[key], _streak[key] = max(_gap_now[key] / 2, gap), 0
+            return
+        _streak[key] = 0
 
 
 def http(url, data=None, headers=None, timeout=30, retries=2):

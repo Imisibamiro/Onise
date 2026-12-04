@@ -41,6 +41,7 @@ from onise.rules import is_foreign
 from onise.sources import search, web
 from onise.sources.boards import SOURCES, country_code
 from onise.sources.web import clean_desc
+from onise.sources.workday import last_read
 
 US_QUERIES = ["nurse", "RN", "float pool", "wound", "navigator", "diabetes educator", "occupational health", "nursing",
               "patient care tech", "home health aide", "caregiver", "dialysis", "clinical research", "regulatory",
@@ -90,7 +91,7 @@ def collect_boards(cc, country, store, max_employers=None):
 
     # Workday boards are read one at a time (they share one gatekeeper, see web._key and sources/workday.py), side
     # by side with the other boards, which run six at a time
-    workday = [e for e in emps if e["ats"].startswith("workday")]
+    workday = sorted((e for e in emps if e["ats"].startswith("workday")), key=last_read)  # longest-waiting first
     with ThreadPoolExecutor(max_workers=1) as wpool, ThreadPoolExecutor(max_workers=6) as pool:
         later = wpool.map(read, workday)
         results = list(pool.map(read, [e for e in emps if e not in workday])) + list(later)
