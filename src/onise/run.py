@@ -46,7 +46,7 @@ from onise.sources.workday import last_read
 US_QUERIES = ["nurse", "RN", "float pool", "wound", "navigator", "diabetes educator", "occupational health", "nursing",
               "patient care tech", "home health aide", "caregiver", "dialysis", "clinical research", "regulatory",
               "drug safety", "educator", "informatics", "Epic analyst", "safety specialist"]
-AD_FIELDS = ("text", "loc", "url", "posted", "time_type", "detail_country")
+AD_FIELDS = ("text", "loc", "url", "posted", "time_type", "detail_country", "ad_title")
 DETAILS_PER_RUN = 2500  # ad pages fetched per run at most; the rest come next run (texts are cached)
 
 
@@ -77,6 +77,13 @@ class AdStore:
         save_json(self.dir / f"{jid}.json", record)
 
 
+def role_of(country, p, emp):
+    role = country.match(p["title"], country.region_of(p.get("loc")))
+    if role and emp.get("rn_role") and role["uk"] in ("Registered Nurse", "Staff Nurse", "Practice Nurse"):
+        role = country.roles.all[emp["rn_role"]]  # onsite clinics: a generic nurse title is occupational health
+    return role
+
+
 def collect_boards(cc, country, store, max_employers=None):
     emps = [e for e in employers_for(cc) if e.get("ats") in SOURCES][:max_employers]
     queries = country.pipe.get("feed_queries") or US_QUERIES
@@ -100,13 +107,13 @@ def collect_boards(cc, country, store, max_employers=None):
     for emp, raw, err in results:
         kept = 0
         for p in raw:
-            role = country.match(p["title"], country.region_of(p.get("loc")))
-            if role and emp.get("rn_role") and role["uk"] in ("Registered Nurse", "Staff Nurse", "Practice Nurse"):
-                role = country.roles.all[emp["rn_role"]]  # onsite clinics: a generic nurse title is occupational health
-            if not role:
-                continue
             jid = job_id(cc, p["key"])
             saved = store.get(jid)
+            if saved and saved.get("ad_title"):  # the ad's own title, when the board only gave a rough one
+                p["title"] = saved["ad_title"]
+            role = role_of(country, p, emp)
+            if not role:
+                continue
             if saved and saved.get("text"):
                 p.update({k: v for k, v in saved.items() if v and not p.get(k)})
                 p["text"] = p.get("text") or saved["text"]
@@ -124,11 +131,13 @@ def collect_boards(cc, country, store, max_employers=None):
     def fetch(item):
         jid, p = item
         try:
-            text, loc, ext, time_type, start, ctry = p["detail"]()
+            text, loc, ext, time_type, start, ctry, *title = p["detail"]()
         except Exception:
             return
         p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
                   "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})
+        if title and title[0]:
+            p["title"] = p["ad_title"] = title[0]
         if text:
             store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
 
@@ -139,6 +148,9 @@ def collect_boards(cc, country, store, max_employers=None):
     with ThreadPoolExecutor(max_workers=12) as pool:
         list(pool.map(fetch, batch))
     store.fetched = len(batch)
+    # a board that only gave a rough title (from the page address) is checked again against the ad's own title
+    postings = [(jid, p, role_of(country, p, emp) if p.get("ad_title") else role, emp) for jid, p, role, emp in postings]
+    postings = [x for x in postings if x[2]]
     print(f"[{cc}] Workday in all: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)
     return postings, health
 
@@ -163,7 +175,8 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
     loc = p.get("loc", "")
     text = p.get("text", "")
     if cc == "us":
-        in_country = not is_foreign(loc, p["title"])
+        # the ad's own country, when its page gives one (careers sites list jobs worldwide); US territories count
+        in_country = not is_foreign(loc, p["title"]) and p.get("detail_country", "") in ("", "US", "PR", "GU", "VI")
         city, region = places.resolve(loc, text, emp) if places else ("", "")
     else:
         detail_cc = p.get("detail_country", "")

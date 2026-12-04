@@ -43,12 +43,21 @@ COOL_DOWN = 60        # after a refusal the whole site waits this long, longer w
 STOP_AFTER_429 = 6    # this many refusals in a row (about 15 minutes of waiting) and we leave that site alone
 
 
+_host_gap = {}  # host -> seconds between requests the site asked for itself (its robots.txt Crawl-delay)
+
+
+def set_gap(url, seconds):
+    """Space requests to this host at least `seconds` apart (a site's own Crawl-delay)."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    _host_gap[host] = max(float(seconds), _host_gap.get(host, 0.0))
+
+
 def _key(url):
     """Sites in MIN_GAP share one queue across all their subdomains: every employer's Workday board sits behind the
     same gatekeeper, which counts all our requests to Workday together. Other sites are paced per host."""
     host = urllib.parse.urlsplit(url).hostname or ""
     suffix = next((s for s in MIN_GAP if host.endswith(s)), None)
-    return (suffix, MIN_GAP[suffix]) if suffix else (host, DEFAULT_GAP)
+    return (suffix, MIN_GAP[suffix]) if suffix else (host, max(DEFAULT_GAP, _host_gap.get(host, 0.0)))
 
 
 def _pace(url):

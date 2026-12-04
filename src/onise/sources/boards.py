@@ -6,6 +6,7 @@ Each reader takes one employer's config and the search terms and returns raw pos
 Readers only collect. They never decide whether a job is listed. A reader whose every request failed raises
 SourceError, so a broken board is reported instead of looking like a board with no jobs.
 """
+import html
 import json
 import os
 import re
@@ -15,7 +16,7 @@ import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
-from onise.sources.web import SourceError, clean_desc, http, strip_html  # noqa: F401
+from onise.sources.web import SourceError, clean_desc, http, set_gap, strip_html  # noqa: F401
 from onise.sources.workday import workday
 
 
@@ -291,9 +292,9 @@ def job_posting(url):
     return {}
 
 
-def posting_detail(url):
+def posting_detail(url, item=None):
     """(description, place, url, employment type, posted, country) from a page's schema.org job data."""
-    item = job_posting(url)
+    item = job_posting(url) if item is None else item
     place = item.get("jobLocation") or {}
     if isinstance(place, list):
         place = place[0] if place else {}
@@ -301,7 +302,8 @@ def posting_detail(url):
     loc = ", ".join(str(x) for x in (address.get("addressLocality"), address.get("addressRegion")) if x)
     country = str(address.get("addressCountry") or "").upper()
     country = country_code(country)
-    types = str(item.get("employmentType") or "").replace("_", " ").title()
+    kind = item.get("employmentType") or ""
+    types = ", ".join(str(k) for k in (kind if isinstance(kind, list) else [kind]) if k).replace("_", " ").title()
     return (clean_desc(strip_html(item.get("description") or "")), loc, "", types,
             (item.get("datePosted") or "")[:10], country)
 
@@ -380,7 +382,8 @@ def icims_detail(url):
             addr = (place or {}).get("address") or {}
             loc = ", ".join(str(x) for x in (addr.get("addressLocality"), addr.get("addressRegion")) if x)
             country = str(addr.get("addressCountry") or "")
-            types = str(item.get("employmentType") or "").replace("_", " ").title()
+            kind = item.get("employmentType") or ""
+            types = ", ".join(str(k) for k in (kind if isinstance(kind, list) else [kind]) if k).replace("_", " ").title()
             return (clean_desc(strip_html(item.get("description") or "")), loc, "", types,
                     (item.get("datePosted") or "")[:10], country_code(country))
     return "", "", "", "", "", ""
@@ -523,10 +526,99 @@ def talentbrew(emp, queries):
              "text": ""} for jid, (href, t, loc) in seen.items()]
 
 
+# Employers' own careers sites (Radancy/TalentBrew, Phenom, iCIMS and custom sites) that show the same jobs as their
+# Workday board. Each site lists its job pages in a sitemap; each job page carries the whole ad as schema.org data.
+# The patterns pick the job's id and the words of its title out of the page address, so only the ads whose title
+# names a role we list are fetched. First match wins.
+JOB_URL = [re.compile(p) for p in (
+    r"/job/[^/]+/(?P<slug>[^/]+)/\d+/(?P<id>\d+)/?$",            # TalentBrew: /job/<city>/<title>/<site id>/<job id>
+    r"/(?P<slug>[^/]+)/job/(?P<id>[0-9A-F]{32})$",              # /<title>/job/<id>
+    r"/jobs/(?P<id>\d+)/(?P<slug>[^/]+)/job$",                  # iCIMS: /jobs/<id>/<title>/job
+    r"/job/(?P<id>[^/]+)/(?P<slug>[^/?#]+?)/?$",                # Phenom and others: /job/<id>/<title>
+    r"/jobs/(?P<slug>[a-z0-9-]+?)-(?P<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
+    r"/jobs/(?P<id>(?P<slug>[a-z0-9-]+-[a-z0-9-]+))$",          # /jobs/<title-and-place>
+)]
+
+
+def _robots(base):
+    """(paths robots may not read, the Crawl-delay the site asks for, sitemaps it lists)."""
+    try:
+        text = http(base + "/robots.txt")
+    except Exception:  # no robots.txt: nothing is off limits
+        return [], 0, []
+    rules, delay, maps, ours = [], 0, [], False
+    for line in text.splitlines():
+        field, _, value = line.partition(":")
+        field, value = field.strip().lower(), value.strip()
+        if field == "user-agent":
+            ours = value == "*"
+        elif field == "disallow" and ours and value:
+            rules.append(value.rstrip("*"))
+        elif field == "crawl-delay" and ours:
+            delay = float(value) if re.fullmatch(r"\d+(\.\d+)?", value) else 0
+        elif field == "sitemap":
+            maps.append(value)
+    return rules, delay, maps
+
+
+def _locs(xml):
+    return [html.unescape(u) for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", xml)]
+
+
+def careers_site_detail(url):
+    """The ad page's schema.org job data, plus the ad's own title (the address only gives a rough one)."""
+    item = job_posting(url)
+    return (*posting_detail(url, item), strip_html(item.get("title") or ""))
+
+
+def careers_site(emp, _queries):
+    """Every job page in the site's sitemaps whose address matches JOB_URL. The config gives "careers" (the site's
+    address) and may give "sitemaps" (otherwise the ones robots.txt lists) and "prefer" (a part of the address
+    to prefer when the same job is listed in several languages, e.g. "/us/en/"). Respects robots.txt and its
+    Crawl-delay."""
+    base = emp["careers"].rstrip("/")
+    host = urllib.parse.urlsplit(base).hostname
+    rules, delay, listed = _robots(base)
+    if delay:
+        set_gap(base, delay)
+    maps = emp.get("sitemaps") or listed or [base + "/sitemap.xml"]
+    prefer, jobs, tally, done = emp.get("prefer", ""), {}, _Tally(f"careers site {host}"), set()
+    todo = list(maps)
+    while todo and len(done) < 60:
+        sm = todo.pop(0)
+        if sm in done:
+            continue
+        done.add(sm)
+        try:
+            xml = http(sm)
+            tally.ok()
+        except Exception as err:
+            tally.failed(err)
+            continue
+        if "<sitemapindex" in xml:
+            todo += [u for u in _locs(xml) if not prefer or prefer in u or not re.search(r"/[a-z]{2}/[a-z]{2}/", u)]
+            continue
+        for url in _locs(xml):
+            path = urllib.parse.urlsplit(url).path
+            if any(path.startswith(r) for r in rules):
+                continue
+            m = next((m for p in JOB_URL if (m := p.search(path))), None)
+            if not m or "__" in m.group("id"):  # "__es-mx": the same job in another language
+                continue
+            jid = m.group("id")
+            if jid in jobs and not (prefer and prefer in url and prefer not in jobs[jid][0]):
+                continue
+            title = re.sub(r"[-_+]+", " ", urllib.parse.unquote(m.group("slug"))).strip()
+            jobs[jid] = (url, title)
+    tally.check()
+    if not jobs:
+        raise SourceError(f"careers site {host}: no job pages found in its sitemaps")
+    return [{"key": f"cs:{host}:{jid}", "title": title, "loc": "", "url": url, "posted": "",
+             "detail": (lambda u=url: careers_site_detail(u))} for jid, (url, title) in jobs.items()]
 
 
 # The reader for each "ats" value in an employer's config
 SOURCES = {"workday": workday, "workday_filtered": workday, "greenhouse": greenhouse, "lever": lever,
            "smartrecruiters": smartrecruiters, "workable": workable, "ashby": ashby, "icims": icims, "oracle": oracle,
            "successfactors": successfactors, "phenom": phenom, "jibe": jibe, "amn": amn_permanent, "amazon": amazon,
-           "eightfold": eightfold, "talentbrew": talentbrew}
+           "eightfold": eightfold, "talentbrew": talentbrew, "careers_site": careers_site}

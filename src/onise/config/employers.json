@@ -4,7 +4,7 @@
   {
    "name": "Yale University",
    "kind": "University",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "yale",
    "wd": "wd1",
    "site": "External_Career_Site",
@@ -15,7 +15,12 @@
    "nurseProgram": false,
    "color": null,
    "state": "CT",
-   "city": "New Haven"
+   "city": "New Haven",
+   "workday_ats": "workday",
+   "careers": "https://careers.yale.edu",
+   "sitemaps": [
+    "https://careers.yale.edu/us/en/sitemap.xml"
+   ]
   },
   {
    "name": "Cleveland Clinic",
@@ -36,7 +41,7 @@
   {
    "name": "Ochsner Health",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "ochsner",
    "wd": "wd1",
    "site": "Ochsner",
@@ -47,7 +52,9 @@
    "capExempt": false,
    "nurseProgram": false,
    "color": null,
-   "state": "LA"
+   "state": "LA",
+   "workday_ats": "workday",
+   "careers": "https://careers.ochsner.org"
   },
   {
    "name": "Banner Health",
@@ -85,7 +92,7 @@
   {
    "name": "Houston Methodist",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "houstonmethodist",
    "wd": "wd12",
    "site": "GTI",
@@ -98,7 +105,9 @@
    "nurseProgram": false,
    "color": null,
    "state": "TX",
-   "city": "Houston"
+   "city": "Houston",
+   "workday_ats": "workday",
+   "careers": "https://www.houstonmethodistcareers.org"
   },
   {
    "name": "PATH",
@@ -133,7 +142,7 @@
   {
    "name": "Thermo Fisher (PPD)",
    "kind": "Clinical research",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "thermofisher",
    "wd": "wd5",
    "site": "ThermoFisherCareers",
@@ -144,12 +153,17 @@
    ],
    "capExempt": false,
    "nurseProgram": false,
-   "color": null
+   "color": null,
+   "workday_ats": "workday",
+   "careers": "https://jobs.thermofisher.com",
+   "sitemaps": [
+    "https://jobs.thermofisher.com/global/en/sitemap_index.xml"
+   ]
   },
   {
    "name": "Fortrea",
    "kind": "Clinical research",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "fortrea",
    "wd": "wd1",
    "site": "Fortrea",
@@ -159,7 +173,12 @@
    ],
    "capExempt": false,
    "nurseProgram": false,
-   "color": null
+   "color": null,
+   "workday_ats": "workday",
+   "careers": "https://careers.fortrea.com",
+   "sitemaps": [
+    "https://careers.fortrea.com/us/en/sitemap.xml"
+   ]
   },
   {
    "name": "Vanderbilt University Medical Center",
@@ -213,7 +232,7 @@
   {
    "name": "Dana-Farber Cancer Institute",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "danafarber",
    "wd": "wd5",
    "site": "dana-farber",
@@ -224,7 +243,9 @@
    "nurseProgram": false,
    "color": null,
    "state": "MA",
-   "city": "Boston"
+   "city": "Boston",
+   "workday_ats": "workday",
+   "careers": "https://careers.dana-farber.org"
   },
   {
    "name": "Sanford Health",
@@ -261,7 +282,7 @@
   {
    "name": "Wellstar Health System",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "wellstar",
    "wd": "wd1",
    "site": "wellstarcareers",
@@ -271,7 +292,12 @@
    "capExempt": false,
    "nurseProgram": false,
    "color": null,
-   "state": "GA"
+   "state": "GA",
+   "workday_ats": "workday",
+   "careers": "https://careers.wellstar.org",
+   "sitemaps": [
+    "https://careers.wellstar.org/us/en/sitemap_index.xml"
+   ]
   },
   {
    "name": "University of Kansas Health System",
@@ -308,7 +334,7 @@
   {
    "name": "Boston Medical Center",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "bmc",
    "wd": "wd1",
    "site": "BMC",
@@ -319,7 +345,9 @@
    "nurseProgram": false,
    "color": null,
    "state": "MA",
-   "city": "Boston"
+   "city": "Boston",
+   "workday_ats": "workday",
+   "careers": "https://careers.bmc.org"
   },
   {
    "name": "ChristianaCare",
@@ -340,7 +368,7 @@
   {
    "name": "Bon Secours",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "easyservice",
    "wd": "wd5",
    "site": "BonSecoursCareers",
@@ -349,7 +377,13 @@
    ],
    "capExempt": false,
    "nurseProgram": false,
-   "color": null
+   "color": null,
+   "workday_ats": "workday",
+   "careers": "https://careers.bonsecours.com",
+   "prefer": "/us/en/",
+   "sitemaps": [
+    "https://careers.bonsecours.com/us/en/sitemap_index.xml"
+   ]
   },
   {
    "name": "University of Washington",
@@ -385,7 +419,7 @@
   {
    "name": "ThedaCare",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "thedacare",
    "wd": "wd5",
    "site": "ThedaCare_Career_Site1",
@@ -395,7 +429,12 @@
    "capExempt": false,
    "nurseProgram": false,
    "color": null,
-   "state": "WI"
+   "state": "WI",
+   "workday_ats": "workday",
+   "careers": "https://careers.thedacare.org",
+   "sitemaps": [
+    "https://careers.thedacare.org/us/en/sitemap.xml"
+   ]
   },
   {
    "name": "Baptist Health Jacksonville",
@@ -448,7 +487,7 @@
   {
    "name": "ICON",
    "kind": "Clinical research",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "icon",
    "wd": "wd3",
    "site": "broadbean_external",
@@ -458,7 +497,9 @@
    ],
    "capExempt": false,
    "nurseProgram": false,
-   "color": null
+   "color": null,
+   "workday_ats": "workday",
+   "careers": "https://careers.iconplc.com"
   },
   {
    "name": "Javara Research",
@@ -526,7 +567,7 @@
   {
    "name": "Lurie Children's Hospital",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "luriechildrens",
    "wd": "wd1",
    "site": "externalportal",
@@ -538,7 +579,12 @@
    "nurseProgram": false,
    "color": null,
    "state": "IL",
-   "city": "Chicago"
+   "city": "Chicago",
+   "workday_ats": "workday",
+   "careers": "https://jobs.luriechildrens.org",
+   "sitemaps": [
+    "https://jobs.luriechildrens.org/us/en/sitemap.xml"
+   ]
   },
   {
    "name": "Children's National Hospital",
@@ -611,7 +657,7 @@
   {
    "name": "UVM Health Network",
    "kind": "Hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "uvmhealth",
    "wd": "wd1",
    "site": "EXTERNAL",
@@ -622,12 +668,14 @@
    "capExempt": true,
    "nurseProgram": false,
    "color": null,
-   "state": "VT"
+   "state": "VT",
+   "workday_ats": "workday",
+   "careers": "https://www.uvmhealthcareers.org"
   },
   {
    "name": "USC and Keck Medicine",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "usc",
    "wd": "wd5",
    "site": "ExternalUSCCareers",
@@ -638,7 +686,9 @@
    "nurseProgram": false,
    "color": null,
    "state": "CA",
-   "city": "Los Angeles"
+   "city": "Los Angeles",
+   "workday_ats": "workday",
+   "careers": "https://usccareers.usc.edu"
   },
   {
    "name": "St. Luke's University Health Network",
@@ -723,7 +773,7 @@
   {
    "name": "NewYork-Presbyterian",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "nyp",
    "wd": "wd1",
    "site": "nypcareers",
@@ -735,7 +785,12 @@
    "capExempt": true,
    "nurseProgram": false,
    "color": null,
-   "state": "NY"
+   "state": "NY",
+   "workday_ats": "workday",
+   "careers": "https://careers.nyp.org",
+   "sitemaps": [
+    "https://careers.nyp.org/us/en/sitemap.xml"
+   ]
   },
   {
    "name": "Syneos Health",
@@ -815,7 +870,7 @@
   {
    "name": "University of Miami",
    "kind": "University",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "umiami",
    "wd": "wd1",
    "site": "UMCareerStaff",
@@ -841,6 +896,11 @@
     "clinical research",
     "health educat",
     "community health"
+   ],
+   "workday_ats": "workday",
+   "careers": "https://careers.miami.edu",
+   "sitemaps": [
+    "https://careers.miami.edu/us/en/sitemap_index.xml"
    ]
   },
   {
@@ -886,7 +946,7 @@
   {
    "name": "Fresenius Kidney Care",
    "kind": "Private company",
-   "ats": "workday_filtered",
+   "ats": "careers_site",
    "tenant": "freseniusmedicalcare",
    "wd": "wd3",
    "site": "fme",
@@ -910,7 +970,9 @@
     "case manager"
    ],
    "color": null,
-   "nurseProgramUrl": "https://jobs.freseniusmedicalcare.com/international-registered-nurse-visa-sponsorship/job/79C3B52234A812B9FA7BF5BA4CF90AEE"
+   "nurseProgramUrl": "https://jobs.freseniusmedicalcare.com/international-registered-nurse-visa-sponsorship/job/79C3B52234A812B9FA7BF5BA4CF90AEE",
+   "workday_ats": "workday_filtered",
+   "careers": "https://jobs.freseniusmedicalcare.com"
   },
   {
    "name": "Option Care Health",
@@ -967,7 +1029,7 @@
   {
    "name": "Elevance Health",
    "kind": "Private company",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "elevancehealth",
    "wd": "wd1",
    "site": "ANT",
@@ -991,7 +1053,9 @@
     "clinical documentation",
     "quality"
    ],
-   "color": null
+   "color": null,
+   "workday_ats": "workday",
+   "careers": "https://careers.elevancehealth.com"
   },
   {
    "name": "AMN Healthcare",
@@ -1348,7 +1412,7 @@
   {
    "name": "DuPont",
    "kind": "Private company",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "dupont",
    "wd": "wd5",
    "site": "Jobs",
@@ -1366,7 +1430,12 @@
    ],
    "capExempt": false,
    "nurseProgram": false,
-   "color": null
+   "color": null,
+   "workday_ats": "workday",
+   "careers": "https://careers.dupont.com",
+   "sitemaps": [
+    "https://careers.dupont.com/us/en/sitemap.xml"
+   ]
   },
   {
    "name": "GE Aerospace",
@@ -1394,7 +1463,7 @@
   {
    "name": "MUSC Health",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "musc",
    "wd": "wd1",
    "site": "MUSC",
@@ -1407,7 +1476,9 @@
    "nurseProgram": false,
    "color": null,
    "state": "SC",
-   "city": "Charleston"
+   "city": "Charleston",
+   "workday_ats": "workday",
+   "careers": "https://musc.career-pages.com"
   },
   {
    "name": "Rochester Regional Health",
@@ -1448,7 +1519,7 @@
   {
    "name": "Emory Healthcare",
    "kind": "Academic hospital",
-   "ats": "workday",
+   "ats": "careers_site",
    "tenant": "hhc",
    "wd": "wd5",
    "site": "HHC",
@@ -1460,7 +1531,9 @@
    "nurseProgram": false,
    "color": null,
    "state": "GA",
-   "city": "Atlanta"
+   "city": "Atlanta",
+   "workday_ats": "workday",
+   "careers": "https://nursing-emory.icims.com"
   },
   {
    "name": "Kettering Health",
