@@ -8,6 +8,7 @@
     {"name": "William Osler Health System", "kind": "Hospital", "ats": "smartrecruiters", "token": "WilliamOslerHealthSystem1", "color": null, "state": "ON"},
     {"name": "University Health Network", "kind": "Academic hospital", "ats": "smartrecruiters", "token": "UniversityHealthNetwork", "color": null, "state": "ON"},
     {"name": "Vancouver Coastal Health", "kind": "Hospital", "ats": "icims", "host": "careers-vch.icims.com", "color": null, "state": "BC"},
-    {"name": "Humber River Health", "kind": "Hospital", "ats": "icims", "host": "careersen-hrrh.icims.com", "color": null, "state": "ON"}
+    {"name": "Humber River Health", "kind": "Hospital", "ats": "icims", "host": "careersen-hrrh.icims.com", "color": null, "state": "ON"},
+    {"name": "Job Bank", "kind": "National job board", "ats": "jobbank", "multi": true, "minutes": 150, "queries": ["registered nurse", "nurse", "licensed practical nurse", "registered practical nurse", "personal support worker", "health care aide", "nurse aide"], "note": "The Government of Canada's job board. Only ads posted on Job Bank itself; LMIA requested/approved shows on the ad."}
   ]
 }

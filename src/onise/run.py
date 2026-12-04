@@ -24,6 +24,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -33,7 +34,7 @@ from datetime import date, datetime, timezone
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.countries import Country
-from onise.facts import ContactBook, contacts
+from onise.facts import ContactBook, band, contacts
 from onise.gate import check, dedupe
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job
@@ -84,6 +85,13 @@ def role_of(country, p, emp):
     return role
 
 
+def posting_employer(emp, p):
+    """A national board (NHS Jobs, Job Bank) lists many employers: each posting is matched on its own employer."""
+    if emp.get("multi") and p.get("company"):
+        return {"name": p["company"], "match": [p["company"]], "board": emp["name"]}
+    return emp
+
+
 def collect_boards(cc, country, store, max_employers=None):
     emps = [e for e in employers_for(cc) if e.get("ats") in SOURCES][:max_employers]
     queries = country.pipe.get("feed_queries") or US_QUERIES
@@ -121,7 +129,7 @@ def collect_boards(cc, country, store, max_employers=None):
                 to_fetch.append((jid, p))
             elif p.get("text"):
                 store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
-            postings.append((jid, p, role, emp))
+            postings.append((jid, p, role, posting_employer(emp, p)))
             kept += 1
         health[emp["name"]] = {"ok": err is None, "jobs": kept, "error": err}
         print(f"  {'ok ' if err is None else 'ERR'} {emp['name']}: {kept} jobs{'  (' + err + ')' if err else ''}", flush=True)
@@ -143,7 +151,7 @@ def collect_boards(cc, country, store, max_employers=None):
 
     wd = "myworkdayjobs.com"
     print(f"[{cc}] Workday lists: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)
-    batch = to_fetch[:DETAILS_PER_RUN]
+    batch = to_fetch[:country.pipe.get("details_per_run", DETAILS_PER_RUN)]
     print(f"[{cc}] fetching {len(batch):,} new ad pages ({len(to_fetch) - len(batch):,} left for the next run)", flush=True)
     with ThreadPoolExecutor(max_workers=12) as pool:
         list(pool.map(fetch, batch))
@@ -189,7 +197,8 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
     return Job(id=jid, country=cc.upper(), title=p["title"], employer=emp.get("name") or p.get("company", ""), url=url,
                location=loc, city=city, region=region, role=role, posted=p.get("posted", "") or "", in_country=in_country,
                text=text, src=src,
-               facts=contacts(text, cc, book.get(emp.get("name") or p.get("company", "")) if book else None))
+               facts=contacts(text, cc, book.get(emp.get("name") or p.get("company", "")) if book else None)
+               | {"band": band(p["title"], text, cc)}, board=emp.get("board", ""))
 
 
 def gather_evidence(cc, country, job, emp, sponsors):
@@ -204,6 +213,10 @@ def gather_evidence(cc, country, job, emp, sponsors):
             job.employer = shown  # "NHS" on Indeed -> the trust named in the ad
         found += ev.uk_licence(entry) if cc == "uk" else ev.ca_lmia(entry)
     # The employer's own page counts only with a quote copied word for word and the date it was read
+    # (only for the roles the page is about, when it names them: "Visa Sponsorship for Registered Nurses")
+    families = emp.get("sponsorFamilies")
+    if families and (job.role or {}).get("family") not in families:
+        return found
     if emp.get("sponsorUrl") and emp.get("sponsorQuote") and emp.get("sponsorChecked"):
         found += ev.employer_page(emp["sponsorUrl"], emp["sponsorQuote"], emp["sponsorChecked"])
     return found
@@ -218,7 +231,10 @@ def job_out(job, found, d, first_seen):
             "evidence": [{k: v for k, v in asdict(e).items() if v not in ("", 0)} | {"id": e.id, "used": e.id in ids}
                          for e in found],
             "contact": {k: {"value": f.value, "source": f.source, "quote": f.quote} | ({"url": f.url, "checked": f.checked} if f.url else {})
-                        for k, f in job.facts.items() if f},
+                        for k, f in job.facts.items() if f and k != "band"},
+            # the band or grade as the ad states it, with its words; absent when the ad doesn't say
+            **({"band": {"value": b.value, "quote": b.quote}} if (b := job.facts.get("band")) else {}),
+            **({"board": job.board} if job.board else {}),
             "policy": d.policy_version, "first_seen": first_seen or now(), "last_seen": now()}
 
 
@@ -243,13 +259,21 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         from onise.registers.us_match import Sponsors
         sponsors, places = Sponsors(), Places()
     emp_by_name = {e["name"]: e for e in employers_for(cc)}
+    # employers whose ads use many names ("Metro North Hospital and Health Service" is Queensland Health)
+    by_pattern = [(re.compile(e["match_rx"], re.I), e) for e in employers_for(cc) if e.get("match_rx")]
+
+    def configured(name):
+        return emp_by_name.get(name) or next((e for rx, e in by_pattern if name and rx.search(name)), None)
     book = ContactBook(cc)
 
     jobs = []
     for jid, p, role, emp in postings:
         src = "search" if emp.get("source") == "aggregator" else "employer"
-        if src == "search" and emp["name"] in emp_by_name:
-            emp = {**emp_by_name[emp["name"]], "source": "aggregator", "configured": True}
+        if (conf := configured(emp.get("name", ""))) and conf is not emp and (src == "search" or emp.get("board")):
+            # a job-search site's or national board's ad from an employer we know: its sponsorship page applies
+            emp = {**conf, "name": emp["name"] or conf["name"], "source": "aggregator" if src == "search" else "board",
+                   "configured": True,
+                   **({"board": emp["board"]} if emp.get("board") else {})}
         jobs.append((build(cc, country, jid, p, role, emp, src, places, book), emp))
 
     # keep last good: a board that failed this run keeps its previously listed jobs (re-judged on today's rules)
@@ -257,14 +281,15 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
     failed = {name for name, h in health.items() if not h["ok"]}
     carried = 0
     for old in prev_jobs.values():
-        if old["id"] in seen or old["employer"] not in failed:
+        if old["id"] in seen or (old.get("board") or old["employer"]) not in failed:
             continue
         saved = store.get(old["id"]) or {}
         role = country.match(old["title"], old.get("region", ""))
         job = Job(id=old["id"], country=cc.upper(), title=old["title"], employer=old["employer"], url=old["url"],
                   location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,
                   posted=old.get("posted", ""), text=saved.get("text", ""), src=old.get("src", "employer"),
-                  facts=contacts(saved.get("text", ""), cc, book.get(old["employer"])))
+                  facts=contacts(saved.get("text", ""), cc, book.get(old["employer"]))
+                  | {"band": band(old["title"], saved.get("text", ""), cc)}, board=old.get("board", ""))
         jobs.append((job, emp_by_name.get(old["employer"], {"name": old["employer"]})))
         carried += 1
 

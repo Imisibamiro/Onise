@@ -77,6 +77,13 @@ NEG_LOCAL = {
                      r"must be an? (australian )?(citizen|permanent resident)|(not|unable to|cannot) (offer|provide)[^.\n]{0,15}(482|visa|sponsorship)|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
 }
 
+# Canada's Job Bank prints this on an ad when the employer has applied for, or been given, a Labour Market Impact
+# Assessment to hire a foreign worker for this job: "The employer could not find a Canadian worker for this job and
+# applied for a Labour Market Impact Assessment (LMIA) to hire a temporary foreign worker." (owner's decision
+# 2026-12-04: it counts as the ad offering sponsorship). "could not find" would otherwise read as a caution.
+LMIA_POSTING = re.compile(r"(applied for|received|obtained|been (granted|approved for)) (a |an )?(positive )?labou?r market impact "
+                          r"assessment[^.\n]{0,30}\bto hire (a |an )?(temporary )?foreign worker", re.I)
+
 HEDGE = re.compile(r"\bmay not\b|\bmight not\b|\bsome (roles|posts|positions)\b|\b(for )?all roles\b|\bif (the )?(preferred )?candidate\b|"
                    r"\bbands? [1-4]\b(?![^.\n]{0,40}\bthis (role|post))|\b(lower|below)[- ]band", re.I)
 
@@ -110,6 +117,8 @@ def read_sponsorship(text, title="", country="US"):
     for s in sentences:
         if len(re.findall(r"[^\W_]+", s)) < 5:
             continue  # a heading or a list item, not a statement
+        if cc == "ca" and LMIA_POSTING.search(s):
+            return "offers", _clean(s)
         if OFFER_LOCAL[cc].search(s) and not NOT_AN_OFFER.search(s) and not HEDGE.search(s):
             return "offers", _clean(s)
         if not welcomes and POS[cc].search(s):

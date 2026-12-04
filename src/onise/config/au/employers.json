@@ -8,7 +8,15 @@
    "tenant": "estiahealth",
    "wd": "wd105",
    "site": "Estia_Health_Careers",
-   "color": null
+   "color": null,
+   "sponsorUrl": "https://www.estiahealth.com.au/careers/application-process/overseas-applications/",
+   "sponsorQuote": "Estia Health can offer sponsorship on a temporary visa which has a pathway to Permanent Residency.",
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing"
+   ],
+   "sponsorFound": "2026-12-04",
+   "sponsorNote": "Owner to approve before it counts: then set sponsorChecked to the day it was approved."
   },
   {
    "name": "Bolton Clarke",
@@ -63,6 +71,35 @@
    "sponsorQuote": "You’ll need a visa to live and work in Australia. Our team can assist with this process.",
    "sponsorChecked": "2026-12-03",
    "_checked": "2026-12-03: 'currently hiring nurses, midwives ... from overseas'; team can assist with visas"
+  },
+  {
+   "name": "SA Health",
+   "kind": "State health service",
+   "ats": "careers_site",
+   "careers": "https://careers.sahealth.sa.gov.au",
+   "match_rx": "^(sa health|.*local health network|.*\\bLHN\\b)",
+   "sponsorUrl": "https://www.sahealth.sa.gov.au/wps/wcm/connect/public+content/sa+health+internet/careers/how+to+apply/international+applicant+guidelines",
+   "sponsorQuote": "If you meet the eligibility criteria, SA Health will sponsor your visa and help you work through the visa process.",
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing"
+   ],
+   "sponsorFound": "2026-12-04",
+   "sponsorNote": "Owner to approve before it counts: then set sponsorChecked to the day it was approved."
+  },
+  {
+   "name": "WA Health",
+   "kind": "State health service",
+   "ats": null,
+   "match_rx": "^(wa health|.*metropolitan health service|wa country health service|wachs|child and adolescent health service|east metropolitan|north metropolitan|south metropolitan)",
+   "sponsorUrl": "https://www.health.wa.gov.au/Careers/International-applicants/Nursing-and-midwifery-careers",
+   "sponsorQuote": "WA Health is able to assist with sponsorship for temporary or permanent visas.",
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing"
+   ],
+   "sponsorFound": "2026-12-04",
+   "sponsorNote": "Owner to approve before it counts. The same page says sponsorship is only negotiated for experienced nurses in areas of critical shortage, and enrolled nurses are generally not eligible."
   }
  ]
 }

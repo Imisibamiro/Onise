@@ -158,3 +158,77 @@ def contacts(text: str, country: str, row: dict | None = None, today: date | Non
     if not out and (f := employer_contact(row, today).get("form")):
         out["form"] = f
     return out
+
+
+# ---- Band or grade: the pay band (UK Agenda for Change), grade or level (Australia, Canada) the ad states -----------
+NHS_BAND_FIELD = re.compile(r"(?m)^Band\n(Band \d{1,2}[a-dA-D]?(?:[^\n]{0,30})?)$")   # NHS Jobs' details block
+BAND = re.compile(r"\b(?:AfC |Agenda for Change )?Band\s*:?\s*(\d{1,2}[a-dA-D]?)\b"
+                  r"(?:\s*(?:/|-|–|to|or)\s*(?:Band\s*)?(\d{1,2}[a-dA-D]?)\b)?", re.I)
+NURSE_WORDS = (r"Registered Nurse|Enrolled Nurse|Clinical Nurse(?: Consultant| Specialist| Educator| Manager)?|"
+               r"Nurse Unit Manager|Nurse Practitioner|Nurse Educator|Nurse Manager|Nurse|Nursing|RN|EN|CNC|CNS|CNE|NUM|RPN|LPN")
+GRADE = re.compile(r"\b(?:(" + NURSE_WORDS + r")\s*[-–(,:]?\s*)?(Grade|Level)\s*(\d{1,2}[A-Da-d]?)\b"
+                   r"|\bN(?:G|M)(\d{1,2})\b"    # Queensland Health writes Nurse Grade 5 as "NG5", Nurse Manager 6 as "NM6"
+                   r"|\b(RN|RM|EN)([1-6])\b")    # SA Health: "RN1", "EN2", "RM3"
+CODE_NAMES = {"RN": "Registered Nurse", "RM": "Registered Midwife", "EN": "Enrolled Nurse"}
+GRADE_CUE = re.compile(r"(classification|award|grade|level|stream|position)\s*:?\s*$", re.I)
+# a band mentioned in a sentence about sponsorship, or as a later step ("development to Band 6"), isn't this job's band
+ABOUT_SPONSORSHIP = re.compile(r"sponsor|visa|eligib|certificate of sponsorship", re.I)
+LATER_STEP = re.compile(r"(progress\w*|develop\w*|move|moving|step(ping)? up|promot\w*|rotat\w*|up)\s+(to|into|onto)\s+(an?\s+)?$"
+                        r"|\b(trainee|apprentice\w*|student|preceptee)\s*$", re.I)
+
+
+def _own_sentence(text, start, end):
+    """The sentence the match is in, copied exactly (sentences end at '. ', a line break or a bullet)."""
+    left = max(text.rfind(". ", 0, start) + 2, text.rfind("\n", 0, start) + 1, text.rfind("•", 0, start) + 1, 0)
+    rights = [i for i in (text.find(". ", end), text.find("\n", end)) if i != -1]
+    right = min(rights) + 1 if rights else len(text)
+    return text[left:right].strip(" •-\t\n")
+
+
+def _band_ok(text, m):
+    """(the sentence, whether this mention is the job's own band)."""
+    said = _own_sentence(text, m.start(), m.end())
+    return said, not ABOUT_SPONSORSHIP.search(said) and not LATER_STEP.search(text[max(0, m.start() - 30):m.start()])
+
+
+def band(title: str, text: str, country: str) -> Fact | None:
+    """The job's band or grade, only as the ad states it; None when it doesn't. The title is trusted first, then
+    NHS Jobs' "Band" field, then the first mention in the ad that isn't about sponsorship or a future step."""
+    cc = country.lower()
+    if cc == "us":
+        return None
+    if cc == "uk":
+        m = BAND.search(title or "")
+        if m:
+            return Fact(_band_value(m), "ad", title.strip())
+        f = NHS_BAND_FIELD.search(text or "")
+        if f:
+            return Fact(re.sub(r"\s+", " ", f.group(1)).strip(), "ad", f.group(1).strip())
+        for m in BAND.finditer(text or ""):
+            said, ok = _band_ok(text, m)   # this sentence only: the one before may be about sponsorship
+            if ok:
+                return Fact(_band_value(m), "ad", said[:220])
+        return None
+    m = GRADE.search(title or "")
+    if m:
+        return Fact(_grade_value(m), "ad", title.strip())
+    for m in GRADE.finditer(text or ""):
+        cued = m.group(1) or m.group(4) or m.group(5) or GRADE_CUE.search(text[max(0, m.start() - 30):m.start()])
+        said, ok = _band_ok(text, m)
+        if cued and ok:
+            return Fact(_grade_value(m), "ad", said[:220])
+    return None
+
+
+def _band_value(m):
+    a, b = m.group(1).lower(), (m.group(2) or "").lower()
+    return f"Band {a} to {b}" if b and b != a else f"Band {a}"
+
+
+def _grade_value(m):
+    if m.group(5):
+        return f"{CODE_NAMES[m.group(5)]} Level {m.group(6)} ({m.group(0)})"
+    if m.group(4):
+        return f"Nurse Grade {m.group(4)}" if m.group(0).upper().startswith("NG") else f"Nurse Manager Grade {m.group(4)}"
+    who = (m.group(1) or "").strip()
+    return f"{who} {m.group(2).title()} {m.group(3).upper()}".strip()

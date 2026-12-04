@@ -31,6 +31,23 @@
    "host": "elij.fa.em2.oraclecloud.com",
    "site": "CX",
    "color": null
+  },
+  {
+   "name": "NHS Jobs",
+   "kind": "National job board",
+   "ats": "nhs_jobs",
+   "multi": true,
+   "gap": 0.5,
+   "queries": [
+    "nurse",
+    "nursing",
+    "sister",
+    "matron",
+    "health visitor",
+    "nursing associate",
+    "theatre practitioner"
+   ],
+   "note": "The NHS's own job board for England and Wales (public search feed). Each ad's employer is matched on the Home Office register."
   }
  ]
 }

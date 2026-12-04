@@ -69,6 +69,7 @@ class Job:
     text: str = ""           # the saved ad text
     src: str = ""            # "employer" (their own job board) or "search" (a job-search site)
     facts: dict[str, Fact | None] = field(default_factory=dict)
+    board: str = ""          # the national board the ad came from (NHS Jobs, Job Bank), when not the employer's own
 
 
 @dataclass(frozen=True)

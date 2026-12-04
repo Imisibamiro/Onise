@@ -527,7 +527,8 @@
    "feed_queries": [
     "nurse",
     "nursing"
-   ]
+   ],
+   "details_per_run": 7000
   },
   "compare": {
    "regulator": "The NMC. One registration covers England, Scotland, Wales and Northern Ireland.",

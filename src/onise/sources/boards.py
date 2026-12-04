@@ -293,11 +293,11 @@ def job_posting(url):
 
 
 def iso_date(value):
-    """'2026-12-01T08:00Z', 'Dec 1, 2026', 'December 1, 2026' or '12/01/2026' -> '2026-12-01' ('' when unreadable)."""
+    """'2026-12-01T08:00Z', 'Dec 1, 2026', 'December 1, 2026', '1 December 2026' or '12/01/2026' -> '2026-12-01' ('' when unreadable)."""
     value = str(value or "").strip()
     if re.match(r"\d{4}-\d{2}-\d{2}", value):
         return value[:10]
-    for form in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y"):
+    for form in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y", "%d %B %Y", "%d %b %Y"):
         try:
             return datetime.strptime(value, form).strftime("%Y-%m-%d")
         except ValueError:
@@ -742,3 +742,15 @@ SOURCES = {"workday": workday, "workday_filtered": workday, "greenhouse": greenh
            "smartrecruiters": smartrecruiters, "workable": workable, "ashby": ashby, "icims": icims, "oracle": oracle,
            "successfactors": successfactors, "phenom": phenom, "jibe": jibe, "amn": amn_permanent, "amazon": amazon,
            "eightfold": eightfold, "talentbrew": talentbrew, "careers_site": careers_site, "mcloud": mcloud}
+
+
+def _national(name):
+    """National boards that list many employers' ads (NHS Jobs, Job Bank) live in national.py, which uses the helpers
+    here, so they are looked up when called."""
+    def read(emp, queries):
+        from onise.sources import national
+        return getattr(national, name)(emp, queries)
+    return read
+
+
+SOURCES.update({"nhs_jobs": _national("nhs_jobs"), "jobbank": _national("jobbank")})
