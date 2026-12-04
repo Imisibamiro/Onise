@@ -8,7 +8,9 @@ Rules, in order (the first that applies decides):
   not_our_role     the title isn't one of the roles we list
   outside_country  the job is abroad
   route_closed     the country has no visa route for this kind of role (policy "closed_families")
-  too_old          the posting is older than the policy allows
+  too_old          the posting is older than the policy allows (counted from when we first saw it, if the ad has no date)
+  closed           the ad's own closing date has passed
+  not_seen         not seen open recently enough: on its board, in a search, or by opening its link (policy "open_check")
   no_ad_text       we don't have the ad's text yet, so we can't check it doesn't refuse sponsorship: not listed yet
   no_safe_link     the link to the ad isn't https: not listed
   ad_refuses       the ad says it won't sponsor: always blocks, whatever the records say
@@ -46,6 +48,27 @@ def load_policy(country: str) -> dict:
 
 def _no(rule, reason, policy, problems=()):
     return Decision(False, None, "", reason, rule, (), tuple(problems), policy["version"])
+
+
+def _iso(s):
+    return bool(s) and bool(re.match(r"\d{4}-\d{2}-\d{2}", s))
+
+
+def not_seen(job: Job, policy: dict, today: date) -> str:
+    """Why the job hasn't been seen open recently enough, or "" when it has. Boards are read every day, Workday
+    boards in full once a week, and a job-search ad is kept for a while after the search last showed it, while its
+    link still opens."""
+    check = policy.get("open_check") or {}
+    via = job.via or "board"
+    if _iso(job.confirmed) and via in check:
+        days = (today - date.fromisoformat(job.confirmed[:10])).days
+        if days > check[via]:
+            return f"Not seen open for {days} days (last seen {job.confirmed[:10]}; the limit is {check[via]})."
+    if via == "search" and _iso(job.found) and "search_keep_days" in check:
+        days = (today - date.fromisoformat(job.found[:10])).days
+        if days > check["search_keep_days"]:
+            return f"A job-search site last showed it {days} days ago (the limit is {check['search_keep_days']})."
+    return ""
 
 
 def _label(basis, job):
@@ -86,9 +109,17 @@ def decide(job: Job, evidence: list[Evidence], policy: dict, today: date | None 
     closed = policy.get("closed_families", {}).get(job.role.get("family"))
     if closed:
         return _no("route_closed", closed, policy)
-    if job.posted and re.match(r"\d{4}-\d{2}-\d{2}", job.posted):
+    if _iso(job.posted):
         if (today - date.fromisoformat(job.posted[:10])).days > policy["max_age_days"]:
             return _no("too_old", f"Posted more than {policy['max_age_days']} days ago.", policy)
+    elif _iso(job.first_seen) and (today - date.fromisoformat(job.first_seen[:10])).days > policy["max_age_days"]:
+        return _no("too_old", f"The ad gives no posted date and we first saw it more than {policy['max_age_days']} days ago.", policy)
+    closes = (job.facts or {}).get("closes")
+    if closes and closes.value < today.isoformat():
+        return _no("closed", f'The ad says applications closed: "{closes.quote}".', policy)
+    stale = not_seen(job, policy, today)
+    if stale:
+        return _no("not_seen", stale, policy)
     if not (job.text or "").strip():
         return _no("no_ad_text", "We don't have this ad's text yet, so we can't check what it says about sponsorship.", policy)
     if not job.url.startswith("https://"):

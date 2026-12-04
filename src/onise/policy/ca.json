@@ -1,9 +1,10 @@
 {
- "version": "ca-2026-12-03.2",
+ "version": "ca-2026-12-04.1",
  "country": "CA",
  "country_name": "Canada",
  "about": "Canada: positive LMIAs for nursing occupations are nurse records; positive LMIAs for any other occupation are other-staff records. Bump the version on change.",
  "max_age_days": 120,
+ "open_check": {"board": 3, "workday": 8, "search": 5, "search_keep_days": 14},
  "counts_as": {
   "ad_offer": "ad_offer",
   "nurse_record": "sponsored_role",

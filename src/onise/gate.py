@@ -6,21 +6,29 @@ It re-checks the finished run independently of the brain, so a bug there can't p
     - every quote from an ad (sponsorship and facts such as contacts) is in that ad, word for word
     - every listed job has a basis and evidence, and a link that starts with https://
     - no two listed jobs share an id or a link, and no job-search copy of a job already listed
+    - no listed job past the closing date its ad states, and every closing-date quote says that date
+    - no listed job that hasn't been seen open within the policy's limits (policy "open_check")
   Run checks against the last published run (a big change blocks unless accepted by hand):
     - the number of listed jobs can't fall by more than max_drop
     - the share of each basis can't move by more than max_shift
     - a source that returned jobs last time can't return none (reported, never silently treated as "no jobs")
+    - at most max_unseen_share of listed jobs (not counting Workday's, read in full weekly) last seen open over 2 days ago
 If the gate fails, nothing is published and the site keeps the last good data.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import date
 
+from onise.brain import not_seen
+from onise.facts import closing
 from onise.record import Decision, Evidence, Job, quote_is_in
 from onise.sponsorship import read_sponsorship
 
-DEFAULTS = {"max_drop": 0.25, "max_shift": 0.10}
+DEFAULTS = {"max_drop": 0.25, "max_shift": 0.10, "max_unseen_share": 0.15}
+UNSEEN_DAYS = 2
 
 
 @dataclass
@@ -56,7 +64,9 @@ def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job]]]:
     return kept, dropped
 
 
-def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]]) -> list[tuple[str, str, str]]:
+def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]], policy: dict | None = None,
+                       today: date | None = None) -> list[tuple[str, str, str]]:
+    today = today or date.today()
     problems, ids, urls = [], set(), set()
     # places of the employers' own listed postings first, so the check doesn't depend on order
     places = {place_key(j) for j, _, d in results if d.listed and j.src == "employer"}
@@ -73,6 +83,15 @@ def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]]) -> l
         for name, f in (job.facts or {}).items():
             if f and f.source == "ad" and not quote_is_in(f.quote, job.title, job.text):   # the title is part of the ad
                 problems.append(("fact quote not in the ad", job.id, name))
+        closes = (job.facts or {}).get("closes")
+        if closes:
+            if closes.value < today.isoformat():
+                problems.append(("listed after its closing date", job.id, closes.value))
+            said = closing(closes.quote)
+            if not said or said.value != closes.value:
+                problems.append(("closing date quote doesn't say that date", job.id, closes.value))
+        if policy and (why := not_seen(job, policy, today)):
+            problems.append(("listed though not seen open recently", job.id, why))
         if not d.basis or not d.evidence_ids:
             problems.append(("listed without a basis or evidence", job.id, d.rule))
         if not job.url.startswith("https://"):
@@ -90,7 +109,8 @@ def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]]) -> l
 
 
 def check(results: list[tuple[Job, list[Evidence], Decision]], previous: dict | None = None,
-          source_counts: dict | None = None, limits: dict | None = None, accept: bool = False) -> GateResult:
+          source_counts: dict | None = None, limits: dict | None = None, accept: bool = False,
+          policy: dict | None = None, today: date | None = None) -> GateResult:
     """previous: the last published run's stats ({"listed": n, "by_basis": {...}, "sources": {...}}), or None the first time.
     source_counts: postings each source returned this run."""
     lim = {**DEFAULTS, **(limits or {})}
@@ -98,8 +118,16 @@ def check(results: list[tuple[Job, list[Evidence], Decision]], previous: dict | 
     by_basis = Counter(d.basis for d in listed)
     stats = {"jobs_seen": len(results), "listed": len(listed), "by_basis": dict(by_basis),
              "not_listed": dict(Counter(d.rule for _, _, d in results if not d.listed)), "sources": dict(source_counts or {})}
-    problems = invariant_problems(results)
+    today = today or date.today()
+    problems = invariant_problems(results, policy, today)
     warnings = []
+    daily = [j for j, _, d in results if d.listed and j.via != "workday"]
+    unseen = sum(1 for j in daily if re.match(r"\d{4}-\d{2}-\d{2}", j.confirmed or "")
+                 and (today - date.fromisoformat(j.confirmed[:10])).days > UNSEEN_DAYS)
+    stats["last_seen_over_2_days_ago"] = unseen
+    if daily and unseen / len(daily) > lim["max_unseen_share"]:
+        warnings.append(f"{unseen / len(daily):.0%} of listed jobs were last seen open over {UNSEEN_DAYS} days ago "
+                        f"(limit {lim['max_unseen_share']:.0%})")
     if previous and previous.get("listed"):
         before, now = previous["listed"], len(listed)
         if now < (1 - lim["max_drop"]) * before:

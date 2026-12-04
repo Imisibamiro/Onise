@@ -15,6 +15,8 @@ from onise.sources.web import SourceError, clean_desc, http, set_gap, stop_after
 NHS_FEED = "https://www.jobs.nhs.uk/api/v1/search_xml?keyword={q}&page={page}&limit=100"
 NHS_AD = "https://www.jobs.nhs.uk/candidate/jobadvert/{ref}"
 NHS_MAX_PAGES = 100
+# ads saved without their closing date before this time are read again once (see run.read_again)
+TEXT_SINCE = "2026-12-05T00:00:00+00:00"
 
 
 def _nhs_text(page):
@@ -42,6 +44,9 @@ def _field(page, fid):
 def nhs_detail(url):
     page = http(url)
     text = _nhs_text(page)
+    closes = _field(page, "closing_date")   # "The closing date is 13 December 2026", at the top of the ad
+    if closes:
+        text = f"{closes}\n\n{text}"
     kind = _field(page, "working_pattern") or _field(page, "contract_type")
     return text, "", url, kind, iso_date(_field(page, "date_posted")), "UK", ""
 
@@ -68,6 +73,8 @@ def nhs_jobs(emp, queries):
                 out.append({"key": f"nhs:{ref}", "title": (v.findtext("title") or "").strip(),
                             "company": (v.findtext("employer") or "").strip(), "loc": locs[0] if locs else "",
                             "url": url, "posted": (v.findtext("postDate") or "")[:10],
+                            # the feed's closing date only tells us when to read the ad again; the ad's words decide
+                            "closes": (v.findtext("closeDate") or "")[:10], "refetch_before": TEXT_SINCE,
                             "detail": lambda u=url: nhs_detail(u)})
             if page >= int(root.findtext("totalPages") or 0) or not items:
                 break
@@ -100,7 +107,11 @@ def jobbank_detail(url):
     if start < 0:
         raise SourceError("no job details on the page")
     body = page[page.rfind("<", 0, start):end if end > 0 else None]
-    return clean_desc(strip_html(body)), "", url, "", "", "CA", ""
+    text = clean_desc(strip_html(body))
+    until = re.search(r'<h3>Advertised until</h3>\s*<p property="validThrough">\s*(\d{4}-\d{2}-\d{2})', page)
+    if until:   # the last day the ad runs, in the page's own words, kept first so it is never cut off
+        text = f"Advertised until\n{until.group(1)}\n\n{text}"
+    return text, "", url, "", "", "CA", ""
 
 
 def jobbank(emp, queries):
@@ -133,7 +144,8 @@ def jobbank(emp, queries):
                 url = f"{JOBBANK}/jobsearch/jobposting/{jid}"
                 out.append({"key": f"jb:{jid}", "title": title, "company": _li(a, "business"),
                             "loc": f"{lm.group(1)}, {lm.group(2)}" if lm else where, "url": url,
-                            "posted": iso_date(_li(a, "date")), "detail": lambda u=url: jobbank_detail(u)})
+                            "posted": iso_date(_li(a, "date")), "refetch_before": TEXT_SINCE,
+                            "detail": lambda u=url: jobbank_detail(u)})
             if len(arts) < 25 or not new:
                 break
     tally.check()

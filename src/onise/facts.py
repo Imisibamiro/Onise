@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, datetime
 
 from onise.common import norm_name
 from onise.paths import CONFIG, load_json
@@ -232,3 +232,44 @@ def _grade_value(m):
         return f"Nurse Grade {m.group(4)}" if m.group(0).upper().startswith("NG") else f"Nurse Manager Grade {m.group(4)}"
     who = (m.group(1) or "").strip()
     return f"{who} {m.group(2).title()} {m.group(3).upper()}".strip()
+
+
+# ---- the closing date, only as the ad states it, with a whole date (day, month and year) ----------------------------
+_DAY_MONTH_YEAR = r"\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]{2,8}\.?,?\s+\d{4}"
+_MONTH_DAY_YEAR = r"[A-Z][a-z]{2,8}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}"
+_ISO = r"\d{4}-\d{2}-\d{2}"
+_A_DATE = rf"(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?({_DAY_MONTH_YEAR}|{_MONTH_DAY_YEAR}|{_ISO})"
+CLOSING = (
+    re.compile(r"The closing date is\s+(" + _DAY_MONTH_YEAR + r")"),                   # NHS Jobs, at the top of each ad
+    re.compile(r"Advertised until\s*\n?\s*(" + _ISO + r")"),                            # Job Bank, at the end of each ad
+    re.compile(r"\b(?:closing date(?: for applications)?|applications? (?:will )?close|(?:this )?(?:job|vacancy|advert|"
+               r"posting|position) (?:will )?closes?)\s*(?:is|on|:|-|–|date:)?\s*(?:on\s+)?" + _A_DATE + r"\b",
+               re.I),
+)
+_DATE_FORMATS = ("%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y", "%Y-%m-%d")
+
+
+def _parse_date(s: str) -> str:
+    s = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", s.replace(",", " ").replace(".", " "))
+    s = re.sub(r"\s+", " ", s).strip()
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(s, fmt).date().isoformat()
+        except ValueError:
+            continue
+    return ""
+
+
+def closing(text: str, posted: str = "") -> Fact | None:
+    """The date applications close, as an ISO date, with the ad's words; None when the ad doesn't state one.
+    A date without a year, a month we can't read, or a date before the ad was posted (a typo or an old date left
+    in the text) gives None: a job is never dropped on a date we aren't sure of."""
+    for rx in CLOSING:
+        m = rx.search(text or "")
+        if not m:
+            continue
+        when = _parse_date(m.group(1))
+        if not when or (posted[:10] and re.match(r"\d{4}-\d{2}-\d{2}$", posted[:10]) and when < posted[:10]):
+            return None
+        return Fact(when, "ad", m.group(0).strip())
+    return None

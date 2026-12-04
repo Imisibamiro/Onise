@@ -220,4 +220,5 @@ def workday(emp, _queries=None):
 
 def _jobs(base, api, tenant, site, jobs):
     return [{"key": f"wd:{tenant}:{k}", "title": v["title"], "loc": v["loc"], "url": f"{base}/{site}{k}",
-             "posted": v["posted"], "detail": (lambda k=k: _detail(api, k))} for k, v in jobs.items()]
+             "posted": v["posted"], "confirmed": v.get("seen", ""),   # the day it was last seen on the board
+             "detail": (lambda k=k: _detail(api, k))} for k, v in jobs.items()]

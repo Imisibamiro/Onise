@@ -70,6 +70,10 @@ class Job:
     src: str = ""            # "employer" (their own job board) or "search" (a job-search site)
     facts: dict[str, Fact | None] = field(default_factory=dict)
     board: str = ""          # the national board the ad came from (NHS Jobs, Job Bank), when not the employer's own
+    confirmed: str = ""      # ISO date the job was last seen open: on its board, in a search, or by opening its link
+    first_seen: str = ""     # ISO date we first listed it (for ads that give no posted date)
+    found: str = ""          # job-search ads: ISO date a search last returned it
+    via: str = ""            # how it is confirmed: "board", "workday" (a full read each week) or "search"
 
 
 @dataclass(frozen=True)

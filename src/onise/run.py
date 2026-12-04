@@ -6,7 +6,9 @@
 
 Steps
   1. Collect: every configured employer job board for the country, then Indeed searches (discovery only).
-     A board that fails is reported, and its jobs from the last good run are carried forward, never dropped.
+     A board that fails is reported, and its jobs from the last good run are carried forward with the day each was
+     last seen open; a job-search ad no search shows today is kept while its link on the employer's site still opens.
+     The brain drops any job not seen open within the policy's limits ("open_check") or past its ad's closing date.
   2. Read: keep postings whose title is one of our roles; save each ad's text (cached, so details are fetched once).
   3. Match: find the employer on the country's public records (US filings, UK register, Canada LMIAs).
   4. Decide: evidence items -> the brain -> listed or not, with the basis, reason and evidence.
@@ -34,12 +36,12 @@ from datetime import date, datetime, timezone
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.countries import Country
-from onise.facts import ContactBook, band, contacts
+from onise.facts import ContactBook, band, closing, contacts
 from onise.gate import check, dedupe
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job
 from onise.rules import is_foreign
-from onise.sources import search, web
+from onise.sources import linkcheck, search, web
 from onise.sources.boards import SOURCES, country_code
 from onise.sources.web import clean_desc
 from onise.sources.workday import last_read
@@ -92,6 +94,21 @@ def posting_employer(emp, p):
     return emp
 
 
+def read_again(saved, p):
+    """Read a saved ad again (at most once a day) when it may have changed: it was saved before its board kept the
+    closing date with the ad, its closing date has passed but the job is still on the board (often extended), or the
+    board's own list gives a different closing date from the one in the saved ad."""
+    fetched = saved.get("fetched", "")
+    said = closing(saved.get("text", ""), p.get("posted", ""))
+    if not said and fetched < p.get("refetch_before", ""):
+        return True
+    if fetched[:10] >= date.today().isoformat():
+        return False
+    if said and said.value < date.today().isoformat():
+        return True
+    return bool(p.get("closes")) and (said.value if said else "") != p["closes"]
+
+
 def collect_boards(cc, country, store, max_employers=None):
     emps = [e for e in employers_for(cc) if e.get("ats") in SOURCES][:max_employers]
     queries = country.pipe.get("feed_queries") or US_QUERIES
@@ -111,11 +128,12 @@ def collect_boards(cc, country, store, max_employers=None):
         later = wpool.map(read, workday)
         results = list(pool.map(read, [e for e in emps if e not in workday])) + list(later)
 
-    postings, health, to_fetch = [], {}, []
+    postings, health, to_fetch, reread = [], {}, [], []
     for emp, raw, err in results:
         kept = 0
         for p in raw:
             jid = job_id(cc, p["key"])
+            p.setdefault("via", "workday" if emp["ats"].startswith("workday") else "board")
             saved = store.get(jid)
             if saved and saved.get("ad_title"):  # the ad's own title, when the board only gave a rough one
                 p["title"] = saved["ad_title"]
@@ -125,6 +143,8 @@ def collect_boards(cc, country, store, max_employers=None):
             if saved and saved.get("text"):
                 p.update({k: v for k, v in saved.items() if v and not p.get(k)})
                 p["text"] = p.get("text") or saved["text"]
+                if "detail" in p and read_again(saved, p):
+                    reread.append((jid, p))
             elif "detail" in p:
                 to_fetch.append((jid, p))
             elif p.get("text"):
@@ -151,8 +171,9 @@ def collect_boards(cc, country, store, max_employers=None):
 
     wd = "myworkdayjobs.com"
     print(f"[{cc}] Workday lists: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)
-    batch = to_fetch[:country.pipe.get("details_per_run", DETAILS_PER_RUN)]
-    print(f"[{cc}] fetching {len(batch):,} new ad pages ({len(to_fetch) - len(batch):,} left for the next run)", flush=True)
+    batch = (to_fetch + reread)[:country.pipe.get("details_per_run", DETAILS_PER_RUN)]   # new ads first
+    print(f"[{cc}] fetching {len(batch):,} ad pages: {len(to_fetch):,} new, {len(reread):,} read again "
+          f"({len(to_fetch) + len(reread) - len(batch):,} left for the next run)", flush=True)
     with ThreadPoolExecutor(max_workers=12) as pool:
         list(pool.map(fetch, batch))
     store.fetched = len(batch)
@@ -175,6 +196,7 @@ def collect_search(cc, country, store, searches):
             store.put(jid, {"text": clean_desc(p.get("text", "")), "loc": p.get("loc", ""), "url": p["url"],
                             "posted": p.get("posted", ""), "fetched": now()})
         emp = {"name": p.get("company") or "", "source": "aggregator", "match": [p.get("company") or ""]}
+        p.update(via="search", found=date.today().isoformat())
         out.append((jid, p, role, emp))
     return out, {"indeed": {"ok": not note.startswith("Indeed"), "jobs": len(out), "error": note or None}}
 
@@ -198,7 +220,8 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
                location=loc, city=city, region=region, role=role, posted=p.get("posted", "") or "", in_country=in_country,
                text=text, src=src,
                facts=contacts(text, cc, book.get(emp.get("name") or p.get("company", "")) if book else None)
-               | {"band": band(p["title"], text, cc)}, board=emp.get("board", ""))
+               | {"band": band(p["title"], text, cc), "closes": closing(text, p.get("posted", ""))}, board=emp.get("board", ""),
+               confirmed=p.get("confirmed") or date.today().isoformat(), via=p.get("via", "board"), found=p.get("found", ""))
 
 
 def gather_evidence(cc, country, job, emp, sponsors):
@@ -231,11 +254,16 @@ def job_out(job, found, d, first_seen):
             "evidence": [{k: v for k, v in asdict(e).items() if v not in ("", 0)} | {"id": e.id, "used": e.id in ids}
                          for e in found],
             "contact": {k: {"value": f.value, "source": f.source, "quote": f.quote} | ({"url": f.url, "checked": f.checked} if f.url else {})
-                        for k, f in job.facts.items() if f and k != "band"},
+                        for k, f in job.facts.items() if f and k not in ("band", "closes")},
             # the band or grade as the ad states it, with its words; absent when the ad doesn't say
             **({"band": {"value": b.value, "quote": b.quote}} if (b := job.facts.get("band")) else {}),
+            # the closing date as the ad states it, with its words; absent when the ad doesn't say
+            **({"closes": {"value": c.value, "quote": c.quote}} if (c := job.facts.get("closes")) else {}),
             **({"board": job.board} if job.board else {}),
-            "policy": d.policy_version, "first_seen": first_seen or now(), "last_seen": now()}
+            **({"found": job.found} if job.found else {}),
+            # last_seen: the day it was last seen open (on its board, in a search or by opening its link), not today
+            "via": job.via, "confirmed": job.confirmed, "policy": d.policy_version, "first_seen": first_seen or now(),
+            "last_seen": job.confirmed or now()[:10], "checked": now()}
 
 
 def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
@@ -276,22 +304,53 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
                    **({"board": emp["board"]} if emp.get("board") else {})}
         jobs.append((build(cc, country, jid, p, role, emp, src, places, book), emp))
 
-    # keep last good: a board that failed this run keeps its previously listed jobs (re-judged on today's rules)
+    for job, _emp in jobs:
+        job.first_seen = (prev_jobs.get(job.id) or {}).get("first_seen", "")
+
+    # keep last good: a board that failed this run keeps its previously listed jobs, and a job-search ad the searches
+    # didn't show today is kept for a while (see brain.not_seen); each keeps the day it was last seen open
     seen = {j.id for j, _ in jobs}
     failed = {name for name, h in health.items() if not h["ok"]}
-    carried = 0
+    carried, searched = 0, []
     for old in prev_jobs.values():
-        if old["id"] in seen or (old.get("board") or old["employer"]) not in failed:
+        from_search = old.get("src") == "search"
+        if old["id"] in seen or (not from_search and (old.get("board") or old["employer"]) not in failed):
+            continue
+        if from_search and not use_search:
             continue
         saved = store.get(old["id"]) or {}
+        text = saved.get("text", "")
         role = country.match(old["title"], old.get("region", ""))
         job = Job(id=old["id"], country=cc.upper(), title=old["title"], employer=old["employer"], url=old["url"],
                   location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,
-                  posted=old.get("posted", ""), text=saved.get("text", ""), src=old.get("src", "employer"),
-                  facts=contacts(saved.get("text", ""), cc, book.get(old["employer"]))
-                  | {"band": band(old["title"], saved.get("text", ""), cc)}, board=old.get("board", ""))
-        jobs.append((job, emp_by_name.get(old["employer"], {"name": old["employer"]})))
-        carried += 1
+                  posted=old.get("posted", ""), text=text, src=old.get("src", "employer"),
+                  facts=contacts(text, cc, book.get(old["employer"]))
+                  | {"band": band(old["title"], text, cc), "closes": closing(text, old.get("posted", ""))},
+                  board=old.get("board", ""), confirmed=old.get("confirmed") or old.get("last_seen", "")[:10],
+                  first_seen=old.get("first_seen", ""),
+                  found=(old.get("found") or old.get("last_seen", "")[:10]) if from_search else "",
+                  via=old.get("via") or ("search" if from_search else "board"))
+        if from_search:
+            conf = configured(old["employer"])
+            emp = ({**conf, "name": old["employer"], "source": "aggregator", "configured": True} if conf
+                   else {"name": old["employer"], "source": "aggregator", "match": [old["employer"]]})
+            searched.append((job, emp))
+        else:
+            jobs.append((job, emp_by_name.get(old["employer"], {"name": old["employer"]})))
+            carried += 1
+
+    # a kept job-search ad counts as seen open today only when its page on the employer's site says so
+    searched.sort(key=lambda x: x[0].confirmed)   # the longest unseen first, if there are more than a run checks
+    answers = linkcheck.check_all([(j.id, j.url, j.title) for j, _ in searched])
+    links = Counter(answers.values())
+    for job, emp in searched:
+        answer = answers.get(job.id, "unknown")
+        if answer == "closed":
+            continue   # the employer's page says it's gone
+        if answer == "open":
+            job.confirmed = date.today().isoformat()
+        jobs.append((job, emp))
+    print(f"[{cc}] job-search ads kept from earlier runs: {len(searched):,}; links opened: {dict(links)}", flush=True)
 
     # the register's name for the employer first ("NHS" on a job-search site -> the trust named in the ad), so a
     # job-search copy of a national board's ad is seen as the same job and removed
@@ -309,9 +368,10 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         results.append((job, found, decide(job, found, policy)))
 
     counts = {name: h["jobs"] for name, h in health.items()}
-    gate = check(results, prev_run.get("gate", {}).get("stats"), counts, policy.get("gate"), accept)
+    gate = check(results, prev_run.get("gate", {}).get("stats"), counts, policy.get("gate"), accept, policy)
     summary = {"country": cc.upper(), "generated_at": now(), "policy": policy["version"], "accepted_by_hand": accept,
                "carried_forward_from_failed_boards": carried, "duplicates_removed": len(dropped),
+               "search_ads_kept": len(searched), "search_links": dict(links),
                "sources_failed": {n: h["error"] for n, h in health.items() if not h["ok"]},
                "gate": {"passed": gate.passed, "problems": gate.problems[:50], "warnings": gate.warnings, "stats": gate.stats}}
     print(json.dumps({k: summary[k] for k in ("country", "policy", "carried_forward_from_failed_boards", "duplicates_removed")})
