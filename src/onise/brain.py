@@ -51,6 +51,8 @@ def _no(rule, reason, policy, problems=()):
 def _label(basis, job):
     if basis == "sponsored_role" and (job.role or {}).get("family") not in NURSE_FAMILIES:
         return "Has sponsored this kind of role"
+    if basis == "other_staff" and (job.role or {}).get("family") != "Nursing":
+        return "Sponsors other staff, not this role"   # the employer may have nurse filings; this job's role has none
     return dict(BASES)[basis]
 
 

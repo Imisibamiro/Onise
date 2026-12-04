@@ -69,8 +69,11 @@ def us_records(sp: dict | None, role: dict, period: str = "past year", checked: 
         # nurses come through green cards, so for nursing jobs only green-card filings for other staff count
         other = sp.get("perm", 0) if nursing else max(sp.get("h1b", 0), sp.get("perm", 0))
         if other:
+            # for a nursing job there's no nurse filing (or nurse_record above would have been found); for any other job
+            # the employer may well have nurse filings, just none for this kind of role
+            none_for = "no nurses on record" if nursing else "none for this kind of role on record"
             out.append(Evidence("other_staff_record",
-                                f"Has sponsored other staff, but no nurses on record: {_s(sp.get('h1b', 0), 'H-1B')} and "
+                                f"Has sponsored other staff, but {none_for}: {_s(sp.get('h1b', 0), 'H-1B')} and "
                                 f"{_s(sp.get('perm', 0), 'green card application')} in the {period}",
                                 f"{src}, LCA and PERM (all occupations)", count=other, period=period, checked=checked))
     if sp.get("capExempt"):

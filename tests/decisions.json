@@ -422,6 +422,22 @@
     "listed": false,
     "rule": "no_safe_link"
    }
+  },
+  {
+   "name": "US nurse practitioner at an employer with nurse green cards: other staff, not this role",
+   "country": "US",
+   "title": "Nurse Practitioner",
+   "text": "Primary care clinic.",
+   "us_counts": {
+    "h1b": 135,
+    "perm": 4,
+    "gc_rn": 12
+   },
+   "expect": {
+    "listed": true,
+    "basis": "other_staff",
+    "label": "Sponsors other staff, not this role"
+   }
   }
  ]
 }

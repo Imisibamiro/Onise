@@ -55,3 +55,14 @@ def test_every_country_has_a_policy():
     for cc in ("US", "UK", "CA", "AU"):
         p = load_policy(cc)
         assert p["country"] == cc and p["version"].startswith(cc.lower())
+
+
+def test_other_staff_wording_fits_the_job():
+    """A nursing job with only other-staff filings has no nurse record; any other job may be at an employer with
+    nurse filings, so it says none are for this kind of role, never 'no nurses'."""
+    counts = {"h1b": 40, "perm": 25, "gc_rn": 12}
+    rn = ev.us_records({"h1b": 40, "perm": 25}, ROLES.match("Registered Nurse"))
+    np = ev.us_records(counts, ROLES.match("Nurse Practitioner"))
+    assert "no nurses on record" in rn[0].summary
+    other = next(e for e in np if e.kind == "other_staff_record")
+    assert "none for this kind of role" in other.summary and "no nurses" not in other.summary
