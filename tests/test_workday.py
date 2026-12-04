@@ -118,7 +118,8 @@ def test_a_refusal_mid_read_keeps_what_was_read(board):
             raise wd.SourceError("too many requests")
         return real(url, data)
     wd.http = refuse_after_5
-    with pytest.raises(wd.SourceError):
+    with pytest.raises(wd.KeptJobs) as stopped:
         run(date(2026, 12, 1))
+    assert len(stopped.value.jobs) == 100                # the board still shows the jobs read so far
     state = json.loads((wd.CACHE / "workday" / "demo_Careers.json").read_text())
     assert len(state["jobs"]) == 100 and state["resume"]["offset"] == 100

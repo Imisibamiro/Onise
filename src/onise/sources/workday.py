@@ -20,13 +20,14 @@ import zlib
 from datetime import date, timedelta
 
 from onise.paths import CACHE, load_json, save_json
-from onise.sources.web import SourceError, http, strip_html  # noqa: F401
+from onise.sources.web import KeptJobs, SourceError, http, stop_after, strip_html  # noqa: F401
 
 PAGE = 20                  # Workday returns at most 20 jobs per request
 LIST_CAP = 2000            # Workday won't page past this many jobs in one list
 DAILY_MAX_PAGES = 15       # the daily check reads at most this many pages (300 jobs) per board
 SWEEP_DAYS = 7             # each board is read in full once a week
-SWEEP_PAGES_PER_RUN = 900  # list pages spent on full reads in one run (about half an hour at Workday's pace)
+SWEEP_PAGES_PER_RUN = 400  # list pages spent on full reads in one run (about 15 minutes at Workday's pace)
+MINUTES_PER_RUN = 120      # Workday gets at most this long in a run (lists and ads), so the run always finishes
 STALE_DAYS = 21            # a job not seen on its board for this long is dropped even without a full read
 SPLIT_BY = ("jobFamilyGroup", "jobFamily")  # filters used to read a board bigger than LIST_CAP, in order of choice
 
@@ -156,6 +157,7 @@ def workday(emp, _queries=None):
     if state.get("resume") and (today - date.fromisoformat(state["resume"]["started"])).days > SWEEP_DAYS:
         del state["resume"]                                  # a full read left too long ago: start it again
     found = {}
+    stop_after(api, MINUTES_PER_RUN * 60)
 
     def save():  # add what was found so far, and keep it, so nothing read is lost if the run stops
         for key, p in found.items():
@@ -166,6 +168,8 @@ def workday(emp, _queries=None):
             state["jobs"][key]["seen"] = today.isoformat()
         save_json(path, state)
 
+    mode = "full read" if state.get("resume") or _sweep_due(state, zlib.crc32(board.encode()) % SWEEP_DAYS, today) \
+        else "new jobs"
     try:
         if state.get("resume") or _sweep_due(state, zlib.crc32(board.encode()) % SWEEP_DAYS, today):
             if _sweep(api, facets, state, found, save):
@@ -178,11 +182,23 @@ def workday(emp, _queries=None):
                 found.update(_newest(api, facets, _list(api, facets, 0), state["jobs"]))
         else:
             found.update(_newest(api, facets, _list(api, facets, 0), state["jobs"]))
-    finally:
+    except Exception as err:
         save()
+        out = _jobs(base, api, tenant, site, state["jobs"])
+        print(f"    workday {board}: {mode} stopped ({err}); {len(found)} read, {len(out)} saved jobs kept", flush=True)
+        if out:
+            raise KeptJobs(f"{err} (kept {len(out)} jobs from earlier reads)", out) from err
+        raise
+    save()
     cutoff = (today - timedelta(days=STALE_DAYS)).isoformat()
     state["jobs"] = {k: v for k, v in state["jobs"].items() if v.get("seen", "") >= cutoff}
     save_json(path, state)
 
+    print(f"    workday {board}: {mode}{' (finished)' if state.get('swept') == today.isoformat() else ''}, "
+          f"{len(found)} read, {len(state['jobs'])} open", flush=True)
+    return _jobs(base, api, tenant, site, state["jobs"])
+
+
+def _jobs(base, api, tenant, site, jobs):
     return [{"key": f"wd:{tenant}:{k}", "title": v["title"], "loc": v["loc"], "url": f"{base}/{site}{k}",
-             "posted": v["posted"], "detail": (lambda k=k: _detail(api, k))} for k, v in state["jobs"].items()]
+             "posted": v["posted"], "detail": (lambda k=k: _detail(api, k))} for k, v in jobs.items()]

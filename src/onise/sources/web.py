@@ -15,12 +15,27 @@ class SourceError(RuntimeError):
     """A source could not be read at all (every request failed): report it, don't treat it as 'no jobs'."""
 
 
+class KeptJobs(SourceError):
+    """A source couldn't be read today, but jobs it listed when it was last read are kept (with when they were seen)."""
+
+    def __init__(self, message, jobs):
+        super().__init__(message)
+        self.jobs = jobs
+
+
 # Politeness: at least this many seconds between requests to the same host (Workday rate-limits hard)
 MIN_GAP = {"myworkdayjobs.com": 2.0}
 DEFAULT_GAP = 0.3
 MAX_WAIT = 300  # longest pause after a refusal, in seconds
 _next_slot, _gap_now, _refusals = {}, {}, {}
 asked, refused = {}, {}   # requests and refusals per site this run, for the log
+_stop_at = {}             # site -> time after which it isn't asked again this run (see stop_after)
+
+
+def stop_after(url, seconds):
+    """Give a site at most this long in this run (counted from the first call); later requests raise SourceError."""
+    with _pace_lock:
+        _stop_at.setdefault(_key(url)[0], time.monotonic() + seconds)
 _pace_lock = threading.Lock()
 MAX_GAP = 16.0        # the slowest we'll go after "too many requests" replies, in seconds between requests
 COOL_DOWN = 60        # after a refusal the whole site waits this long, longer with each refusal in a row
@@ -43,6 +58,8 @@ def _pace(url):
             raise SourceError(f"{key} kept saying too many requests: left alone for the rest of this run")
         now = time.monotonic()
         slot = max(now, _next_slot.get(key, 0))
+        if slot > _stop_at.get(key, float("inf")):
+            raise SourceError(f"{key}: out of time for this run")
         _next_slot[key] = slot + _gap_now.get(key, gap)
     if slot > now:
         time.sleep(slot - now)

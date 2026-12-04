@@ -83,6 +83,8 @@ def collect_boards(cc, country, store, max_employers=None):
     def read(emp):
         try:
             return emp, SOURCES[emp["ats"]]({**emp, "country": cc.upper()}, emp.get("queries") or queries), None
+        except web.KeptJobs as err:  # not read today, but the jobs it listed when last read are kept
+            return emp, err.jobs, f"{err.__class__.__name__}: {err}"[:200]
         except Exception as err:  # SourceError or anything else: report it, carry the old jobs forward
             return emp, [], f"{err.__class__.__name__}: {err}"[:200]
 

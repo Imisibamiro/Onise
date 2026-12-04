@@ -26,3 +26,13 @@ def test_refusals_slow_down_then_stop(monkeypatch):
     with pytest.raises(web.SourceError):
         web._pace(url)                                       # left alone for the rest of the run
     web._pace("https://boards-api.greenhouse.io/x")          # other sites are unaffected
+
+
+def test_a_site_gets_a_time_limit_per_run(monkeypatch):
+    monkeypatch.setattr(web, "_stop_at", {})
+    monkeypatch.setattr(web, "_next_slot", {})
+    monkeypatch.setattr(web, "_refusals", {})
+    url = "https://example.wd1.myworkdayjobs.com/jobs"
+    web.stop_after(url, -1)                                  # already out of time
+    with pytest.raises(web.SourceError):
+        web._pace(url)
