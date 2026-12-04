@@ -121,3 +121,15 @@ def test_every_national_board_is_configured():
     assert names["uk"]["NHS Jobs"]["ats"] == "nhs_jobs" and names["uk"]["NHS Jobs"]["multi"]
     assert names["ca"]["Job Bank"]["ats"] == "jobbank" and names["ca"]["Job Bank"]["multi"]
     assert web.SourceError
+
+
+@pytest.mark.parametrize("loc,ad,want", [
+    ("EDINBURGH, MIDLOTHIAN, United Kingdom", "Join us in England.", "SCT"),   # the location's county wins over the ad
+    ("WREXHAM, CLWYD, United Kingdom", "Join us in England.", "WLS"),
+    ("Liverpool, L14 3PE", "We also run a North Wales service.", "ENG"),
+    ("Belfast, BT9 7AB", "", "NIR"),
+    ("Hove, BN31RD", "", "ENG"),
+    ("Chester, CH2 1UL", "Our North Wales service.", "WLS"),   # CH crosses the border: the ad's words decide
+])
+def test_a_uk_location_names_its_nation_by_county_or_postcode(loc, ad, want):
+    assert Country("uk").region_of(loc, ad) == want

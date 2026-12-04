@@ -1,0 +1,35 @@
+{
+ "_about": "Which UK nation a county, council area or postcode area is in. Used on a job's location only (e.g. 'EDINBURGH, MIDLOTHIAN, United Kingdom' or 'Reading, RG1 6NS'), before the ad text is searched. Postcode areas that cross a border (CH, SY, TD) are left out.",
+ "places": {
+  "SCT": ["Aberdeen", "Aberdeen City", "Aberdeenshire", "Angus", "Argyll", "Argyll and Bute", "Ayrshire", "Borders", "Clackmannanshire",
+          "Dumfries", "Dumfries and Galloway", "Dumfriesshire", "Dunbartonshire", "Dundee", "Dundee City", "East Ayrshire", "East Dunbartonshire",
+          "East Lothian", "East Renfrewshire", "Edinburgh", "City of Edinburgh", "Falkirk", "Fife", "Glasgow", "Glasgow City", "Grampian",
+          "Highland", "Highlands", "Inverclyde", "Inverness", "Inverness-shire", "Kinross", "Lanarkshire", "Lothian", "Lothians", "Midlothian", "Moray",
+          "North Ayrshire", "North Lanarkshire", "Orkney", "Perth and Kinross", "Perthshire", "Renfrewshire", "Scottish Borders", "Shetland",
+          "South Ayrshire", "South Lanarkshire", "Stirling", "Stirlingshire", "Strathclyde", "Tayside", "West Dunbartonshire", "West Lothian",
+          "Western Isles", "Na h-Eileanan Siar"],
+  "WLS": ["Anglesey", "Isle of Anglesey", "Blaenau Gwent", "Bridgend", "Caerphilly", "Cardiff", "Carmarthenshire", "Ceredigion", "Clwyd",
+          "Conwy", "Denbighshire", "Dyfed", "Flintshire", "Glamorgan", "Mid Glamorgan", "South Glamorgan", "West Glamorgan", "Vale of Glamorgan",
+          "Gwent", "Gwynedd", "Merthyr Tydfil", "Monmouthshire", "Neath Port Talbot", "Pembrokeshire", "Powys", "Rhondda Cynon Taf",
+          "Rhondda Cynon Taff", "Swansea", "Torfaen", "Wrexham"],
+  "NIR": ["Antrim", "County Antrim", "Co. Antrim", "Co Antrim", "Armagh", "County Armagh", "Co. Armagh", "Belfast", "County Down", "Co. Down",
+          "Co Down", "Fermanagh", "County Fermanagh", "Londonderry", "County Londonderry", "Derry", "Tyrone", "County Tyrone", "Co. Tyrone"],
+  "ENG": ["Avon", "Bedfordshire", "Berkshire", "Bristol", "Buckinghamshire", "Cambridgeshire", "Cheshire", "City of London", "Cleveland",
+          "Cornwall", "Cumbria", "Derbyshire", "Devon", "Dorset", "Durham", "County Durham", "Co. Durham", "East Riding of Yorkshire",
+          "East Sussex", "East Yorkshire", "Essex", "Gloucestershire", "Greater London", "London", "Greater Manchester", "Hampshire",
+          "Herefordshire", "Hertfordshire", "Humberside", "Isle of Wight", "Kent", "Lancashire", "Leicestershire", "Lincolnshire", "Merseyside",
+          "Middlesex", "Norfolk", "North Yorkshire", "Northamptonshire", "Northumberland", "Nottinghamshire", "Oxfordshire", "Rutland",
+          "Shropshire", "Somerset", "South Yorkshire", "Staffordshire", "Suffolk", "Surrey", "Tyne and Wear", "Tyne & Wear", "Warwickshire",
+          "West Midlands", "West Sussex", "West Yorkshire", "Wiltshire", "Worcestershire"]
+ },
+ "postcodes": {
+  "SCT": ["AB", "DD", "DG", "EH", "FK", "G", "HS", "IV", "KA", "KW", "KY", "ML", "PA", "PH", "ZE"],
+  "WLS": ["CF", "LD", "LL", "NP", "SA"],
+  "NIR": ["BT"],
+  "ENG": ["AL", "B", "BA", "BB", "BD", "BH", "BL", "BN", "BR", "BS", "CA", "CB", "CM", "CO", "CR", "CT", "CV", "CW", "DA", "DE", "DH", "DL",
+          "DN", "DT", "DY", "E", "EC", "EN", "EX", "FY", "GL", "GU", "HA", "HD", "HG", "HP", "HR", "HU", "HX", "IG", "IP", "KT", "L", "LA", "LE",
+          "LN", "LS", "LU", "M", "ME", "MK", "N", "NE", "NG", "NN", "NR", "NW", "OL", "OX", "PE", "PL", "PO", "PR", "RG", "RH", "RM", "S",
+          "SE", "SG", "SK", "SL", "SM", "SN", "SO", "SP", "SR", "SS", "ST", "SW", "TA", "TF", "TN", "TQ", "TR", "TS", "TW", "UB", "W", "WA",
+          "WC", "WD", "WF", "WN", "WR", "WS", "WV", "YO"]
+ }
+}

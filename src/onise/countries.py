@@ -85,6 +85,9 @@ def nhs_lookup(name):
     return _NHS_INDEX.get(nhs_words(name)) if NHS_NAME.search(name) else None
 
 
+POSTCODE = re.compile(r"([A-Z]{1,2})\d[A-Z\d]?\s*\d[A-Z]{2}")
+
+
 class Country:
     def __init__(self, cc):
         cc = cc.lower()
@@ -92,6 +95,10 @@ class Country:
         self.cc, self.site, self.pipe = cc, conf.get("site", {}), conf.get("pipeline", {})
         self.regions = self.site.get("regions", {})
         self.by_name = {v.lower(): k for k, v in self.regions.items()}
+        # counties, council areas and postcode areas -> region, for locations that don't name it ("EDINBURGH, MIDLOTHIAN")
+        places = (load_json(CONFIG / cc / "places.json") or {}) if (CONFIG / cc / "places.json").exists() else {}
+        self.places = {n.lower(): code for code, names in places.get("places", {}).items() for n in names}
+        self.postcodes = {a: code for code, areas in places.get("postcodes", {}).items() for a in areas}
         self.roles = Roles()
         self.aliases = [(re.compile(rx, re.I), key) for rx, key in ALIASES.get(cc, []) + (ALIASES["all"] if cc != "us" else [])]
 
@@ -100,16 +107,30 @@ class Country:
 
     def region_of(self, *texts):
         """Region code from 'City, ON, CA' style text or a region name anywhere in it."""
-        for text in texts:
+        for i, text in enumerate(texts):
             parts = [p.strip() for p in str(text or "").split(",")]
             for p in parts[1:]:
                 if p.upper() in self.regions:
                     return p.upper()
+            if i == 0 and (found := self._place(parts)):   # the location only, never a sentence of the ad
+                return found
             low = str(text or "").lower()
             for name, code in self.by_name.items():
                 if re.search(r"\b" + re.escape(name) + r"\b", low):
                     return code
         return ""
+
+    def _place(self, parts):
+        """The region of a county, council area or postcode named as a whole part of a location ("SUTTON, SURREY" is
+        in Surrey, England). Empty when none is known or two parts disagree."""
+        found = set()
+        for p in parts:
+            if code := self.places.get(p.lower()):
+                found.add(code)
+            elif m := POSTCODE.fullmatch(p.upper()):
+                if code := self.postcodes.get(m.group(1)):
+                    found.add(code)
+        return found.pop() if len(found) == 1 else ""
 
     def match(self, title, region=""):
         if self.cc == "us":
