@@ -49,7 +49,7 @@ from onise.sources.workday import last_read
 US_QUERIES = ["nurse", "RN", "float pool", "wound", "navigator", "diabetes educator", "occupational health", "nursing",
               "patient care tech", "home health aide", "caregiver", "dialysis", "clinical research", "regulatory",
               "drug safety", "educator", "informatics", "Epic analyst", "safety specialist"]
-AD_FIELDS = ("text", "loc", "url", "posted", "time_type", "detail_country", "ad_title")
+AD_FIELDS = ("text", "loc", "url", "posted", "time_type", "detail_country", "ad_title", "closes")  # closes: the board's hint
 DETAILS_PER_RUN = 2500  # ad pages fetched per run at most; the rest come next run (texts are cached)
 
 
@@ -97,7 +97,7 @@ def posting_employer(emp, p):
 def read_again(saved, p):
     """Read a saved ad again (at most once a day) when it may have changed: it was saved before its board kept the
     closing date with the ad, its closing date has passed but the job is still on the board (often extended), or the
-    board's own list gives a different closing date from the one in the saved ad."""
+    board's own list gives a different closing date from the one it gave when the ad was saved."""
     fetched = saved.get("fetched", "")
     said = closing(saved.get("text", ""), p.get("posted", ""))
     if not said and fetched < p.get("refetch_before", ""):
@@ -106,7 +106,11 @@ def read_again(saved, p):
         return False
     if said and said.value < date.today().isoformat():
         return True
-    return bool(p.get("closes")) and (said.value if said else "") != p["closes"]
+    if not p.get("closes"):
+        return False
+    if "closes" not in saved:   # saved before the board's hint was kept: compare with the ad's own date
+        return (said.value if said else "") != p["closes"]
+    return saved["closes"] != p["closes"]
 
 
 def collect_boards(cc, country, store, max_employers=None):

@@ -17,9 +17,14 @@ from concurrent.futures import ThreadPoolExecutor
 from onise.record import normalise
 from onise.sources import web
 
-CLOSED_TEXT = re.compile(r"no longer (available|accepting|active|open|being accepted)|position has been filled|"
-                         r"job (has )?expired|(posting|vacancy|advert|job) (has )?(closed|expired)|this job is closed|"
-                         r"job is no longer|not accepting applications|applications (are )?(now )?closed", re.I)
+# said about this job, near the top of its page; not boilerplate such as "if this job is no longer available" or
+# "we are not accepting applications from agencies"
+CLOSED_TEXT = re.compile(r"(?<!if )(this|the) (job|position|vacancy|posting|advert|role|requisition) (is|has) (now )?"
+                         r"(closed|expired|been filled|been closed|been removed|no longer (available|accepting|open|active))|"
+                         r"(?<!if )(this|the) (job|position|vacancy) (posting )?is no longer (available|open|active)|"
+                         r"no longer accepting applications|position has been filled|"
+                         r"applications for this (job|position|vacancy|role) (are|have) (now )?closed", re.I)
+CLOSED_WITHIN = 8000   # characters of the page's text: footers and sidebars are left out
 # sites never opened: job-search sites (their own copies) and boards whose pages only show the job with scripts
 NOT_OPENED = ("indeed.", "linkedin.", "glassdoor.", "ziprecruiter.", "myworkdayjobs.com")
 PER_RUN = 1500
@@ -45,7 +50,7 @@ def check(url: str, title: str, timeout: int = 20) -> str:
     except Exception:  # noqa: BLE001  blocked, timed out, refused: we don't know
         return "unknown"
     page = web.strip_html(raw.decode("utf-8", "replace"))[:30_000]
-    if CLOSED_TEXT.search(page):
+    if CLOSED_TEXT.search(page[:CLOSED_WITHIN]):
         return "closed"
     if urllib.parse.urlsplit(final)._replace(query="", fragment="") != urllib.parse.urlsplit(url)._replace(query="", fragment=""):
         return "unknown"   # sent somewhere else (often the careers home page): not this job

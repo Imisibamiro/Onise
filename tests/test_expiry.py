@@ -86,7 +86,7 @@ def test_a_job_past_its_closing_date_is_not_listed():
 
 @pytest.mark.parametrize("via,seen,listed", [
     ("board", -3, True), ("board", -4, False),            # boards are read every day
-    ("workday", -8, True), ("workday", -9, False),        # Workday boards are read in full once a week
+    ("workday", -16, True), ("workday", -17, False),      # Workday boards are read in full every 7 to 14 days
     ("search", -5, True), ("search", -6, False),
 ])
 def test_a_job_not_seen_open_recently_is_not_listed(via, seen, listed):
@@ -109,7 +109,7 @@ def test_an_ad_without_a_posted_date_ages_from_when_we_first_saw_it():
 
 def test_the_us_age_limit_is_120_days():
     assert load_policy("us")["max_age_days"] == 120
-    assert all(load_policy(cc)["open_check"] == {"board": 3, "workday": 8, "search": 5, "search_keep_days": 14}
+    assert all(load_policy(cc)["open_check"] == {"board": 3, "workday": 16, "search": 5, "search_keep_days": 14}
                for cc in ("us", "uk", "ca", "au"))
 
 
@@ -147,6 +147,8 @@ def test_the_gate_warns_when_many_jobs_were_last_seen_days_ago():
     assert check(jobs, accept=True).passed
     weekly = [listed(gate_job(id=f"w{i}", url=f"{SITE}/w{i}", confirmed=day(-6), via="workday")) for i in range(10)]
     assert check(weekly).passed                                       # Workday's weekly read isn't counted
+    kept = [listed(gate_job(id=f"s{i}", url=f"{SITE}/s{i}", confirmed=day(-4), via="search")) for i in range(10)]
+    assert check(kept).passed                                         # nor job-search ads (they have their own limit)
 
 
 # ---- reading a saved ad again ----------------------------------------------------------------------------------------
@@ -159,6 +161,10 @@ def test_a_saved_ad_is_read_again_only_when_it_may_have_changed():
     assert run.read_again(old, {"closes": day(9)})                                  # the board's list says another date
     assert not run.read_again(old, {"closes": day(5)})
     assert not run.read_again(old | {"fetched": day(0) + "T01:00:00+00:00", "text": "Closing date: 1 June 2026"}, {})
+    # once the board's hint is saved with the ad, only a change in the hint brings it back (an ad page without the
+    # closing date line isn't read again every day)
+    assert not run.read_again(old | {"text": "Join us.", "closes": day(9)}, {"closes": day(9)})
+    assert run.read_again(old | {"text": "Join us.", "closes": day(9)}, {"closes": day(12)})
 
 
 # ---- opening a job-search ad's link -----------------------------------------------------------------------------------
@@ -201,7 +207,13 @@ def test_a_link_counts_as_open_only_when_the_page_shows_the_job(web_pages):
         SITE + "/filled": "<h1>Staff Nurse - Ward 3</h1><p>This position has been filled.</p>",
         SITE + "/moved": (SITE + "/careers", "<h1>Careers</h1><p>Staff Nurse - Ward 3</p>"),
         SITE + "/shell": "<div id='app'></div><script>load()</script>",
+        SITE + "/boiler": "<h1>Staff Nurse - Ward 3</h1><p>Apply now.</p><p>We are not accepting applications from "
+                          "agencies. If this job is no longer available, search again.</p>",
+        SITE + "/footer": "<h1>Staff Nurse - Ward 3</h1><p>Apply now.</p>" + "<p>Our values.</p>" * 900
+                          + "<footer>This vacancy has closed? See similar jobs.</footer>",
     })
+    assert linkcheck.check(SITE + "/boiler", "Staff Nurse - Ward 3") == "open"
+    assert linkcheck.check(SITE + "/footer", "Staff Nurse - Ward 3") == "open"
     t = "Staff Nurse - Ward 3"
     assert [linkcheck.check(SITE + p, t) for p in ("/open", "/gone", "/blocked", "/filled", "/moved", "/shell")] == \
         ["open", "closed", "unknown", "closed", "unknown", "unknown"]

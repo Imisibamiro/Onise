@@ -12,7 +12,8 @@ It re-checks the finished run independently of the brain, so a bug there can't p
     - the number of listed jobs can't fall by more than max_drop
     - the share of each basis can't move by more than max_shift
     - a source that returned jobs last time can't return none (reported, never silently treated as "no jobs")
-    - at most max_unseen_share of listed jobs (not counting Workday's, read in full weekly) last seen open over 2 days ago
+    - at most max_unseen_share of listed jobs from boards read in full every day last seen open over 2 days ago
+      (Workday boards are read in full about weekly, and job-search ads have their own limit)
 If the gate fails, nothing is published and the site keeps the last good data.
 """
 from __future__ import annotations
@@ -121,7 +122,7 @@ def check(results: list[tuple[Job, list[Evidence], Decision]], previous: dict | 
     today = today or date.today()
     problems = invariant_problems(results, policy, today)
     warnings = []
-    daily = [j for j, _, d in results if d.listed and j.via != "workday"]
+    daily = [j for j, _, d in results if d.listed and (j.via or "board") == "board"]
     unseen = sum(1 for j in daily if re.match(r"\d{4}-\d{2}-\d{2}", j.confirmed or "")
                  and (today - date.fromisoformat(j.confirmed[:10])).days > UNSEEN_DAYS)
     stats["last_seen_over_2_days_ago"] = unseen
