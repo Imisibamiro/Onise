@@ -29,6 +29,8 @@ import json
 import os
 import re
 import sys
+import threading
+import urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
@@ -73,12 +75,38 @@ class AdStore:
     def __init__(self, cc):
         self.dir = CACHE / "ads" / cc
         self.fetched = 0
+        self.failed = load_json(self.dir / "_failed.json") or {}   # job id -> the day its ad page last failed
+        self._lock = threading.Lock()
 
     def get(self, jid):
         return load_json(self.dir / f"{jid}.json")
 
     def put(self, jid, record):
         save_json(self.dir / f"{jid}.json", record)
+        with self._lock:
+            self.failed.pop(jid, None)
+
+    def fail(self, jid):
+        with self._lock:
+            self.failed[jid] = date.today().isoformat()
+
+    def save_failed(self, keep_ids):
+        save_json(self.dir / "_failed.json", {j: d for j, d in self.failed.items() if j in keep_ids})
+
+
+def fair_order(items, store):
+    """Ad pages to fetch, in the order they get a slot: ads never tried before first (those that failed last go
+    after them, longest-ago first), and boards take turns, so one board with many ads (or many broken pages)
+    can't take every slot."""
+    by_host = {}
+    for item in sorted(items, key=lambda x: store.failed.get(x[0], "")):
+        by_host.setdefault(urllib.parse.urlsplit(item[1].get("url", "")).hostname or "", []).append(item)
+    out, queues = [], [q for q in by_host.values()]
+    for tier in (False, True):   # never-failed first, then failed, each round-robin across boards
+        lanes = [[x for x in q if (x[0] in store.failed) == tier] for q in queues]
+        for i in range(max((len(lane) for lane in lanes), default=0)):
+            out += [lane[i] for lane in lanes if i < len(lane)]
+    return out
 
 
 def role_of(country, p, emp):
@@ -165,7 +193,9 @@ def collect_boards(cc, country, store, max_employers=None):
         jid, p = item
         try:
             text, loc, ext, time_type, start, ctry, *title = p["detail"]()
-        except Exception:
+        except Exception as err:
+            if not re.search(r"out of time for this run|left alone for the rest of this run", str(err)):
+                store.fail(jid)   # the page itself failed (not just this run's time with the site running out)
             return
         p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
                   "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})
@@ -173,15 +203,28 @@ def collect_boards(cc, country, store, max_employers=None):
             p["title"] = p["ad_title"] = title[0]
         if text:
             store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
+        else:
+            store.fail(jid)
 
     wd = "myworkdayjobs.com"
     print(f"[{cc}] Workday lists: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)
-    batch = (to_fetch + reread)[:country.pipe.get("details_per_run", DETAILS_PER_RUN)]   # new ads first
-    print(f"[{cc}] fetching {len(batch):,} ad pages: {len(to_fetch):,} new, {len(reread):,} read again "
-          f"({len(to_fetch) + len(reread) - len(batch):,} left for the next run)", flush=True)
-    with ThreadPoolExecutor(max_workers=12) as pool:
+    # Workday ads are fetched one at a time beside the others, for as long as Workday's time in this run lasts
+    # (sources/workday.py), so they never wait behind other boards' ads; the other boards get the per-run cap
+    wd_ads = fair_order([x for x in to_fetch + reread if x[1].get("via") == "workday"], store)
+    others = fair_order([x for x in to_fetch if x[1].get("via") != "workday"], store) + \
+        [x for x in reread if x[1].get("via") != "workday"]
+    batch = others[:country.pipe.get("details_per_run", DETAILS_PER_RUN)]
+    print(f"[{cc}] fetching {len(batch):,} ad pages from {len(others):,} waiting ({len(reread):,} to read again), "
+          f"{sum(x[0] in store.failed for x in others):,} failed before; Workday: {len(wd_ads):,} waiting", flush=True)
+    before = sum(1 for jid, _ in wd_ads if store.get(jid))
+    with ThreadPoolExecutor(max_workers=1) as wpool, ThreadPoolExecutor(max_workers=12) as pool:
+        wd_done = wpool.map(fetch, wd_ads)
         list(pool.map(fetch, batch))
-    store.fetched = len(batch)
+        list(wd_done)
+    got = sum(1 for jid, _ in wd_ads if (store.get(jid) or {}).get("text")) - before
+    print(f"[{cc}] Workday ads read this run: {got:,} of {len(wd_ads):,}", flush=True)
+    store.fetched = len(batch) + len(wd_ads)
+    store.save_failed({jid for jid, *_ in postings})
     # a board that only gave a rough title (from the page address) is checked again against the ad's own title
     postings = [(jid, p, role_of(country, p, emp) if p.get("ad_title") else role, emp) for jid, p, role, emp in postings]
     postings = [x for x in postings if x[2]]
