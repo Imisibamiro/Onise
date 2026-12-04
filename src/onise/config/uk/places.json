@@ -1,5 +1,5 @@
 {
- "_about": "Which UK nation a county, council area or postcode area is in. Used on a job's location only (e.g. 'EDINBURGH, MIDLOTHIAN, United Kingdom' or 'Reading, RG1 6NS'), before the ad text is searched. Postcode areas that cross a border (CH, SY, TD) are left out.",
+ "_about": "Which UK nation a county, council area or postcode area is in. Used on a job's location only (e.g. 'EDINBURGH, MIDLOTHIAN, United Kingdom' or 'Reading, RG1 6NS'), before the ad text is searched. Postcode areas that cross a border (CH, SY, TD) are left out; 'districts' gives the CH and SY districts wholly on one side (CH4, SY7 and SY10 straddle it). 'towns': names in 'places' that are also a town or city, kept as the job's town.",
  "places": {
   "SCT": ["Aberdeen", "Aberdeen City", "Aberdeenshire", "Angus", "Argyll", "Argyll and Bute", "Ayrshire", "Borders", "Clackmannanshire",
           "Dumfries", "Dumfries and Galloway", "Dumfriesshire", "Dunbartonshire", "Dundee", "Dundee City", "East Ayrshire", "East Dunbartonshire",
@@ -31,5 +31,11 @@
           "LN", "LS", "LU", "M", "ME", "MK", "N", "NE", "NG", "NN", "NR", "NW", "OL", "OX", "PE", "PL", "PO", "PR", "RG", "RH", "RM", "S",
           "SE", "SG", "SK", "SL", "SM", "SN", "SO", "SP", "SR", "SS", "ST", "SW", "TA", "TF", "TN", "TQ", "TR", "TS", "TW", "UB", "W", "WA",
           "WC", "WD", "WF", "WN", "WR", "WS", "WV", "YO"]
- }
+ },
+ "districts": {
+  "ENG": ["CH1", "CH2", "CH3", "CH41", "CH42", "CH43", "CH44", "CH45", "CH46", "CH47", "CH48", "CH49", "CH60", "CH61", "CH62", "CH63", "CH64", "CH65", "CH66",
+          "SY1", "SY2", "SY3", "SY4", "SY5", "SY6", "SY8", "SY9", "SY11", "SY12", "SY13", "SY14"],
+  "WLS": ["CH5", "CH6", "CH7", "CH8", "SY15", "SY16", "SY17", "SY18", "SY19", "SY20", "SY21", "SY22", "SY23", "SY24", "SY25"]
+ },
+ "towns": ["Aberdeen", "Dundee", "Edinburgh", "Falkirk", "Glasgow", "Inverness", "Stirling", "Dumfries", "Kinross", "Bridgend", "Caerphilly", "Cardiff", "Swansea", "Wrexham", "Conwy", "Merthyr Tydfil", "Antrim", "Armagh", "Belfast", "Londonderry", "Derry", "Bristol", "Durham", "London"]
 }

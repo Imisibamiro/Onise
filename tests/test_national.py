@@ -129,7 +129,7 @@ def test_every_national_board_is_configured():
     ("Liverpool, L14 3PE", "We also run a North Wales service.", "ENG"),
     ("Belfast, BT9 7AB", "", "NIR"),
     ("Hove, BN31RD", "", "ENG"),
-    ("Chester, CH2 1UL", "Our North Wales service.", "WLS"),   # CH crosses the border: the ad's words decide
+    ("Saltney, CH4 8RQ", "Our North Wales service.", "WLS"),   # CH4 crosses the border: the ad's words decide
 ])
 def test_a_uk_location_names_its_nation_by_county_or_postcode(loc, ad, want):
     assert Country("uk").region_of(loc, ad) == want

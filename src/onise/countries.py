@@ -5,6 +5,7 @@ Everything else (the ad reader, evidence, the brain, the gate) is shared. Countr
   region_of(*texts)           state, province or nation code from a location
   register_entry(name, region, title, text)   the employer's entry on the UK register or Canada LMIA list
 """
+import html
 import re
 
 from onise.paths import CONFIG, load_json
@@ -85,7 +86,22 @@ def nhs_lookup(name):
     return _NHS_INDEX.get(nhs_words(name)) if NHS_NAME.search(name) else None
 
 
-POSTCODE = re.compile(r"([A-Z]{1,2})\d[A-Z\d]?\s*\d[A-Z]{2}")
+POSTCODE = re.compile(r"(([A-Z]{1,2})\d[A-Z\d]?)\s*\d[A-Z]{2}")   # group 1: the district (CH65), group 2: the area (CH)
+# A location's first part that is not one town: a building, several places, or a note ("317 01 Freeman Hospital",
+# "Winchester and Andover", "Various Sites please see Vacancy Site details", "And surrounding areas")
+NOT_A_TOWN = re.compile(r"\d|\b(hospital|health cent|medical cent|surgery|practice|clinic|house|sites?|various|surrounding|"
+                        r"locations?|across|please|see|county|co\.?|united kingdom)\b|&| and |/|\bor\b", re.I)
+TWO_WORD_PLACES = {"brighton and hove", "barking and dagenham", "hammersmith and fulham", "kensington and chelsea", "weymouth and portland"}
+LOWER_IN_TOWNS = {"on", "under", "upon", "le", "in", "by", "the", "de", "la", "en", "sub", "next", "of", "super"}
+
+
+def town_case(name):
+    """A town written in capitals, in its usual capitals ("SOUTHEND-ON-SEA" -> "Southend-on-Sea", "ST. AUSTELL" ->
+    "St. Austell"). Names not in capitals are left as they are."""
+    if not name.isupper():
+        return name
+    parts = re.split(r"([\s-]+)", name.lower())
+    return "".join(w if i and w in LOWER_IN_TOWNS else w[:1].upper() + w[1:] for i, w in enumerate(parts))
 
 
 # GP practices, care homes and the like share names across towns ("Central Surgery" in Rugby and "The Central Surgery"
@@ -119,6 +135,8 @@ class Country:
         places = (load_json(CONFIG / cc / "places.json") or {}) if (CONFIG / cc / "places.json").exists() else {}
         self.places = {n.lower(): code for code, names in places.get("places", {}).items() for n in names}
         self.postcodes = {a: code for code, areas in places.get("postcodes", {}).items() for a in areas}
+        self.districts = {d: code for code, ds in places.get("districts", {}).items() for d in ds}
+        self.towns = {t.lower() for t in places.get("towns", [])}
         self.roles = Roles()
         self.aliases = [(re.compile(rx, re.I), key) for rx, key in ALIASES.get(cc, []) + (ALIASES["all"] if cc != "us" else [])]
 
@@ -148,9 +166,20 @@ class Country:
             if code := self.places.get(p.lower()):
                 found.add(code)
             elif m := POSTCODE.fullmatch(p.upper()):
-                if code := self.postcodes.get(m.group(1)):
+                if code := self.districts.get(m.group(1)) or self.postcodes.get(m.group(2)):
                     found.add(code)
         return found.pop() if len(found) == 1 else ""
+
+    def town(self, location):
+        """The town from a location's first part ("READING, BERKSHIRE, United Kingdom" -> "Reading"), or "" when that
+        part is a county or region, a building, several places or a note: the job then shows its location as written."""
+        first = html.unescape((location or "").split(",")[0]).strip()
+        low = first.lower()
+        if not first or (low in self.places and low not in self.towns) or low in self.by_name:
+            return ""
+        if NOT_A_TOWN.search(first) and low not in TWO_WORD_PLACES:
+            return ""
+        return town_case(first)
 
     def match(self, title, region=""):
         if self.cc == "us":

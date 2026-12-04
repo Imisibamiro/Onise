@@ -142,3 +142,31 @@ def test_the_evidence_step_leaves_out_a_licence_held_in_another_town(monkeypatch
     assert not any(e.kind == "licence" for e in run.gather_evidence("uk", uk, barton, {}, None))
     assert any(e.kind == "licence" for e in run.gather_evidence("uk", uk, here, {}, None))
     assert run.LICENCE_ELSEWHERE == {"j1"}
+
+
+@pytest.mark.parametrize("location, town", [
+    ("READING, BERKSHIRE, United Kingdom", "Reading"),
+    ("SOUTHEND-ON-SEA, ESSEX, United Kingdom", "Southend-on-Sea"),
+    ("ST. AUSTELL, PL26 6AA", "St. Austell"),
+    ("ASHTON-UNDER-LYNE, OL6 9RW", "Ashton-under-Lyne"),
+    ("Leeds, LS1 3EX", "Leeds"),
+    ("EDINBURGH, MIDLOTHIAN, United Kingdom", "Edinburgh"),        # a council area that is also a city
+    ("SURREY, United Kingdom", ""),                                  # a county, not a town
+    ("317 01 Freeman Hospital, NE7 7DN", ""),                        # a building
+    ("Winchester and Andover, SO22 5DG", ""),                        # two towns
+    ("Various Sites please see Vacancy Site details, CR0 1QG", ""),  # a note
+    ("And surrounding areas, PL14 3XD", ""),
+    ("Barking and Dagenham, RM8 2EQ", "Barking and Dagenham"),       # one London borough
+    ("B&amp;NES and Swindon, SN15 1BN", ""),
+])
+def test_the_town_is_a_town(location, town):
+    assert Country("uk").town(location) == town
+
+
+@pytest.mark.parametrize("location, region", [
+    ("Chester, CH2 1BQ", "ENG"), ("Ellesmere Port, CH65 3AD", "ENG"), ("Shrewsbury, SY1 3GZ", "ENG"),
+    ("NEWTOWN, SY16 1EF", "WLS"), ("Mold, CH7 1XG", "WLS"),
+    ("Oswestry, SY10 7AG", ""),   # a district on both sides of the border: the ad text decides, or no region
+])
+def test_border_postcodes_give_the_nation(location, region):
+    assert Country("uk").region_of(location) == region

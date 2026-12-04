@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import html
 import json
 import os
 import re
@@ -35,7 +36,7 @@ from datetime import date, datetime, timezone
 
 from onise import evidence as ev
 from onise.brain import decide, load_policy
-from onise.countries import LOCAL_EMPLOYER, Country, licence_is_here
+from onise.countries import LOCAL_EMPLOYER, Country, licence_is_here, town_case
 from onise.facts import ContactBook, band, closing, contacts
 from onise.gate import check, dedupe, group_repeats
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
@@ -216,7 +217,8 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
         detail_cc = p.get("detail_country", "")
         in_country = not detail_cc or detail_cc == cc.upper()
         region = p.get("region") if p.get("region") in country.regions else country.region_of(loc, text)
-        city = p.get("city") or loc.split(",")[0].strip()
+        loc = html.unescape(loc)
+        city = town_case(p["city"]) if p.get("city") else country.town(loc)
     url = p["url"]
     if url.startswith("http://"):
         url = "https://" + url[7:]  # job boards serve https too; the brain still refuses any link that isn't https
