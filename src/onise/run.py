@@ -320,6 +320,16 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
 
     listed = [job_out(j, f, d, (prev_jobs.get(j.id) or {}).get("first_seen")) for j, f, d in results if d.listed]
     save_json(out_dir / "jobs.json", {"country": cc.upper(), "generated_at": now(), "policy": policy["version"], "jobs": listed})
+    # each listed job's ad text, for the members' job pages (handed to the private results repository only)
+    ads = out_dir / "ads"
+    ads.mkdir(parents=True, exist_ok=True)
+    listed_ids = {j.id for j, _f, d in results if d.listed}
+    for old in ads.glob("*.json"):
+        if old.stem not in listed_ids:
+            old.unlink()
+    for j, _f, d in results:
+        if d.listed and j.text:
+            save_json(ads / f"{j.id}.json", {"id": j.id, "description": j.text})
     with open(out_dir / "decisions.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["listed", "label", "rule", "reason", "employer", "title", "location", "region", "source", "url",
