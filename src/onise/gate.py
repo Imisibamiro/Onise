@@ -65,6 +65,29 @@ def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job]]]:
     return kept, dropped
 
 
+def _words(text: str) -> str:
+    return " ".join(re.sub(r"\W+", " ", (text or "").lower()).split())
+
+
+def group_repeats(results: list[tuple[Job, list[Evidence], Decision]]) -> tuple[list, dict]:
+    """The same ad posted more than once: same employer, title and place, and the ad's text word for word (numbers
+    included, so a different pay, shift or closing date is never merged); only the link differs. Each is a real
+    opening, so none is dropped: they are listed once, the newest posting shown, with the others as more openings.
+    Only listed jobs are grouped. Returns (results without the repeats, {shown job id: [repeat jobs]})."""
+    groups = {}
+    for r in results:
+        if r[2].listed and r[0].text.strip():
+            groups.setdefault(place_key(r[0]) + (_words(r[0].text),), []).append(r)
+    more, repeat_ids = {}, set()
+    for rs in groups.values():
+        if len(rs) < 2:
+            continue
+        rs.sort(key=lambda r: (r[0].posted or "", r[0].id), reverse=True)
+        more[rs[0][0].id] = [r[0] for r in rs[1:]]
+        repeat_ids.update(r[0].id for r in rs[1:])
+    return [r for r in results if r[0].id not in repeat_ids], more
+
+
 def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]], policy: dict | None = None,
                        today: date | None = None) -> list[tuple[str, str, str]]:
     today = today or date.today()

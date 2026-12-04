@@ -37,9 +37,9 @@ from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.countries import Country
 from onise.facts import ContactBook, band, closing, contacts
-from onise.gate import check, dedupe
+from onise.gate import check, dedupe, group_repeats
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
-from onise.record import Job
+from onise.record import Job, tidy_title
 from onise.rules import is_foreign
 from onise.sources import linkcheck, search, web
 from onise.sources.boards import SOURCES, country_code
@@ -249,9 +249,53 @@ def gather_evidence(cc, country, job, emp, sponsors):
     return found
 
 
-def job_out(job, found, d, first_seen):
+# GP practices, care homes and the like share names across towns ("Central Surgery" in Rugby and in Barton): never merged
+LOCAL_EMPLOYER = re.compile(r"surgery|medical (centre|center|practice|group)|health cent(re|er)|practice|clinic\b|dental|"
+                            r"pharmacy|care home|nursing home|\bhouse\b|\blodge\b|\bmanor\b", re.I)
+
+
+def _name_words(name):
+    n = re.sub(r"\([^)]*\)", " ", name.lower()).replace("&", " and ")
+    words = re.sub(r"[^a-z0-9 ]+", " ", n).split()
+    return [w[:-1] if w.endswith("s") and len(w) > 3 else w for w in words
+            if w not in ("the", "ltd", "limited", "plc", "uk", "llp")]
+
+
+def _same_name(a, b):
+    """Two ways of writing one name: equal apart from "Ltd", "&", plurals, punctuation or a bracketed short form, or
+    one the start of the other ("Great Ormond Street Hospital" ... "for Children NHS Foundation Trust")."""
+    wa, wb = _name_words(a), _name_words(b)
+    short, long_ = sorted((wa, wb), key=len)
+    return wa == wb or (len(short) >= 3 and long_[:len(short)] == short)
+
+
+def one_name_per_sponsor(same_sponsor):
+    """UK: one employer name for the jobs matched to the same register entry that write its name in different ways
+    ("Spire Healthcare" and "Spire Healthcare Ltd"): the name most of those jobs use, preferring one not in capitals.
+    Returns how many jobs were renamed."""
+    renamed = 0
+    for js in same_sponsor.values():
+        names = Counter(j.employer for j in js if not LOCAL_EMPLOYER.search(j.employer))
+        for name in sorted(names, key=lambda n: (n != n.upper(), names[n], len(n), n), reverse=True):
+            if name not in names:
+                continue
+            group = [n for n in names if _same_name(n, name)]
+            best = max(group, key=lambda n: (n != n.upper(), names[n], len(n), n))
+            for j in js:
+                if j.employer in group and j.employer != best:
+                    j.employer, renamed = best, renamed + 1
+            for n in group:
+                del names[n]
+    return renamed
+
+
+def job_out(job, found, d, first_seen, repeats=()):
     ids = set(d.evidence_ids)
-    return {"id": job.id, "country": job.country, "title": job.title, "employer": job.employer, "url": job.url,
+    shown = tidy_title(job.title)
+    return {"id": job.id, "country": job.country, "title": shown, **({"title_in_ad": job.title} if shown != job.title else {}),
+            # the same ad posted again under other links: each is an opening of its own
+            **({"openings": 1 + len(repeats), "more_links": [r.url for r in repeats]} if repeats else {}),
+            "employer": job.employer, "url": job.url,
             "location": job.location, "city": job.city, "region": job.region,
             "role": (job.role or {}).get("label", ""), "family": (job.role or {}).get("family", ""),
             "posted": job.posted, "src": job.src, "basis": d.basis, "label": d.label, "reason": d.reason,
@@ -359,9 +403,15 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
     # the register's name for the employer first ("NHS" on a job-search site -> the trust named in the ad), so a
     # job-search copy of a national board's ad is seen as the same job and removed
     if cc in ("uk", "ca"):
+        same_sponsor = {}
         for job, _emp in jobs:
             if job.role:
-                job.employer = country.register_entry(job.employer, job.region, job.title, job.text)[1]
+                entry, job.employer = country.register_entry(job.employer, job.region, job.title, job.text)
+                if cc == "uk" and entry:
+                    same_sponsor.setdefault(entry["name"], []).append(job)
+        renamed = one_name_per_sponsor(same_sponsor)
+        if renamed:
+            print(f"[{cc}] employer names made the same for one register entry: {renamed:,} jobs", flush=True)
     jobs_only, dropped = dedupe([j for j, _ in jobs])
     keep = {id(j) for j in jobs_only}
     results = []
@@ -388,7 +438,18 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         save_json(out_dir / "blocked.json", summary)
         return 1
 
-    listed = [job_out(j, f, d, (prev_jobs.get(j.id) or {}).get("first_seen")) for j, f, d in results if d.listed]
+    # the gate has checked every job, repeats included; the same ad posted under several links is listed once
+    all_results = results
+    results, more = group_repeats(all_results)
+    shown_as = {r.id: shown for shown, rs in more.items() for r in rs}
+    summary["repeats_grouped"] = len(shown_as)
+    print(f"  the same ad under several links, listed once: {len(more):,} jobs with {len(shown_as):,} more openings", flush=True)
+
+    def first_seen(j):
+        seen = [(prev_jobs.get(x.id) or {}).get("first_seen") for x in (j, *more.get(j.id, ()))]
+        return min((s for s in seen if s), default=None)
+
+    listed = [job_out(j, f, d, first_seen(j), more.get(j.id, ())) for j, f, d in results if d.listed]
     save_json(out_dir / "jobs.json", {"country": cc.upper(), "generated_at": now(), "policy": policy["version"], "jobs": listed})
     # each listed job's ad text, for the members' job pages (handed to the private results repository only)
     ads = out_dir / "ads"
@@ -404,8 +465,9 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         w = csv.writer(f)
         w.writerow(["listed", "label", "rule", "reason", "employer", "title", "location", "region", "source", "url",
                     "evidence", "ignored evidence", "id"])
-        for j, found, d in sorted(results, key=lambda r: (not r[2].listed, r[2].rule, r[0].employer)):
-            w.writerow(["yes" if d.listed else "no", d.label, d.rule, d.reason, j.employer, j.title, j.location, j.region, j.src,
+        for j, found, d in sorted(all_results, key=lambda r: (not r[2].listed, r[2].rule, r[0].employer)):
+            listed_as = f"yes, as another opening of {shown_as[j.id]}" if j.id in shown_as else "yes"
+            w.writerow([listed_as if d.listed else "no", d.label, d.rule, d.reason, j.employer, j.title, j.location, j.region, j.src,
                         j.url, " | ".join(e.summary for e in found if e.id in d.evidence_ids), " | ".join(d.problems), j.id])
     save_json(out_dir / "run.json", summary | {"health": health})
     (out_dir / "blocked.json").unlink(missing_ok=True)

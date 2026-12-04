@@ -95,6 +95,36 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+KEEP_CAPS = {"RN", "RNS", "LPN", "LVN", "CNA", "APRN", "CRNA", "NP", "BSN", "MSN", "DNP", "ICU", "NICU", "PICU", "CVICU",
+             "MICU", "SICU", "ER", "ED", "OR", "PACU", "LDRP", "OB", "OBGYN", "PRN", "HCA", "RMN", "RGN", "NHS", "UK", "US",
+             "USA", "IV", "CVOR", "GI", "MRI", "CT", "PCU", "IMC", "ECT", "EP", "CNS", "CCU", "HR", "II", "III", "VI",
+             "AM", "PM", "LTC", "SNF", "RPN", "OHN", "SCPHN", "CAMHS", "ANP", "ACP", "RNLD", "FT", "PT", "BC", "ON", "NS",
+             "QLD", "NSW", "WA", "SA", "NT", "ACT", "VIC", "TAS", "AB", "NL", "PEI", "NB", "OHS", "IP", "CPR", "BLS",
+             "ACLS", "PALS", "CCRN", "CEN", "WOC", "WOCN", "CDE", "PH", "MH", "LD", "MDS", "ADON", "DON", "RCM", "CRC"}
+SMALL_WORDS = {"and", "of", "the", "in", "for", "to", "at", "a", "an", "or", "with", "per", "on"}
+
+
+def tidy_title(title: str) -> str:
+    """An ALL-CAPS job title in normal capitals for display ("REGISTERED NURSE - ICU" -> "Registered Nurse - ICU").
+    Common nursing abbreviations stay in capitals. Any title not in capitals is returned unchanged."""
+    if sum(c.isalpha() for c in title) < 4 or not title.isupper():
+        return title
+    first = True
+
+    def fix(m):
+        nonlocal first
+        w, was_first, first = m.group(0), first, False
+        if len(w) == 1 or (w in KEEP_CAPS and not (w == "ON" or w in SMALL_WORDS)):
+            return w
+        if m.start() and title[m.start() - 1].isdigit():
+            return w.lower()   # 2ND, 12HR
+        if w.lower() in SMALL_WORDS and not was_first:
+            return w.lower()
+        return w[0] + w[1:].lower()
+
+    return re.sub(r"[A-Z][A-Z']*", fix, title)
+
+
 def quote_is_in(quote: str, *texts: str) -> bool:
     """True when the quote appears word for word in one of the texts (after normalising spaces and punctuation)."""
     q = normalise(quote)
