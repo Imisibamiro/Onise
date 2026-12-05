@@ -328,7 +328,7 @@ def iso_date(value):
     value = str(value or "").strip()
     if re.match(r"\d{4}-\d{2}-\d{2}", value):
         return value[:10]
-    for form in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y", "%d %B %Y", "%d %b %Y", "%a %b %d %H:%M:%S UTC %Y"):
+    for form in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y", "%d %B %Y", "%d %b %Y", "%a %b %d %H:%M:%S UTC %Y", "%d-%b-%Y"):
         try:
             return datetime.strptime(value, form).strftime("%Y-%m-%d")
         except ValueError:
@@ -583,6 +583,7 @@ JOB_URL = [re.compile(p) for p in (
     r"/jobs/(?P<id>\d+)/(?P<slug>[^/]+)/job$",                  # iCIMS: /jobs/<id>/<title>/job
     r"/job/(?P<id>[A-Z0-9]{4,}/[A-Z0-9]{6,})/(?P<slug>[a-z0-9-]+)/?$",  # /job/<site>/<id>/<title> (Alfred Health)
     r"/job/(?P<slug>[^/]+)/(?P<id>\d{6,})/?$",                  # SuccessFactors: /job/<place-and-title>/<id>/
+    r"/careers/JobDetail/(?P<slug>[^/]+)/(?P<id>\d+)/?$",       # Avature: /careers/JobDetail/<title>/<id> (Regis)
     r"/job/(?P<id>[^/]+)/(?P<slug>[^/?#]+?)/?$",                # Phenom and others: /job/<id>/<title>
     r"/jobs/(?P<slug>[a-z0-9-]+?)-(?P<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
     r"/jobs/(?P<id>(?P<slug>[a-z0-9-]+-[a-z0-9-]+))$",          # /jobs/<title-and-place>
@@ -596,24 +597,44 @@ JOB_URL = [re.compile(p) for p in (
 
 
 def _robots(base):
-    """(paths robots may not read, the Crawl-delay the site asks for, sitemaps it lists)."""
+    """(the site's robots rules for every crawler, as (allowed, pattern) pairs, the Crawl-delay the site asks for, the
+    sitemaps it lists). robots_allows reads the rules."""
     try:
         text = http(base + "/robots.txt")
-    except Exception:  # no robots.txt: nothing is off limits
-        return [], 0, []
-    rules, delay, maps, ours = [], 0, [], False
+    except Exception as err:
+        code = getattr(err, "code", None)
+        if code and 400 <= code < 500 and code not in (401, 403):   # there is no robots.txt: nothing is off limits
+            return [], 0, []
+        # the site didn't answer, failed, or refuses us: read nothing this run (its jobs are carried forward)
+        return [(False, "/")], 0, []
+    rules, delay, maps, ours, naming = [], 0, [], False, False
     for line in text.splitlines():
-        field, _, value = line.partition(":")
+        field, _, value = line.split("#", 1)[0].partition(":")
         field, value = field.strip().lower(), value.strip()
-        if field == "user-agent":
-            ours = value == "*"
-        elif field == "disallow" and ours and value:
-            rules.append(value.rstrip("*"))
+        if field == "user-agent":   # several User-agent lines in a row share the rules under them
+            ours = (ours and naming) or value == "*"
+            naming = True
+            continue
+        naming = False
+        if field in ("allow", "disallow") and ours and value:
+            rules.append((field == "allow", value))
         elif field == "crawl-delay" and ours:
             delay = float(value) if re.fullmatch(r"\d+(\.\d+)?", value) else 0
         elif field == "sitemap":
             maps.append(value)
     return rules, delay, maps
+
+
+def robots_allows(path, rules):
+    """Whether robots lets us read path (with its query): the longest rule that matches decides, and on a tie Allow
+    wins (the robots standard, RFC 9309). "*" matches anything and a final "$" ends the address."""
+    best = (-1, True)
+    for allowed, pattern in rules:
+        rx = re.escape(pattern).replace(r"\*", ".*")
+        rx = rx[:-2] + "$" if rx.endswith(r"\$") else rx
+        if re.match(rx, path) and (len(pattern), allowed) > best:
+            best = (len(pattern), allowed)
+    return best[1]
 
 
 def _locs(xml):
@@ -622,7 +643,8 @@ def _locs(xml):
 
 def _ad_html(url, ad):
     """An ad shown only as HTML (no schema.org data): the text between ad["from"] and ad["to"] (patterns), the page's
-    heading as its title, and the place and date picked out by the ad["loc"] and ad["posted"] patterns."""
+    heading as its title (or the ad["title"] pattern, where the heading is the site's name), and the place and date
+    picked out by the ad["loc"] and ad["posted"] patterns."""
     page = http(url)
     start = re.search(ad["from"], page)
     if not start:
@@ -631,7 +653,7 @@ def _ad_html(url, ad):
     text = clean_desc(strip_html(page[start.start():start.end() + end.start() if end else None]))
     loc = re.search(ad["loc"], page) if ad.get("loc") else None
     posted = re.search(ad["posted"], page) if ad.get("posted") else None
-    title = re.search(r"(?is)<h1[^>]*>(.*?)</h1>", page)
+    title = re.search(ad.get("title") or r"(?is)<h1[^>]*>(.*?)</h1>", page)
     return (text, strip_html(loc.group(1)) if loc else "", "", "", iso_date(posted.group(1)) if posted else "", "",
             strip_html(title.group(1)) if title else "")
 
@@ -655,14 +677,20 @@ def careers_site_detail(url, emp=None):
     return (*posting_detail(url, item), strip_html(item.get("title") or ""))
 
 
-def _listing_pages(emp, tally):
+def _listing_pages(emp, tally, rules=()):
     """Job page addresses linked from the site's own job list (config "pages"; "{n}" counts up through page numbers
-    until a page adds nothing new), for sites whose sitemaps don't list their jobs."""
-    found = []
+    until a page adds nothing new, or by "step" from 0 for lists that count jobs: ?jobOffset=0, 6, 12...), for sites
+    whose sitemaps don't list their jobs. A list page robots doesn't allow is not read."""
+    found, step = [], emp.get("step")
     for page in emp["pages"]:
         for n in range(1, 101 if "{n}" in page else 2):
+            address = page.format(n=(n - 1) * step if step else n)
+            parts = urllib.parse.urlsplit(address)
+            if not robots_allows(parts.path + (f"?{parts.query}" if parts.query else ""), rules):
+                tally.failed(SourceError(f"robots.txt doesn't allow {parts.path}"))
+                break
             try:
-                text = http(page.format(n=n))
+                text = http(address)
                 tally.ok()
             except Exception as err:
                 tally.failed(err)
@@ -709,12 +737,14 @@ def careers_site(emp, _queries):
         set_gap(base, delay)
     prefer, jobs, tally = emp.get("prefer", ""), {}, _Tally(f"careers site {host}")
     if emp.get("pages"):
-        urls = _listing_pages(emp, tally)
+        urls = _listing_pages(emp, tally, rules)
     else:
         urls = _sitemap_pages(base, emp.get("sitemaps") or listed or [base + "/sitemap.xml"], prefer, tally)
     for url in urls:
-        path = urllib.parse.urlsplit(url).path
-        if any(path.startswith(r) for r in rules) or (emp.get("pages") and urllib.parse.urlsplit(url).hostname != host):
+        parts = urllib.parse.urlsplit(url)
+        path = parts.path
+        if not robots_allows(path + (f"?{parts.query}" if parts.query else ""), rules) or (
+                emp.get("pages") and parts.hostname != host):
             continue
         if emp.get("only") and not path.startswith(emp["only"]):
             continue

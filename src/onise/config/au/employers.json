@@ -245,6 +245,38 @@
    "sponsorFound": "2026-12-05",
    "sponsorNote": "Approved by the owner on 2026-12-05.",
    "sponsorChecked": "2026-12-05"
+  },
+  {
+   "name": "Epworth HealthCare",
+   "kind": "Hospital",
+   "ats": "smartrecruiters",
+   "token": "Epworth",
+   "color": null
+  },
+  {
+   "name": "Ramsay Health Care",
+   "kind": "Hospital",
+   "ats": "smartrecruiters",
+   "token": "RamsayHealthCare1",
+   "color": null
+  },
+  {
+   "name": "Regis Aged Care",
+   "kind": "Aged care",
+   "ats": "careers_site",
+   "careers": "https://regis.avature.net",
+   "pages": [
+    "https://regis.avature.net/en_US/careers/SearchJobs/?jobOffset={n}"
+   ],
+   "step": 6,
+   "ad": {
+    "from": "Description and requirements\\s*</h3>",
+    "to": "</article>",
+    "loc": "Office Location\\s*</div>\\s*<div[^>]*>\\s*([^<]+?)\\s*<",
+    "posted": "Posted date\\s*</div>\\s*<div[^>]*>\\s*([^<]+?)\\s*<",
+    "title": "(?is)<h2[^>]*>(.*?)</h2>"
+   },
+   "color": null
   }
  ]
 }

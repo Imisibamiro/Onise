@@ -167,3 +167,41 @@ def test_a_shared_site_keeps_only_this_employers_pages(monkeypatch):
     assert "B7BP7/T111KOF5G" in every                                         # /job/<site>/<id>/<title>
     sf = next(j for j in boards.careers_site({"careers": SITE}, []) if j["key"].endswith(":1358422766"))
     assert sf["title"] == "Ballarat Registered Nurse VIC 3350"                # the title is in the address, not the number
+
+
+def test_robots_the_longest_matching_rule_decides():
+    rules = [(False, "/"), (True, "/careers"), (True, "/*/careers"), (False, "/careers/*qtvc="), (True, "/$")]
+    assert boards.robots_allows("/en_US/careers/JobDetail/Registered-Nurse/1", rules)
+    assert not boards.robots_allows("/onboarding/x", rules)                         # only "Disallow: /" matches
+    assert not boards.robots_allows("/careers/JobDetail/x?qtvc=1", rules)           # the longer Disallow wins
+    assert boards.robots_allows("/", rules) and not boards.robots_allows("/x", [(False, "/x"), (False, "/")])
+
+
+def test_robots_rules_for_every_crawler_only(monkeypatch):
+    text = "User-agent: GPTBot\nDisallow: /\n\nUser-agent: Googlebot\nUser-agent: *\nDisallow: /private/\nAllow: /private/jobs\n"
+    monkeypatch.setattr(boards, "http", lambda url, **_kw: text)
+    rules, _, _ = boards._robots(SITE)
+    assert rules == [(False, "/private/"), (True, "/private/jobs")]
+
+
+class _HTTPFail(Exception):
+    def __init__(self, code):
+        super().__init__(f"HTTP Error {code}")
+        self.code = code
+
+
+@pytest.mark.parametrize("failure,allowed", [(_HTTPFail(404), True), (_HTTPFail(410), True), (_HTTPFail(403), False),
+                                             (_HTTPFail(503), False), (web.SourceError("timed out"), False)])
+def test_no_robots_file_means_no_limits_but_a_failure_means_read_nothing(monkeypatch, failure, allowed):
+    def fail(url, **_kw):
+        raise failure
+    monkeypatch.setattr(boards, "http", fail)
+    rules, _, _ = boards._robots(SITE)
+    assert boards.robots_allows("/job/R1/Nurse", rules) is allowed
+
+
+def test_a_job_list_page_robots_disallows_is_not_read(monkeypatch):
+    asked = []
+    monkeypatch.setattr(boards, "http", lambda url, **_kw: asked.append(url) or "")
+    found = boards._listing_pages({"pages": [SITE + "/search?page={n}"]}, boards._Tally("x"), [(False, "/search")])
+    assert found == [] and asked == []
