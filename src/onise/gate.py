@@ -25,6 +25,7 @@ from datetime import date
 
 from onise.brain import not_seen
 from onise.facts import closing
+from onise.identity import posting_key, same_ad
 from onise.record import Decision, Evidence, Job, quote_is_in
 from onise.sponsorship import read_sponsorship
 
@@ -44,23 +45,37 @@ def place_key(job: Job) -> tuple:
     return (job.employer.lower().strip(), " ".join(job.title.lower().split()), (job.city or job.location).lower().strip())
 
 
-def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job]]]:
+def rank(job: Job) -> int:
+    """Which copy of a job is shown: the employer's own board read by us, then the open job data (the employer's own
+    posting, read by Stapply), then a job-search site."""
+    return 0 if job.src == "employer" and job.via != "snapshot" else 1 if job.src == "employer" else 2
+
+
+def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job, str]]]:
     """Remove copies, not vacancies. An employer's board can post several jobs with the same title in the same city
-    (different units or shifts): those are all kept. Dropped: a second job with the same link, and a job-search
-    copy when the employer's own board, or an earlier search result, has the same employer, title and place.
-    Returns (kept, [(dropped, kept instead)])."""
-    by_url, by_place, kept, dropped = {}, {}, [], []
-    employer_first = sorted(jobs, key=lambda j: j.src != "employer")  # the employer's copy wins
-    for j in employer_first:
-        if j.url in by_url:
-            dropped.append((j, by_url[j.url]))
+    (different units or shifts): those are all kept. Dropped, with the reason (the owner's duplicates table):
+      - the same posting under another link or from another source: the same hiring system and posting number
+        (identity.posting_key), so a Workday job found on the board and in the open job data is one job
+      - a job-search copy when the employer's own posting has the same employer, title and place
+      - an open-job-data copy of a job we read on the employer's board under a different number: same employer,
+        title and place, and the same ad (nearly all the same words and exactly the same figures)
+    Returns (kept, [(dropped, kept instead, why)])."""
+    by_key, by_place, kept, dropped = {}, {}, [], []
+    for j in sorted(jobs, key=rank):   # the best copy first
+        k = posting_key(j.url)
+        if k in by_key:
+            dropped.append((j, by_key[k], "same posting number" if not k.startswith("link:") else "same link"))
             continue
-        k = place_key(j)
-        if j.src != "employer" and k in by_place:
-            dropped.append((j, by_place[k]))
+        place = place_key(j)
+        twin = by_place.get(place)
+        if twin is not None and j.src != "employer":
+            dropped.append((j, twin, "job-search copy of the employer's posting"))
             continue
-        by_url[j.url] = j
-        by_place.setdefault(k, j)
+        if twin is not None and j.via == "snapshot" and twin.via != "snapshot" and same_ad(j.text, twin.text):
+            dropped.append((j, twin, "the same ad in the open job data"))
+            continue
+        by_key[k] = j
+        by_place.setdefault(place, j)
         kept.append(j)
     return kept, dropped
 

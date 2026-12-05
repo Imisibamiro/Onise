@@ -1,10 +1,10 @@
 {
- "version": "uk-2026-12-04.2",
+ "version": "uk-2026-12-05.1",
  "country": "UK",
  "country_name": "the UK",
  "about": "UK: the Home Office register of licensed sponsors is the licence evidence. Changing this file changes what is listed: bump the version.",
  "max_age_days": 120,
- "open_check": {"board": 3, "workday": 16, "search": 5, "search_keep_days": 14},
+ "open_check": {"board": 3, "snapshot": 3, "workday": 16, "search": 5, "search_keep_days": 14},
  "closed_families": {
   "Nursing support": "The UK care worker visa closed to new applicants on 22 July 2025."
  },

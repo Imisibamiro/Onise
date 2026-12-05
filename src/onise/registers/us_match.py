@@ -31,6 +31,9 @@ class Sponsors:
 
     def for_employer(self, emp):
         """Visa filings for a job's employer. Names from job-search sites must match a filing name exactly."""
+        if emp.get("source") == "snapshot" and not emp.get("configured"):
+            # the open job data's labels: only the names given (a one-word label gets none, see sources/snapshot.py)
+            return self.lookup(tuple(emp.get("match") or ()), exact=True) if emp.get("match") else None
         if emp.get("source") == "aggregator" and not emp.get("configured"):
             extra = self.search_review.get(norm_name(emp["name"]), [])
             return self.lookup(tuple(emp.get("match") or [emp["name"]]) + tuple(extra), exact=True)

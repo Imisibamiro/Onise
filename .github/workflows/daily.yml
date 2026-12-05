@@ -60,8 +60,7 @@ jobs:
           else
             echo "No handed-over ad texts"
           fi
-          # every day: the latest open snapshot of Workday postings, for the Workday ads still waiting to be read
-          uv run python -m onise.seed us --snapshot
+          # the day's open job data itself is read by the run (sources/snapshot.py)
       - name: Collect, decide and check
         run: uv run python -m onise.run ${{ matrix.country }}
       - name: Save ads, sponsor lists and results for next time
@@ -80,6 +79,8 @@ jobs:
           git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" results 2>/dev/null
           mkdir -p "results/data/onise/$CC"
           cp work/data/out/$CC/jobs.json work/data/out/$CC/decisions.csv work/data/out/$CC/run.json "results/data/onise/$CC/"
+          # the owner's tables: copies of one job removed (and why), and the employers the open job data brings
+          cp work/data/out/$CC/duplicates.csv work/data/out/$CC/new_employers.csv "results/data/onise/$CC/" 2>/dev/null || true
           # the listed jobs' ad texts (this private repository only: the public run log never shows them)
           rm -rf "results/data/onise/$CC/ads" && cp -r "work/data/out/$CC/ads" "results/data/onise/$CC/ads" 2>/dev/null || true
           if [ "$CC" = us ]; then cp work/data/support_sponsors.json work/data/support_phones.json "results/data/onise/us/" 2>/dev/null || true; fi

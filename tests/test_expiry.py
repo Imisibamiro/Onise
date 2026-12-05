@@ -109,7 +109,7 @@ def test_an_ad_without_a_posted_date_ages_from_when_we_first_saw_it():
 
 def test_the_us_age_limit_is_120_days():
     assert load_policy("us")["max_age_days"] == 120
-    assert all(load_policy(cc)["open_check"] == {"board": 3, "workday": 16, "search": 5, "search_keep_days": 14}
+    assert all(load_policy(cc)["open_check"] == {"board": 3, "snapshot": 3, "workday": 16, "search": 5, "search_keep_days": 14}
                for cc in ("us", "uk", "ca", "au"))
 
 

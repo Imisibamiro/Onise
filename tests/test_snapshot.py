@@ -1,0 +1,148 @@
+"""The open job data (sources/snapshot.py) and one listing per real job across sources (identity.py, gate.dedupe)."""
+import csv
+import json
+from datetime import date
+
+import pytest
+
+from onise import run
+from onise.countries import Country
+from onise.gate import dedupe
+from onise.identity import posting_key, same_ad
+from onise.record import Job
+from onise.sources import snapshot
+
+SITE = "https://jobs.demosite.org"
+WD = "https://demohealth.wd1.myworkdayjobs.com"
+
+
+@pytest.mark.parametrize("a, b", [
+    (f"{WD}/Careers/job/Leeds/Staff-Nurse_R1234", f"{WD}/en-US/Careers/job/Leeds/Staff-Nurse_R1234/"),
+    (f"{WD}/Careers/job/Leeds/Staff-Nurse_R1234", f"{WD}/Nursing/job/York/Staff-Nurse-Wards_R1234"),   # two sites, one requisition
+    ("https://careers-demohealth.icims.com/jobs/12882/nurse/job?in_iframe=1", "https://careers-demohealth.icims.com/jobs/12882/nurse/job"),
+    ("https://www.jobbank.gc.ca/jobsearch/jobposting/3721913?source=searchresults", "https://www.jobbank.gc.ca/jobsearch/jobposting/3721913"),
+    ("https://abcd.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/486", "https://abcd.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/486/?utm=x"),
+])
+def test_one_posting_however_its_link_is_written(a, b):
+    assert posting_key(a) == posting_key(b)
+
+
+@pytest.mark.parametrize("a, b", [
+    (f"{WD}/Careers/job/Leeds/Staff-Nurse_R1234", f"{WD}/Careers/job/Leeds/Staff-Nurse_R1235"),
+    ("https://careers-demohealth.icims.com/jobs/12882/nurse/job", "https://careers-otherhealth.icims.com/jobs/12882/nurse/job"),
+    (f"{SITE}/jobs/nurse?id=1", f"{SITE}/jobs/nurse-2"),
+])
+def test_different_postings_never_share_a_key(a, b):
+    assert posting_key(a) != posting_key(b)
+
+
+def test_the_same_ad_needs_the_same_figures():
+    ad = "Staff nurse on our cardiac ward. Pay $40 an hour, 36 hours a week. Days and nights."
+    assert same_ad(ad, ad.replace("Days and nights.", "Days and nights"))
+    assert not same_ad(ad, ad.replace("$40", "$45"))           # different pay: a different job
+    assert not same_ad(ad, "Theatre nurse for day surgery. Pay $40 an hour, 36 hours a week.")
+
+
+def job(i, url, via="board", src="employer", text="Ward nurse. Pay $40 an hour.", title="Registered Nurse"):
+    return Job(id=f"j{i}", country="US", title=title, employer="Demo Health", url=url, city="Leeds", text=text,
+               src=src, via=via)
+
+
+def test_dedupe_keeps_the_employers_own_read_and_says_why():
+    board = job(1, f"{WD}/Careers/job/Leeds/Staff-Nurse_R1", via="workday")
+    copy = job(2, f"{WD}/en-US/Careers/job/Leeds/Staff-Nurse_R1", via="snapshot")
+    other_number = job(3, f"{SITE}/nurse/77", via="snapshot")                       # same ad, other link: a copy
+    other_pay = job(4, f"{SITE}/nurse/78", via="snapshot", text="Ward nurse. Pay $45 an hour.")  # a different job
+    search = job(5, "https://www.indeed.com/viewjob?jk=1", via="search", src="search")
+    kept, dropped = dedupe([copy, other_number, other_pay, search, board])
+    assert [j.id for j in kept] == ["j1", "j4"]
+    assert {(d.id, k.id, why) for d, k, why in dropped} == {
+        ("j2", "j1", "same posting number"), ("j3", "j1", "the same ad in the open job data"),
+        ("j5", "j1", "job-search copy of the employer's posting")}
+
+
+def test_one_word_labels_are_not_matched_on_a_guess(monkeypatch):
+    monkeypatch.setattr(snapshot, "names", lambda cc: {"Sanford": {"name": "Sanford Health", "match": ["SANFORD HEALTH"]}})
+    assert snapshot.match_names("Mercy", {}) == []
+    assert snapshot.match_names("Banner Health", {}) == ["Banner Health"]
+    assert snapshot.employer({"company": "Sanford Health", "company_label": "Sanford"}, "us")["match"] == ["SANFORD HEALTH"]
+    assert snapshot.shown_name("amadaseniorcare", {}) == "Amadaseniorcare"
+
+
+def test_postings_from_our_own_boards_keep_our_key():
+    emps = [{"name": "Demo Health", "ats": "workday", "tenant": "demohealth", "wd": "wd1", "site": "Careers"}]
+    rows = [{"url": f"{WD}/en-US/Careers/job/Leeds/Staff-Nurse_R1", "title": "Staff Nurse", "company": "Demohealth",
+             "description": "Ward nurse.", "fetched_at": "2026-12-04T10:00:00", "posted_at": "2026-12-01"},
+            {"url": f"{SITE}/nurse/9", "title": "Staff Nurse", "company": "Other Healthcare", "description": "Ward nurse.",
+             "fetched_at": "2026-12-04T10:00:00"},
+            {"url": f"{SITE}/nurse/10", "title": "Staff Nurse", "company": "joveo dev sandbox", "description": "x"}]
+    out = snapshot.postings("uk", rows, emps)
+    assert [(p["key"], e and e["name"]) for p, e in out] == [("wd:demohealth:/job/Leeds/Staff-Nurse_R1", "Demo Health"),
+                                                            ("snap:link:jobs.demosite.org/nurse/9", None)]
+    assert out[0][0]["confirmed"] == "2026-12-04" and out[0][0]["via"] == "snapshot"
+
+
+def test_rows_reads_only_our_titles_and_keeps_the_days_copy(tmp_path, monkeypatch):
+    duckdb = pytest.importorskip("duckdb")
+    monkeypatch.setattr(snapshot, "CACHE", tmp_path / "cache")
+    data = tmp_path / "all.parquet"
+    con = duckdb.connect()
+    con.execute("""CREATE TABLE t AS SELECT * FROM (VALUES
+        ('https://a.org/1', 'Registered Nurse', 'Acme Hospital', 'US', false, 'Ward nurse.'),
+        ('https://a.org/2', 'Software Engineer', 'Acme Hospital', 'US', false, 'Code.'),
+        ('https://a.org/3', 'Registered Nurse', 'Acme Hospital', 'US', true, 'Old.'),
+        ('https://b.org/4', 'Registered Nurse', 'Tiny Clinic', 'US', false, 'Ward nurse.'),
+        ('https://b.org/5', 'Registered Nurse', 'Tiny Clinic', 'US', false, 'We sponsor H-1B visas.'),
+        ('https://c.org/6', 'Registered Nurse', 'Acme Hospital', 'GB', false, 'Ward nurse.')
+    ) v(url, title, company, country_iso, is_stale, description)""")
+    for col in ("ats_type", "location", "region", "posted_at", "fetched_at", "application_deadline", "employment_type"):
+        con.execute(f"ALTER TABLE t ADD COLUMN {col} VARCHAR")
+    con.execute(f"COPY t TO '{data}' (FORMAT parquet)")
+    found, made = snapshot.rows("us", wanted=lambda c: c == "Acme Hospital", con=duckdb.connect(), source=str(data),
+                                generated="2026-12-05T00:00:00")
+    assert sorted(r["url"] for r in found) == ["https://a.org/1", "https://b.org/5"]   # records, or the ad mentions visas
+    again, _ = snapshot.rows("us", con=object(), source=str(data), generated="2026-12-05T00:00:00")  # from the cache
+    assert again == found
+
+
+def test_fresh_copy():
+    assert snapshot.fresh("2026-12-04T14:30:00", date(2026, 12, 5))
+    assert not snapshot.fresh("2026-11-20T14:30:00", date(2026, 12, 5))
+    assert not snapshot.fresh("", date(2026, 12, 5))
+
+
+@pytest.fixture
+def snap_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "DATA", tmp_path / "data")
+    monkeypatch.setattr(run, "CACHE", tmp_path / "cache")
+    wd = {"name": "Demo Health", "ats": "workday", "tenant": "demohealth", "wd": "wd1", "site": "Careers"}
+    monkeypatch.setattr(run, "employers_for", lambda cc: [wd])
+    licensed = {"name": "Demo Health", "routes": ["Skilled Worker"], "ratings": ["Worker (A rating)"]}
+    monkeypatch.setattr(Country, "register_entry", lambda self, name, *a: (licensed if name in ("Demo Health", "Other Healthcare") else None, name))
+    read = []
+    monkeypatch.setitem(run.SOURCES, "workday", lambda emp, q: read.append(emp["name"]) or [])
+    today = date.today().isoformat()
+    rows = [{"url": f"{WD}/Careers/job/Leeds/Staff-Nurse_R1", "title": "Staff Nurse", "company": "Demohealth",
+             "location": "Leeds, LS1 3EX", "description": "Join our ward team. Pay £32,000 a year.", "fetched_at": today,
+             "posted_at": today},
+            {"url": f"{SITE}/nurse/9", "title": "Staff Nurse", "company": "Other Healthcare", "location": "York, YO1 7HH",
+             "description": "Nurse for our care home.", "fetched_at": today, "posted_at": today},
+            {"url": f"{SITE}/nurse/10", "title": "Staff Nurse", "company": "Nobody Ltd", "location": "York, YO1 7HH",
+             "description": "Nurse for our care home.", "fetched_at": today, "posted_at": today}]
+    monkeypatch.setattr(snapshot, "rows", lambda cc, wanted=None, boards=(): (rows, today + "T00:00:00"))
+    run.run("uk", accept=True, use_search=False, use_snapshot=True)
+    return tmp_path / "data" / "out" / "uk", read
+
+
+def test_a_run_takes_postings_from_the_open_job_data(snap_run):
+    out, read = snap_run
+    assert read == []   # the Workday board was not read: the copy stood in for it
+    jobs = {j["employer"]: j for j in json.loads((out / "jobs.json").read_text())["jobs"]}
+    assert set(jobs) == {"Demo Health", "Other Healthcare"}   # "Nobody Ltd" is on no record: not listed
+    assert jobs["Demo Health"]["via"] == "snapshot" and jobs["Other Healthcare"]["board"] == snapshot.BOARD
+    rows = list(csv.DictReader(open(out / "decisions.csv")))
+    assert {r["employer"]: r["listed"] for r in rows}["Nobody Ltd"] == "no"
+    assert (out / "duplicates.csv").exists()
+    new = {r["label in the data"]: r for r in csv.DictReader(open(out / "new_employers.csv"))}
+    assert new["Other Healthcare"]["jobs listed"] == "1" and new["Nobody Ltd"]["jobs listed"] == "0"
+    assert json.loads((out / "run.json").read_text())["health"][snapshot.BOARD]["ok"]

@@ -66,3 +66,9 @@ def test_other_staff_wording_fits_the_job():
     assert "no nurses on record" in rn[0].summary
     other = next(e for e in np if e.kind == "other_staff_record")
     assert "none for this kind of role" in other.summary and "no nurses" not in other.summary
+
+
+def test_lmia_dates_read_oldest_to_newest():
+    from onise.evidence import ca_lmia
+    ev = ca_lmia({"name": "Demo Care", "positions": 12, "nursing": {"31301": 12}, "quarters": ["2026Q2", "2025Q3", "2026Q1"]})
+    assert ev[0].period == "2025Q3 to 2026Q2"

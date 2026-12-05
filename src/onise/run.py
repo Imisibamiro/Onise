@@ -5,7 +5,9 @@
   python -m onise.run ca --no-search --max-employers 5   a quick local try
 
 Steps
-  1. Collect: every configured employer job board for the country, then Indeed searches (discovery only).
+  1. Collect: the open job data (sources/snapshot.py: the day's copy of the postings on employers' own hiring
+     systems, which also stands in for reading our Workday boards), every configured employer job board for the
+     country, then Indeed searches (discovery only).
      A board that fails is reported, and its jobs from the last good run are carried forward with the day each was
      last seen open; a job-search ad no search shows today is kept while its link on the employer's site still opens.
      The brain drops any job not seen open within the policy's limits ("open_check") or past its ad's closing date.
@@ -44,7 +46,7 @@ from onise.gate import check, dedupe, group_repeats
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job, tidy_title
 from onise.rules import is_foreign
-from onise.sources import linkcheck, search, web
+from onise.sources import linkcheck, search, snapshot, web
 from onise.sources import workday as wdsource
 from onise.sources.boards import SOURCES, country_code
 from onise.sources.web import clean_desc
@@ -143,8 +145,42 @@ def read_again(saved, p):
     return saved["closes"] != p["closes"]
 
 
-def collect_boards(cc, country, store, max_employers=None):
-    emps = [e for e in employers_for(cc) if e.get("ats") in SOURCES][:max_employers]
+def collect_snapshot(cc, country, store, wanted=None):
+    """Postings from the open job data. Returns (postings, health, names of the Workday boards it stands in for).
+    A failure is reported like a failed board: the jobs it gave last time are carried forward, and our Workday
+    boards are read as before."""
+    emps = employers_for(cc)
+    boards = [f"https://{e['tenant'].lower()}." for e in emps if (e.get("ats") or "").startswith("workday") and e.get("tenant")]
+    try:
+        found, made = snapshot.rows(cc, wanted, boards=boards)
+    except Exception as err:
+        return [], {snapshot.BOARD: {"ok": False, "jobs": 0, "error": f"{err.__class__.__name__}: {err}"[:200]}}, set()
+    stand_in = snapshot.fresh(made)
+    out, covered = [], set()
+    for p, emp in snapshot.postings(cc, found, emps):
+        if emp and (emp.get("ats") or "").startswith("workday"):
+            if not stand_in:
+                continue   # the copy is too old: the board is read as before
+            covered.add(emp["name"])
+        e = emp or snapshot.employer(p, cc)
+        role = role_of(country, p, e)
+        if not role:
+            continue
+        jid = job_id(cc, p["key"])
+        saved = store.get(jid) or {}
+        if p["text"] and (not saved.get("text") or saved.get("fetched", "") < made):
+            store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": made or now(), "text_from": snapshot.BOARD})
+        elif saved.get("text") and not p["text"]:
+            p["text"] = saved["text"]
+        out.append((jid, p, role, e))
+    print(f"[{cc}] open job data of {made[:16] or 'unknown date'}: {len(found):,} postings with one of our titles, "
+          f"{len(out):,} kept; stands in for {len(covered):,} Workday boards", flush=True)
+    return out, {snapshot.BOARD: {"ok": True, "jobs": len(out), "error": None}}, covered
+
+
+def collect_boards(cc, country, store, max_employers=None, skip=()):
+    """Every configured employer board, except the Workday boards the open job data stands in for today (`skip`)."""
+    emps = [e for e in employers_for(cc) if e.get("ats") in SOURCES and e["name"] not in skip][:max_employers]
     queries = country.pipe.get("feed_queries") or US_QUERIES
 
     def read(emp):
@@ -386,7 +422,7 @@ def job_out(job, found, d, first_seen, repeats=()):
             "last_seen": job.confirmed or now()[:10], "checked": now()}
 
 
-def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
+def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_snapshot=False):
     cc = cc.lower()
     LICENCE_ELSEWHERE.clear()
     country, policy = Country(cc), load_policy(cc)
@@ -394,14 +430,6 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
     prev_run = load_json(out_dir / "run.json") or {}
     prev_jobs = {j["id"]: j for j in (load_json(out_dir / "jobs.json") or {}).get("jobs", [])}
     store = AdStore(cc)
-    print(f"[{cc}] collecting employer boards", flush=True)
-    postings, health = collect_boards(cc, country, store, max_employers)
-    if use_search:
-        print(f"[{cc}] searching Indeed", flush=True)
-        found, h = collect_search(cc, country, store, searches)
-        postings += found
-        health.update(h)
-
     sponsors = places = None
     if cc == "us":
         from onise.places import Places
@@ -413,6 +441,25 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
 
     def configured(name):
         return emp_by_name.get(name) or next((e for rx, e in by_pattern if name and rx.search(name)), None)
+
+    postings, health, covered = [], {}, set()
+    if use_snapshot:
+        print(f"[{cc}] reading the open job data", flush=True)
+        checked = snapshot.names(cc)
+        # US: ad texts only for employers on the public records (and ads that mention sponsorship, always fetched)
+        wanted = (lambda label: bool(configured(snapshot.shown_name(label, checked))) or
+                  sponsors.lookup(tuple(snapshot.match_names(label, checked)), exact=True) is not None) if sponsors else None
+        postings, health, covered = collect_snapshot(cc, country, store, wanted)
+    print(f"[{cc}] collecting employer boards", flush=True)
+    found, h = collect_boards(cc, country, store, max_employers, skip=covered)
+    postings += found
+    health.update(h)
+    if use_search:
+        print(f"[{cc}] searching Indeed", flush=True)
+        found, h = collect_search(cc, country, store, searches)
+        postings += found
+        health.update(h)
+
     book = ContactBook(cc)
 
     jobs = []
@@ -486,6 +533,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
         if renamed:
             print(f"[{cc}] employer names made the same for one register entry: {renamed:,} jobs", flush=True)
     jobs_only, dropped = dedupe([j for j, _ in jobs])
+    print(f"[{cc}] copies of the same job removed: {dict(Counter(why for *_, why in dropped))}", flush=True)
     keep = {id(j) for j in jobs_only}
     results = []
     for job, emp in jobs:
@@ -543,6 +591,41 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None):
             listed_as = f"yes, as another opening of {shown_as[j.id]}" if j.id in shown_as else "yes"
             w.writerow([listed_as if d.listed else "no", d.label, d.rule, d.reason, j.employer, j.title, j.location, j.region, j.src,
                         j.url, " | ".join(e.summary for e in found if e.id in d.evidence_ids), " | ".join(d.problems), j.id])
+    # the owner's new-employer table: every employer the open job data brings that we don't configure, with its jobs,
+    # how many are listed and on what record, newest first-seen first. One-word labels need a checked name in
+    # config/snapshot_employers.json before they can match any record.
+    snap_emp = {j.id: e for j, e in jobs if e.get("source") == "snapshot" or e.get("board") == snapshot.BOARD}
+    if snap_emp:
+        seen_path = CACHE / "snapshot" / f"{cc}_employers.json"
+        first = load_json(seen_path) or {}
+        table = {}
+        for j, found, d in all_results:
+            e = snap_emp.get(j.id)
+            if not e:
+                continue
+            label = e.get("label_in_data") or e["name"]
+            first.setdefault(label, date.today().isoformat())
+            t = table.setdefault(label, {"name": j.employer, "jobs": 0, "listed": 0, "bases": Counter(), "record": "",
+                                         "check": "" if e.get("match") or e.get("configured") else "needs a checked name"})
+            t["jobs"] += 1
+            if d.listed:
+                t["listed"] += 1
+                t["bases"][d.label] += 1
+                t["record"] = t["record"] or next((x.summary for x in found if x.id in d.evidence_ids), "")
+        save_json(seen_path, first)
+        with open(out_dir / "new_employers.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["first seen", "label in the data", "shown as", "jobs seen", "jobs listed", "listed as", "record", "note"])
+            for label, t in sorted(table.items(), key=lambda kv: (first[kv[0]], kv[1]["jobs"]), reverse=True):
+                w.writerow([first[label], label, t["name"], t["jobs"], t["listed"],
+                            "; ".join(f"{k} ({n})" for k, n in t["bases"].most_common()), t["record"], t["check"]])
+    # the owner's duplicates table: every copy removed, the job shown instead, and why
+    with open(out_dir / "duplicates.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["why", "removed", "removed from", "removed link", "shown instead", "shown from", "shown link",
+                    "employer", "title"])
+        for d, k, why in sorted(dropped, key=lambda x: (x[2], x[1].employer, x[1].title)):
+            w.writerow([why, d.id, d.via, d.url, k.id, k.via, k.url, k.employer, k.title])
     save_json(out_dir / "run.json", summary | {"health": health})
     (out_dir / "blocked.json").unlink(missing_ok=True)
     if places:
@@ -557,9 +640,10 @@ def main(argv=None):
     ap.add_argument("--no-search", action="store_true", help="skip Indeed")
     ap.add_argument("--searches", type=int, default=8)
     ap.add_argument("--max-employers", type=int, default=None, help="read only the first N employer boards (for trying out)")
+    ap.add_argument("--no-snapshot", action="store_true", help="skip the open job data")
     a = ap.parse_args(argv)
     accept = a.accept or os.environ.get("ACCEPT_CHANGES", "").lower() in ("1", "true", "yes")
-    return run(a.country, accept, a.searches, not a.no_search, a.max_employers)
+    return run(a.country, accept, a.searches, not a.no_search, a.max_employers, not a.no_snapshot)
 
 
 if __name__ == "__main__":

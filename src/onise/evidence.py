@@ -98,8 +98,8 @@ def ca_lmia(entry: dict | None, checked: str = "") -> list[Evidence]:
     """entry: one employer from data/ca/sponsors.json (name, positions, nursing {NOC: positions}, quarters)."""
     if not entry:
         return []
-    q = entry.get("quarters", [])
-    span = f"{q[-1]} to {q[0]}" if len(q) > 1 else (q[0] if q else "")
+    q = sorted(set(entry.get("quarters", [])))   # "2025Q3" ... "2026Q2": oldest to newest, whatever the file's order
+    span = f"{q[0]} to {q[-1]}" if len(q) > 1 else (q[0] if q else "")
     nursing = sum(entry.get("nursing", {}).values())
     src = "ESDC positive LMIA employers list"
     if nursing:

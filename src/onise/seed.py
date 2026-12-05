@@ -19,19 +19,8 @@ import re
 import urllib.parse
 import urllib.request
 
+from onise.identity import workday_key
 from onise.run import AdStore, clean_desc, job_id
-
-
-def workday_key(url: str) -> str | None:
-    """The key Onise's Workday source gives an ad (sources/workday.py: wd:<tenant>:<path after the site>)."""
-    u = urllib.parse.urlsplit(url)
-    if not u.hostname or not u.hostname.endswith(".myworkdayjobs.com"):
-        return None
-    parts = u.path.split("/")
-    i = 2 if re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[1] if len(parts) > 1 else "") else 1
-    if len(parts) < i + 3 or parts[i + 1] != "job":
-        return None
-    return f"wd:{u.hostname.split('.')[0]}:/" + "/".join(parts[i + 1:])
 
 
 def seed(cc: str, texts: dict, fetched: str, source: str) -> dict:

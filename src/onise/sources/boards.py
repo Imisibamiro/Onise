@@ -754,3 +754,12 @@ def _national(name):
 
 
 SOURCES.update({"nhs_jobs": _national("nhs_jobs"), "jobbank": _national("jobbank")})
+
+
+def _lib(emp, queries):
+    """Hiring systems read with the ats-scrapers library, plain requests only (ats_lib.py)."""
+    from onise.sources import ats_lib
+    return ats_lib.lib(emp, queries)
+
+
+SOURCES["lib"] = _lib
