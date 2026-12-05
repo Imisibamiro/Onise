@@ -103,6 +103,116 @@
    "sponsorFound": "2026-12-04",
    "sponsorNote": "Approved by the owner on 2026-12-04. The same page says sponsorship is only negotiated for experienced nurses in areas of critical shortage, and enrolled nurses are generally not eligible.",
    "sponsorChecked": "2026-12-04"
+  },
+  {
+   "name": "Calvary Health Care",
+   "kind": "Hospital",
+   "ats": "careers_site",
+   "careers": "https://careers.calvarycare.org.au",
+   "color": null
+  },
+  {
+   "name": "Bayside Health",
+   "kind": "State health service",
+   "ats": "careers_site",
+   "careers": "https://careers.alfredhealth.org.au",
+   "aka": [
+    "Alfred Health"
+   ],
+   "color": null
+  },
+  {
+   "name": "The Royal Children's Hospital Melbourne",
+   "kind": "Hospital",
+   "ats": "careers_site",
+   "careers": "https://careers.rch.org.au",
+   "color": null
+  },
+  {
+   "name": "Southern Cross Care",
+   "kind": "Aged care",
+   "ats": "careers_site",
+   "careers": "https://careers.southerncrosscare.com.au",
+   "color": null
+  },
+  {
+   "name": "Barwon Health",
+   "kind": "State health service",
+   "ats": "careers_site",
+   "careers": "https://peopleplus.swarh.vic.gov.au",
+   "only": "/BH/",
+   "color": null
+  },
+  {
+   "name": "Grampians Health",
+   "kind": "State health service",
+   "ats": "careers_site",
+   "careers": "https://careers.gh.org.au",
+   "color": null
+  },
+  {
+   "name": "Western Health",
+   "kind": "State health service",
+   "ats": "careers_site",
+   "careers": "https://careers.wh.org.au",
+   "color": null
+  },
+  {
+   "name": "Tasmanian Government",
+   "kind": "State government",
+   "ats": "careers_site",
+   "careers": "https://careers.jobs.tas.gov.au",
+   "color": null
+  },
+  {
+   "name": "Albury Wodonga Health",
+   "kind": "State health service",
+   "ats": "careers_site",
+   "careers": "https://careers.awh.org.au",
+   "color": null
+  },
+  {
+   "name": "Monash Health",
+   "kind": "State health service",
+   "ats": "careers_site",
+   "careers": "https://careers.monashhealth.org",
+   "color": null
+  },
+  {
+   "name": "Bupa Australia",
+   "kind": "Aged care",
+   "ats": "careers_site",
+   "careers": "https://careers.bupa.com.au",
+   "color": null
+  },
+  {
+   "name": "Arcare",
+   "kind": "Aged care",
+   "ats": "careers_site",
+   "careers": "https://careers.arcare.com.au",
+   "color": null
+  },
+  {
+   "name": "BaptistCare",
+   "kind": "Aged care",
+   "ats": "careers_site",
+   "careers": "https://careers.baptistcare.org.au",
+   "color": null
+  },
+  {
+   "name": "Mater",
+   "kind": "Hospital",
+   "ats": "careers_site",
+   "careers": "https://careers.mater.org.au",
+   "color": null
+  },
+  {
+   "name": "The Royal Melbourne Hospital",
+   "kind": "Hospital",
+   "ats": "careers_site",
+   "careers": "https://careers.thermh.org.au",
+   "only": "/job/",
+   "color": null
   }
  ]
 }

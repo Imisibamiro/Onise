@@ -289,15 +289,46 @@ def job_posting(url):
         for item in data if isinstance(data, list) else [data]:
             if isinstance(item, dict) and item.get("@type") == "JobPosting":
                 return item
-    return {}
+    return microdata_posting(html)
+
+
+def _inner(page, attr):
+    """The HTML inside the first element carrying attr (e.g. 'itemprop="description"'), up to its matching end tag."""
+    start = re.search(rf"<(\w+)\b[^>]*{attr}[^>]*>", page)
+    if not start:
+        return ""
+    tag, depth = start.group(1), 1
+    for t in re.finditer(rf"(?i)<(/?){tag}\b[^>]*?(/?)>", page[start.end():]):
+        if t.group(2):
+            continue
+        depth += -1 if t.group(1) else 1
+        if depth == 0:
+            return page[start.end():start.end() + t.start()]
+    return page[start.end():]
+
+
+def microdata_posting(page):
+    """The same job data written into the page's tags instead of a script block (itemprop="..."; SuccessFactors
+    career sites such as careers.rch.org.au), as a JobPosting dict. {} when the page has none."""
+    if not re.search(r'itemtype="https?://schema\.org/JobPosting"', page):
+        return {}
+
+    def meta(prop):
+        m = re.search(rf'itemprop="{prop}"\s+content="([^"]*)"', page)
+        return html.unescape(m.group(1)).strip() if m else ""
+    address = {k: meta(k) for k in ("addressLocality", "addressRegion", "addressCountry")}
+    return {"@type": "JobPosting", "title": strip_html(_inner(page, 'itemprop="title"')), "datePosted": meta("datePosted"),
+            "description": _inner(page, 'itemprop="description"'),
+            "jobLocation": {"address": {k: v for k, v in address.items() if v}}}
 
 
 def iso_date(value):
-    """'2026-12-01T08:00Z', 'Dec 1, 2026', 'December 1, 2026', '1 December 2026' or '12/01/2026' -> '2026-12-01' ('' when unreadable)."""
+    """'2026-12-01T08:00Z', 'Dec 1, 2026', 'December 1, 2026', '1 December 2026', '12/01/2026' or
+    'Tue Dec 01 00:00:00 UTC 2026' -> '2026-12-01' ('' when unreadable)."""
     value = str(value or "").strip()
     if re.match(r"\d{4}-\d{2}-\d{2}", value):
         return value[:10]
-    for form in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y", "%d %B %Y", "%d %b %Y"):
+    for form in ("%b %d, %Y", "%B %d, %Y", "%m/%d/%Y", "%d %B %Y", "%d %b %Y", "%a %b %d %H:%M:%S UTC %Y"):
         try:
             return datetime.strptime(value, form).strftime("%Y-%m-%d")
         except ValueError:
@@ -550,6 +581,7 @@ JOB_URL = [re.compile(p) for p in (
     r"/job/[^/]+/(?P<slug>[^/]+)/\d+/(?P<id>\d+)/?$",            # TalentBrew: /job/<city>/<title>/<site id>/<job id>
     r"/(?P<slug>[^/]+)/job/(?P<id>[0-9A-F]{32})$",              # /<title>/job/<id>
     r"/jobs/(?P<id>\d+)/(?P<slug>[^/]+)/job$",                  # iCIMS: /jobs/<id>/<title>/job
+    r"/job/(?P<id>[A-Z0-9]{4,}/[A-Z0-9]{6,})/(?P<slug>[a-z0-9-]+)/?$",  # /job/<site>/<id>/<title> (Alfred Health)
     r"/job/(?P<id>[^/]+)/(?P<slug>[^/?#]+?)/?$",                # Phenom and others: /job/<id>/<title>
     r"/jobs/(?P<slug>[a-z0-9-]+?)-(?P<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
     r"/jobs/(?P<id>(?P<slug>[a-z0-9-]+-[a-z0-9-]+))$",          # /jobs/<title-and-place>
@@ -667,7 +699,8 @@ def careers_site(emp, _queries):
     """Every job page on the employer's own careers site whose address matches JOB_URL. The config gives "careers"
     (the site's address) and may give "sitemaps" (otherwise the ones robots.txt lists), "pages" (the site's job list,
     for sites whose sitemaps don't list their jobs) and "prefer" (a part of the address to prefer when the same job
-    is listed in several languages, e.g. "/us/en/"). Respects robots.txt and its Crawl-delay."""
+    is listed in several languages, e.g. "/us/en/") and "only" (the start of the address path every job page of this
+    employer has, for a site several employers share, e.g. "/BH/"). Respects robots.txt and its Crawl-delay."""
     base = emp["careers"].rstrip("/")
     host = urllib.parse.urlsplit(base).hostname
     rules, delay, listed = _robots(base)
@@ -681,6 +714,8 @@ def careers_site(emp, _queries):
     for url in urls:
         path = urllib.parse.urlsplit(url).path
         if any(path.startswith(r) for r in rules) or (emp.get("pages") and urllib.parse.urlsplit(url).hostname != host):
+            continue
+        if emp.get("only") and not path.startswith(emp["only"]):
             continue
         m = next((m for p in JOB_URL if (m := p.search(path))), None)
         if not m or "__" in m.group("id"):  # "__es-mx": the same job in another language

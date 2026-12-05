@@ -133,3 +133,34 @@ def test_job_search_service_gives_whole_ads_and_drops_other_countries(monkeypatc
     j = jobs[0]
     assert (j["loc"], j["posted"], j["text"], j["time_type"], j["detail_country"]) == \
         ("Matthews, NC", "2026-12-03", "Nights on LDRP.", "Full Time", "US")
+
+
+MICRODATA = """<html><div class="jobDisplayShell" itemscope="itemscope" itemtype="http://schema.org/JobPosting">
+<span itemprop="jobLocation" itemscope itemtype="http://schema.org/Place"><span itemprop="address" itemscope>
+<meta itemprop="addressLocality" content="Geelong"><meta itemprop="addressRegion" content="VIC">
+<meta itemprop="addressCountry" content="AU"></span></span>
+<meta itemprop="datePosted" content="Wed Nov 25 00:00:00 UTC 2026">
+<h1 id="job-title" itemprop="title">Clinical Support Nurse - NICU</h1>
+<span itemprop="description" class="jobdescription"><p>Care for <span>newborns</span>.</p><p>AHPRA registration.</p></span>
+<span class="footer">Share this job</span></div></html>"""
+
+
+def test_job_data_written_into_the_page_tags(monkeypatch):
+    """SuccessFactors career sites put the job data in itemprop attributes instead of a script block."""
+    monkeypatch.setattr(boards, "http", lambda url, data=None, **_kw: MICRODATA)
+    text, loc, url, kind, posted, country, title = boards.careers_site_detail(SITE + "/job/Geelong-Nurse/1370850666/")
+    assert title == "Clinical Support Nurse - NICU" and "newborns" in text and "AHPRA registration" in text
+    assert "Share this job" not in text                                       # stops at the description's own end
+    assert (loc, posted, country) == ("Geelong, VIC", "2026-11-25", "AU")
+    assert boards.microdata_posting("<html><p>no job here</p></html>") == {}
+
+
+def test_a_shared_site_keeps_only_this_employers_pages(monkeypatch):
+    urls = """<urlset><url><loc>https://careers.demosite.org/BH/job/Geelong-Registered-Nurse/1365494466/</loc></url>
+<url><loc>https://careers.demosite.org/CAH/job/Colac-Registered-Nurse/1365494467/</loc></url>
+<url><loc>https://careers.demosite.org/job/B7BP7/T111KOF5G/registered-nurse</loc></url></urlset>"""
+    monkeypatch.setattr(boards, "http", lambda url, data=None, **_kw: "" if "robots" in url else urls)
+    only = boards.careers_site({"careers": SITE, "only": "/BH/"}, [])
+    assert [j["url"].split("/")[3] for j in only] == ["BH"]
+    every = {j["key"].split(":", 2)[2] for j in boards.careers_site({"careers": SITE}, [])}
+    assert "B7BP7/T111KOF5G" in every                                         # /job/<site>/<id>/<title>
