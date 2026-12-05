@@ -394,6 +394,99 @@
      ]
     }
    }
+  },
+  "Svh": {
+   "name": "Stormont Vail Health",
+   "match": [
+    "STORMONT VAIL HEALTHCARE"
+   ]
+  },
+  "Gold": {
+   "name": "Monument Health",
+   "match": [
+    "MONUMENT HEALTH RAPID CITY HOSPITAL"
+   ]
+  },
+  "All Ways Caring HomeCare": {
+   "name": "All Ways Caring HomeCare (BrightSpring)",
+   "match": [
+    "RESCARE"
+   ]
+  },
+  "science37": {
+   "name": "Science 37",
+   "match": [
+    "SCIENCE 37"
+   ]
+  },
+  "ProMedica": {
+   "name": "ProMedica",
+   "match": [
+    "PROMEDICA CENTRAL PHYSICIANS",
+    "HEARTLAND EMPLOYMENT SERVICES D B A PROMEDICA SENIOR CARE"
+   ]
+  },
+  "Centene": {
+   "name": "Centene",
+   "match": [
+    "CENTENE MANAGEMENT"
+   ]
+  },
+  "ICON": {
+   "name": "ICON",
+   "match": [
+    "ICON CLINICAL RESEARCH"
+   ]
+  },
+  "Covista": {
+   "name": "Covista",
+   "match": [
+    "COVISTA"
+   ]
+  },
+  "Stepful": {
+   "name": "Stepful",
+   "match": [
+    "STEPFUL"
+   ]
+  },
+  "Pediatrix": {
+   "name": "Pediatrix Medical Group",
+   "match": [
+    "PEDIATRIX MEDICAL SERVICES"
+   ]
+  },
+  "NationsBenefits, LLC": {
+   "name": "NationsBenefits",
+   "match": [
+    "NATIONSBENEFITS"
+   ]
+  },
+  "Prometric": {
+   "name": "Prometric",
+   "match": [
+    "PROMETRIC"
+   ]
+  },
+  "HumanGood": {
+   "name": "HumanGood",
+   "match": [
+    "HUMANGOOD ARIZONA",
+    "HUMANGOOD FRESNO",
+    "HUMANGOOD IDAHO",
+    "HUMANGOOD NEVADA",
+    "HUMANGOOD NORCAL",
+    "HUMANGOOD PENNSYLVANIA",
+    "HUMANGOOD SOCAL",
+    "HUMANGOOD WASHINGTON"
+   ]
+  },
+  "Actalent": {
+   "name": "Actalent",
+   "match": [
+    "ACTALENT",
+    "ACTALENT SERVICES"
+   ]
   }
  },
  "ca": {
@@ -401,6 +494,12 @@
    "name": "Bayshore HealthCare",
    "match": [
     "BAYSHORE HEALTHCARE"
+   ]
+  },
+  "ParaMed": {
+   "name": "ParaMed",
+   "match": [
+    "PARAMED"
    ]
   }
  },
@@ -415,6 +514,33 @@
    "name": "Sciensus",
    "match": [
     "SCIENSUS PHARMA SERVICES"
+   ]
+  },
+  "Medpace, Inc.": {
+   "name": "Medpace",
+   "match": [
+    "MEDPACE UK"
+   ]
+  },
+  "IQVIA": {
+   "name": "IQVIA",
+   "match": [
+    "IQVIA"
+   ]
+  },
+  "ICON": {
+   "name": "ICON",
+   "match": [
+    "ICON CLINICAL UK"
+   ]
+  },
+  "Bupa": {
+   "name": "Bupa",
+   "match": [
+    "BUPA",
+    "BUPA CARE SERVICES",
+    "BUPA CROMWELL HOSPITAL",
+    "BUPA OCCUPATIONAL HEALTH"
    ]
   }
  }
