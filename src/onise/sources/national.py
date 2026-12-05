@@ -7,6 +7,7 @@ import html
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
+from datetime import datetime
 
 from onise.sources.boards import _Tally, iso_date
 from onise.sources.web import SourceError, clean_desc, http, set_gap, stop_after, strip_html
@@ -152,6 +153,67 @@ def nhs_scotland(emp, queries):
     tally.check()
     if not out:
         raise SourceError(f"NHS Scotland: no ads ({tally.bad} failed requests)")
+    return out
+
+
+# ---- HSC Jobs (Northern Ireland): every HSC trust's ads, each list on one page ----------------------------------------
+# Each row links to its employer's number, named in the site's own employer list; the ad page has the ad's details and
+# notes (the full job description is on the application site).
+NI = "https://jobs.hscni.net"
+NI_LISTS = ("/Search?SearchCatID=66", "/Search?keyword={q}")   # Nursing & Midwifery, then searches for other categories
+
+
+def _ni_date(s, fmt):
+    try:
+        return datetime.strptime(re.sub(r"\s+", " ", s or "").strip(), fmt).date().isoformat()
+    except ValueError:
+        return ""
+
+
+def ni_detail(url):
+    page = http(url)
+    start, end = page.find('<h1 class="job-title-details"'), page.find("<h2>Apply and Job Description</h2>")
+    if start < 0:
+        raise SourceError("no advert on the page")
+    ad = re.sub(r'(?s)<span class="small small_thin_grey">.*?</span>', "", page[start:end if end > start else None])
+    text = clean_desc(strip_html(re.sub(r"(?i)<br\s*/?>", " ", ad)))
+    opened = re.search(r"Opening date:</strong>\s*(\d{2}/\d{2}/\d{2})", page)
+    kind = re.search(r"Contract Type:\s*</strong>\s*([^<]+)", page)
+    return text, "", url, kind.group(1).strip() if kind else "", _ni_date(opened.group(1), "%d/%m/%y") if opened else "", "UK", ""
+
+
+def nhs_ni(emp, queries):
+    set_gap(NI, float(emp.get("gap", 1)))
+    tally, seen, out = _Tally("HSC Jobs lists"), set(), []
+    for path in NI_LISTS:
+        for q in ([""] if "{q}" not in path else emp.get("queries") or queries):
+            try:
+                page = http(NI + path.format(q=urllib.parse.quote(q)))
+                tally.ok()
+            except Exception as err:  # noqa: BLE001
+                tally.failed(err)
+                continue
+            select = re.search(r'(?s)name="SearchOrgID"[^>]*>(.*?)</select>', page)
+            orgs = {v: html.unescape(n).strip() for v, n in re.findall(r'<option value="(\d+)">([^<]+)</option>',
+                                                                       select.group(1) if select else "")}
+            for row in re.findall(r'(?s)<article class="job-result.*?</article>', page):
+                link = re.search(r'href="(/Job/(\d+)/[^"]*)">(.*?)</a>', row)
+                if not link or link.group(2) in seen:
+                    continue
+                seen.add(link.group(2))
+                org = re.search(r'href="/Organisation/Detail/(\d+)', row)
+                loc = re.search(r"(?s)<strong>Location: </strong>(.*?)</li>", row)
+                closes = re.search(r"(?s)<strong>Closing:</strong>\s*([A-Za-z]{3}, \d{1,2} [A-Za-z]+ \d{4})", row)
+                title = re.sub(r"^[A-Za-z]{2,8}\s*_\s*", "", html.unescape(strip_html(link.group(3))).strip())   # without "WHSCT_"
+                url = NI + link.group(1)
+                out.append({"key": f"hscni:{link.group(2)}", "title": title,
+                            "company": orgs.get(org.group(1), "") if org else "",
+                            "loc": html.unescape(strip_html(loc.group(1))).strip() if loc else "", "url": url, "posted": "",
+                            "closes": _ni_date(closes.group(1), "%a, %d %B %Y") if closes else "",
+                            "detail": lambda u=url: ni_detail(u)})
+    tally.check()
+    if not out:
+        raise SourceError(f"HSC Jobs: no ads ({tally.bad} failed requests)")
     return out
 
 

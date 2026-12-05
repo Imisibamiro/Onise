@@ -178,7 +178,7 @@ def board_index(emps: list[dict]) -> dict:
         if ats.startswith("workday") and e.get("tenant") and e.get("site"):
             idx[("workday", e["tenant"].lower(), e["site"].lower())] = e
         for k in ("host", "careers"):
-            if e.get(k) and ats not in ("nhs_jobs", "nhs_scotland", "wa_jobs", "qld_smartjobs", "jobbank"):
+            if e.get(k) and ats not in ("nhs_jobs", "nhs_scotland", "nhs_ni", "wa_jobs", "qld_smartjobs", "jobbank"):
                 host = (urllib.parse.urlsplit(e[k] if "//" in e[k] else "//" + e[k]).hostname or "").lower()
                 if host:
                     idx.setdefault(("host", host.removeprefix("www.")), e)

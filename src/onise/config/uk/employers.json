@@ -66,6 +66,18 @@
    "note": "NHS Scotland's own job site (apply.jobs.scot.nhs.uk, Jobtrain). Each ad's NHS board is matched on the Home Office register."
   },
   {
+   "name": "HSC Jobs (Northern Ireland)",
+   "kind": "National job board",
+   "ats": "nhs_ni",
+   "multi": true,
+   "gap": 1,
+   "queries": [
+    "nurse",
+    "midwife"
+   ],
+   "note": "Northern Ireland's health and social care job site (jobs.hscni.net). Each ad's employer comes from the site's own employer list and is matched on the Home Office register."
+  },
+  {
    "name": "Care UK",
    "kind": "Care homes",
    "ats": "careers_site",
