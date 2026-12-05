@@ -1880,6 +1880,25 @@
    "color": null,
    "state": "TX",
    "city": null
+  },
+  {
+   "name": "CHRISTUS Health",
+   "kind": "Hospital",
+   "ats": "careers_site",
+   "match": [
+    "CHRISTUS HEALTH",
+    "CHRISTUS ST FRANCES CABRINI HOSPITAL",
+    "CHRISTUS TRINITY CLINIC"
+   ],
+   "capExempt": false,
+   "nurseProgram": false,
+   "color": null,
+   "state": "TX",
+   "city": "Irving",
+   "careers": "https://careers.christushealth.org",
+   "sitemaps": [
+    "https://careers.christushealth.org/files/sitemap/sitemap.xml"
+   ]
   }
  ]
 }
