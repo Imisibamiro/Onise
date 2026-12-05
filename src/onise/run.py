@@ -606,7 +606,8 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
             label = e.get("label_in_data") or e["name"]
             first.setdefault(label, date.today().isoformat())
             t = table.setdefault(label, {"name": j.employer, "jobs": 0, "listed": 0, "bases": Counter(), "record": "",
-                                         "check": "" if e.get("match") or e.get("configured") else "needs a checked name"})
+                                         "check": "" if e.get("match") or e.get("configured")
+                                         else e.get("note") or "needs a checked name"})
             t["jobs"] += 1
             if d.listed:
                 t["listed"] += 1

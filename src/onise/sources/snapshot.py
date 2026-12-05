@@ -42,6 +42,18 @@ COLS = ["url", "title", "company", "ats_type", "location", "region", "posted_at"
 SPONSOR_WORDS = r"sponsor|visa|h-?1b|green card|eb-?3|immigra|work permit|lmia|skilled worker|subclass 482"
 NOT_AN_EMPLOYER = re.compile(r"sandbox|\btest\b|\bdemo\b", re.I)   # hiring-system test feeds ("joveo dev sandbox")
 FRESH_DAYS = 3   # a copy older than this is not used to stand in for reading a Workday board
+# Words many unrelated employers' names are made of. A name made only of these ("Baptist Health", "Mercy Medical
+# Center", "Valley Health System") belongs to several organisations, so it is matched only once a person checks it.
+GENERIC = set("""health healthcare care system systems services service hospital hospitals medical center centre centers
+clinic clinics regional region community memorial general baptist methodist presbyterian lutheran adventist catholic
+mercy trinity providence saint st holy cross sisters charity good samaritan shepherd valley river lake mountain coast
+north south east west central northern southern eastern western county city children childrens women womens family
+home homes senior living group network partners rehabilitation rehab nursing physicians associates the of and
+inc llc corp corporation company co foundation""".split())
+# Boards that carry many employers' ads (job-search sites, national boards): they don't tell one employer from another
+MANY_EMPLOYERS = {"builtin", "jobbankca", "usajobs", "seek", "eures", "remoteok", "weworkremotely", "wellfound",
+                  "ycombinator", "arbetsformedlingen", "bundesagentur", "mycareersfuture", "jobberman", "brightermonday",
+                  "getonbrd", "jobs_cz", "jobsch", "thehub", "welcometothejungle", "mercor"}
 
 
 def made(url=MANIFEST) -> str:
@@ -127,6 +139,29 @@ def board_of(url: str) -> tuple:
     return ("host", host)
 
 
+def org_board(url: str) -> str:
+    """The employer's own hiring board, as one organisation: a Workday tenant (all its sites), an iCIMS tenant (all
+    its "careers-", "rncareers-"... sites), or the site's host."""
+    b = board_of(url)
+    if b[0] == "workday":
+        return "workday:" + b[1]
+    host = b[1]
+    if host.endswith(".icims.com"):
+        return "icims:" + host.split(".")[0].split("-", 1)[-1]
+    return host
+
+
+def shared_labels(found: list[dict]) -> dict:
+    """{label: number of boards} for labels in the copy that cover more than one employer's own board: one name
+    used by different organisations ("Baptist Health" in South Florida and in Alabama), so the name alone can't
+    say which of them is on a public record."""
+    boards: dict[str, set] = {}
+    for r in found:
+        if r.get("url") and (r.get("ats_type") or "") not in MANY_EMPLOYERS:
+            boards.setdefault(r.get("company") or "", set()).add(org_board(r["url"]))
+    return {label: len(b) for label, b in boards.items() if len(b) > 1}
+
+
 def board_index(emps: list[dict]) -> dict:
     """Our configured employers by their hiring-system board, so the copy's postings from a board we know belong to
     that employer, whatever label the copy gives them."""
@@ -154,18 +189,21 @@ def shown_name(label: str, checked: dict) -> str:
     return label.title() if label == label.lower() else label
 
 
-def match_names(label: str, checked: dict) -> list:
+def match_names(label: str, checked: dict, boards: int = 1) -> list:
     """Names to look up on the public records: the checked ones, or the label itself when it is at least two words
-    (a one-word label such as "Mercy" or "Sanford" names many employers)."""
+    (a one-word label such as "Mercy" or "Sanford" names many employers) and covers one employer's board only."""
     if label in checked:
         return checked[label].get("match") or [checked[label]["name"]]
-    return [label] if len(norm_name(label).split()) >= 2 else []
+    words = re.findall(r"[a-z]+", norm_name(label).lower().replace("'s", "s").replace("\u2019s", "s"))
+    if len(words) < 2 or boards > 1 or all(w in GENERIC for w in words):
+        return []
+    return [label]
 
 
 def postings(cc: str, found: list[dict], emps: list[dict]) -> list[tuple[dict, dict | None]]:
     """(posting, configured employer or None) for each row; postings from boards we configure keep the key our own
     reader gives them, so a job read either way is the same job."""
-    idx, checked, out = board_index(emps), names(cc), []
+    idx, checked, shared, out = board_index(emps), names(cc), shared_labels(found), []
     for r in found:
         if not r.get("url") or NOT_AN_EMPLOYER.search(r.get("company") or ""):
             continue
@@ -176,7 +214,8 @@ def postings(cc: str, found: list[dict], emps: list[dict]) -> list[tuple[dict, d
              "url": r["url"], "posted": (r.get("posted_at") or "")[:10], "text": clean_desc(r.get("description") or ""),
              "company": shown_name(r.get("company") or "", checked), "company_label": r.get("company") or "",
              "via": "snapshot", "confirmed": (r.get("fetched_at") or "")[:10], "detail_country": cc.upper(),
-             "time_type": r.get("employment_type") or "", "closes": (r.get("application_deadline") or "")[:10]}
+             "time_type": r.get("employment_type") or "", "closes": (r.get("application_deadline") or "")[:10],
+             "label_boards": shared.get(r.get("company") or "", 1)}
         out.append((p, emp))
     return out
 
@@ -185,5 +224,11 @@ def employer(p: dict, cc: str) -> dict:
     """The employer of a posting from a board we don't configure, as a national board's posting is matched."""
     checked = names(cc)
     label = p.get("company_label") or p.get("company") or ""
-    return {"name": p["company"], "match": match_names(label, checked), "board": BOARD, "source": "snapshot",
-            "label_in_data": label}
+    boards = p.get("label_boards", 1)
+    e = {"name": p["company"], "match": match_names(label, checked, boards), "board": BOARD, "source": "snapshot",
+         "label_in_data": label}
+    if boards > 1 and label not in checked:
+        e["note"] = f"the same name on {boards} employers' hiring boards: check which one is on the record"
+    elif not e["match"] and label not in checked:
+        e["note"] = "a name several employers share: check which one this is"
+    return e

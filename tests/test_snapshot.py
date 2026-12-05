@@ -65,6 +65,9 @@ def test_one_word_labels_are_not_matched_on_a_guess(monkeypatch):
     monkeypatch.setattr(snapshot, "names", lambda cc: {"Sanford": {"name": "Sanford Health", "match": ["SANFORD HEALTH"]}})
     assert snapshot.match_names("Mercy", {}) == []
     assert snapshot.match_names("Banner Health", {}) == ["Banner Health"]
+    assert snapshot.match_names("Baptist Health", {}) == []          # several unrelated employers share it
+    assert snapshot.match_names("Mercy Medical Center", {}) == []
+    assert snapshot.match_names("West Tennessee Healthcare", {}) == ["West Tennessee Healthcare"]
     assert snapshot.employer({"company": "Sanford Health", "company_label": "Sanford"}, "us")["match"] == ["SANFORD HEALTH"]
     assert snapshot.shown_name("amadaseniorcare", {}) == "Amadaseniorcare"
 
@@ -146,3 +149,18 @@ def test_a_run_takes_postings_from_the_open_job_data(snap_run):
     new = {r["label in the data"]: r for r in csv.DictReader(open(out / "new_employers.csv"))}
     assert new["Other Healthcare"]["jobs listed"] == "1" and new["Nobody Ltd"]["jobs listed"] == "0"
     assert json.loads((out / "run.json").read_text())["health"][snapshot.BOARD]["ok"]
+
+
+def test_one_name_on_two_employers_boards_is_not_matched_on_the_name():
+    rows = [{"url": "https://careers.demohealthfl.org/job/1", "title": "RN", "company": "Acme Health", "ats_type": "phenom"},
+            {"url": "https://careers-demohealthal.icims.com/jobs/2/rn/job", "title": "RN", "company": "Acme Health",
+             "ats_type": "icims"},
+            {"url": "https://rncareers-otherhealth.icims.com/jobs/3/rn/job", "title": "RN", "company": "Other Health",
+             "ats_type": "icims"},
+            {"url": "https://careers-otherhealth.icims.com/jobs/4/rn/job", "title": "RN", "company": "Other Health",
+             "ats_type": "icims"},
+            {"url": "https://builtin.com/job/5", "title": "RN", "company": "Other Health", "ats_type": "builtin"}]
+    assert snapshot.shared_labels(rows) == {"Acme Health": 2}   # one iCIMS tenant, and a job-search site, are one board
+    got = {p["company"]: snapshot.employer(p, "us") for p, _ in snapshot.postings("us", rows, [])}
+    assert got["Acme Health"]["match"] == [] and "2 employers' hiring boards" in got["Acme Health"]["note"]
+    assert got["Other Health"]["match"] == ["Other Health"]
