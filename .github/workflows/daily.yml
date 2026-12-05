@@ -69,6 +69,25 @@ jobs:
         with:
           path: work
           key: work-${{ matrix.country }}-${{ github.run_id }}
+      - name: Hand a blocked run's review tables to the results repository
+        if: failure()
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+          CC: ${{ matrix.country }}
+        run: |
+          [ -f "work/data/out/$CC/blocked.json" ] || { echo "Not blocked by the gate: nothing to hand over"; exit 0; }
+          if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then exit 0; fi
+          git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" results 2>/dev/null
+          mkdir -p "results/data/onise/$CC/blocked"
+          cp work/data/out/$CC/blocked.json work/data/out/$CC/blocked_employers.csv "results/data/onise/$CC/blocked/" 2>/dev/null || true
+          cd results
+          git config user.name "onise-runner"
+          git config user.email "onise-runner@users.noreply.github.com"
+          git add "data/onise/$CC/blocked"
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "Blocked run $CC $(date -u +%Y-%m-%d): review tables"
+          for i in 1 2 3 4 5; do git pull --quiet --rebase && git push --quiet && exit 0; sleep $((i * 7)); done
       - name: Hand the results to the results repository
         env:
           TOKEN: ${{ secrets.RESULTS_TOKEN }}

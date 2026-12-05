@@ -558,6 +558,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
           + f"run checks: {len(gate.warnings)}", flush=True)
     if not gate.passed:
         save_json(out_dir / "blocked.json", summary)
+        _review_table(out_dir, results, prev_jobs)
         return 1
 
     # the gate has checked every job, repeats included; the same ad posted under several links is listed once
@@ -633,6 +634,24 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     if places:
         places.save()
     return 0
+
+
+def _review_table(out_dir, results, prev_jobs):
+    """For the owner when the gate blocks a run: listed jobs per employer now and in the last published list, with the
+    basis, so a big change can be checked before it is accepted. Goes to the private results repository only."""
+    now, bases = Counter(), {}
+    for job, _found, d in results:
+        if d.listed:
+            now[job.employer] += 1
+            bases.setdefault(job.employer, Counter())[d.basis] += 1
+    before = Counter(j.get("employer", "") for j in prev_jobs.values())
+    rows = sorted(set(now) | set(before), key=lambda e: -(now[e] - before[e]))
+    with open(out_dir / "blocked_employers.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["employer", "listed_now", "listed_before", "change", "basis_now"])
+        for e in rows:
+            w.writerow([e, now[e], before[e], now[e] - before[e],
+                        "; ".join(f"{b} {n}" for b, n in bases.get(e, Counter()).most_common())])
 
 
 def main(argv=None):
