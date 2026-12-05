@@ -215,6 +215,7 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
         except Exception as err:
             if not re.search(r"out of time for this run|left alone for the rest of this run", str(err)):
                 store.fail(jid)   # the page itself failed (not just this run's time with the site running out)
+                why.append(f"HTTP {err.code}" if getattr(err, "code", None) else type(err).__name__)
             return
         p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
                   "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})
@@ -224,6 +225,8 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
             store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
         else:
             store.fail(jid)
+            why.append("page had no ad text")
+    why = []   # why ad pages failed this run, counted for the log (kinds of failure only, no addresses)
 
     # Workday boards are read one at a time (they share one gatekeeper, see web._key and sources/workday.py), side
     # by side with the other boards, which run six at a time
@@ -287,7 +290,9 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
     print(f"[{cc}] Workday lists: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)
     # Workday ads are fetched one at a time beside the others, for as long as Workday's time in this run lasts
     # (sources/workday.py), so they never wait behind other boards' ads; the other boards get the per-run cap
-    resting = {x[0] for x in to_fetch if not store.due(x[0])}
+    # a run started with "retry failed pages" reads every failed page again now instead of waiting out its rest
+    retry = os.environ.get("RETRY_FAILED", "").lower() in ("1", "true", "yes")
+    resting = set() if retry else {x[0] for x in to_fetch if not store.due(x[0])}
     to_fetch = [x for x in to_fetch if x[0] not in resting]
     wd_ads = fair_order([x for x in to_fetch + reread if x[1].get("via") == "workday"], store)
     others = fair_order([x for x in to_fetch if x[1].get("via") != "workday"], store) + \
@@ -311,6 +316,8 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
         list(wd_done)
     if skipped:
         print(f"[{cc}] {len(skipped):,} ad pages left for next run (time for ad pages is up)", flush=True)
+    if why:
+        print(f"[{cc}] ad pages that failed this run, by kind: {dict(Counter(why).most_common())}", flush=True)
     got = sum(1 for jid, _ in wd_ads if (store.get(jid) or {}).get("text")) - before
     print(f"[{cc}] Workday ads read this run: {got:,} of {len(wd_ads):,}", flush=True)
     store.fetched = len(batch) + len(wd_ads)

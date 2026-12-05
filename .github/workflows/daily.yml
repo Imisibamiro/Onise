@@ -11,6 +11,10 @@ on:
         description: "Publish even if the run checks flag a big change (the must-hold rules still apply)"
         type: boolean
         default: false
+      retry_failed:
+        description: "Read every ad page that failed before again now, instead of waiting out its rest (1, 3, then 7 days)"
+        type: boolean
+        default: false
       countries:
         description: "Which countries to run, as a JSON list"
         type: string
@@ -33,6 +37,7 @@ jobs:
       ONISE_DATA: ${{ github.workspace }}/work/data
       ONISE_CACHE: ${{ github.workspace }}/work/cache
       ACCEPT_CHANGES: ${{ inputs.accept_changes }}
+      RETRY_FAILED: ${{ inputs.retry_failed }}
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
