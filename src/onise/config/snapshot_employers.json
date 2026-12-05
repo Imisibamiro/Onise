@@ -1,0 +1,421 @@
+{
+ "us": {
+  "Davita": {
+   "name": "DaVita",
+   "match": [
+    "DAVITA"
+   ]
+  },
+  "Wellstar": {
+   "name": "Wellstar Health System",
+   "match": [
+    "WELLSTAR COBB MEDICAL CENTER",
+    "WELLSTAR DOUGLAS MEDICAL CENTER",
+    "WELLSTAR KENNESTONE REGIONAL MEDICAL CENTER",
+    "WELLSTAR MCG HEALTH",
+    "WELLSTAR MEDICAL GROUP",
+    "WELLSTAR NORTH FULTON MEDICAL CENTER",
+    "WELLSTAR PAULDING MEDICAL CENTER",
+    "WELLSTAR SPALDING REGIONAL MEDICAL CENTER",
+    "WELLSTAR WEST GEORGIA MEDICAL CENTER",
+    "WELLSTAR WINDY HILL"
+   ]
+  },
+  "GTI": {
+   "name": "Houston Methodist",
+   "match": [
+    "METHODIST HOSPITAL",
+    "METHODIST HOSPITAL RESEARCH INSTITUTE"
+   ]
+  },
+  "Sanford": {
+   "name": "Sanford Health",
+   "match": [
+    "SANFORD HEALTH",
+    "SANFORD"
+   ]
+  },
+  "bmc": {
+   "name": "Boston Medical Center",
+   "match": [
+    "BOSTON MEDICAL CENTER"
+   ]
+  },
+  "Yale": {
+   "name": "Yale University",
+   "match": [
+    "YALE UNIVERSITY"
+   ]
+  },
+  "LifeStance Health": {
+   "name": "LifeStance Health",
+   "match": [
+    "LIFESTANCE HEALTH"
+   ]
+  },
+  "ChenMed": {
+   "name": "ChenMed",
+   "match": [
+    "CHENMED"
+   ]
+  },
+  "Abbott": {
+   "name": "Abbott",
+   "match": [
+    "ABBOTT LABORATORIES"
+   ]
+  },
+  "Benefis": {
+   "name": "Benefis Health System",
+   "match": [
+    "BENEFIS HEALTH SYSTEM"
+   ]
+  },
+  "Yai": {
+   "name": "YAI",
+   "match": [
+    "YAI NATIONAL INSTITUTE FOR PEOPLE WITH DISABILITIES",
+    "YAI NATL INST FOR PEOPLE WITH DISA"
+   ]
+  },
+  "Acts": {
+   "name": "ACTS Retirement-Life Communities",
+   "match": [
+    "ACTS RETIREMENT LIFE COMMUNITIES"
+   ]
+  },
+  "Virtua": {
+   "name": "Virtua Health",
+   "match": [
+    "VIRTUA HEALTH"
+   ]
+  },
+  "FutureCare": {
+   "name": "FutureCare",
+   "match": [
+    "FUTURECARE HEALTH AND MANAGEMENT"
+   ]
+  },
+  "Prime Healthcare": {
+   "name": "Prime Healthcare",
+   "match": [
+    "PRIME HEALTHCARE ANAHEIM",
+    "PRIME HEALTHCARE BLUE SPRINGS",
+    "PRIME HEALTHCARE CENTINELA",
+    "PRIME HEALTHCARE FOUNDATION SOUTHERN REGIONAL",
+    "PRIME HEALTHCARE HUNTINGTON BEACH",
+    "PRIME HEALTHCARE LA PALMA",
+    "PRIME HEALTHCARE MANAGEMENT",
+    "PRIME HEALTHCARE PARADISE VALLEY",
+    "PRIME HEALTHCARE SERVICES",
+    "PRIME HEALTHCARE SERVICES GADSDEN",
+    "PRIME HEALTHCARE SERVICES GARDEN CITY",
+    "PRIME HEALTHCARE SERVICES KANSAS CITY",
+    "PRIME HEALTHCARE SERVICES LANDMARK",
+    "PRIME HEALTHCARE SERVICES LOWER BUCKS",
+    "PRIME HEALTHCARE SERVICES MESQUITE",
+    "PRIME HEALTHCARE SERVICES MONTCLAIR",
+    "PRIME HEALTHCARE SERVICES NORTH VISTA",
+    "PRIME HEALTHCARE SERVICES PAMPA",
+    "PRIME HEALTHCARE SERVICES PARADISE VALLEY",
+    "PRIME HEALTHCARE SERVICES PORT HURON",
+    "PRIME HEALTHCARE SERVICES PROVIDENCE",
+    "PRIME HEALTHCARE SERVICES ROXBOROUGH",
+    "PRIME HEALTHCARE SERVICES SAINT CLARE S",
+    "PRIME HEALTHCARE SERVICES SAINT JOHN LEAVENWORTH",
+    "PRIME HEALTHCARE SERVICES SHERMAN OAKS",
+    "PRIME HEALTHCARE SERVICES ST FRANCIS"
+   ]
+  },
+  "PruittHealth": {
+   "name": "PruittHealth",
+   "match": [
+    "PRUITTHEALTH",
+    "PRUITTHEALTH AIKEN",
+    "PRUITTHEALTH ASHBURN",
+    "PRUITTHEALTH ATHENS HERITAGE",
+    "PRUITTHEALTH AUGUSTA",
+    "PRUITTHEALTH AUGUSTA HILLS",
+    "PRUITTHEALTH AUSTELL",
+    "PRUITTHEALTH BAMBERG",
+    "PRUITTHEALTH BARNWELL",
+    "PRUITTHEALTH BETHANY",
+    "PRUITTHEALTH BLUE RIDGE",
+    "PRUITTHEALTH BROOKHAVEN",
+    "PRUITTHEALTH CAROLINA POINT",
+    "PRUITTHEALTH CHRISTIAN CITY",
+    "PRUITTHEALTH COLUMBIA",
+    "PRUITTHEALTH CONSULTING SERVICES",
+    "PRUITTHEALTH CONWAY",
+    "PRUITTHEALTH COVINGTON",
+    "PRUITTHEALTH CREEKSIDE",
+    "PRUITTHEALTH CRESTWOOD",
+    "PRUITTHEALTH CRYSTAL COAST",
+    "PRUITTHEALTH DECATUR",
+    "PRUITTHEALTH DILLON",
+    "PRUITTHEALTH DURHAM",
+    "PRUITTHEALTH EASTSIDE",
+    "PRUITTHEALTH ELKIN",
+    "PRUITTHEALTH ESTILL",
+    "PRUITTHEALTH EVANS",
+    "PRUITTHEALTH FAIRBURN",
+    "PRUITTHEALTH FARMVILLE",
+    "PRUITTHEALTH FITZGERALD",
+    "PRUITTHEALTH FLEMING ISLAND",
+    "PRUITTHEALTH FORSYTH",
+    "PRUITTHEALTH FORT OGLETHORPE",
+    "PRUITTHEALTH FRANKLIN",
+    "PRUITTHEALTH GRANDVIEW",
+    "PRUITTHEALTH GREENVILLE",
+    "PRUITTHEALTH GRIFFIN",
+    "PRUITTHEALTH HIGH POINT",
+    "PRUITTHEALTH HOLLY HILL",
+    "PRUITTHEALTH JASPER",
+    "PRUITTHEALTH LAFAYETTE",
+    "PRUITTHEALTH LAKEHAVEN",
+    "PRUITTHEALTH LANIER",
+    "PRUITTHEALTH LAUREL PARK",
+    "PRUITTHEALTH LILBURN",
+    "PRUITTHEALTH MACON",
+    "PRUITTHEALTH MAGNOLIA MANOR",
+    "PRUITTHEALTH MARIETTA",
+    "PRUITTHEALTH MONCKS CORNER",
+    "PRUITTHEALTH MONROE",
+    "PRUITTHEALTH MOULTRIE",
+    "PRUITTHEALTH NEUSE",
+    "PRUITTHEALTH NORTH AUGUSTA",
+    "PRUITTHEALTH NORTH TAMPA",
+    "PRUITTHEALTH OCILLA",
+    "PRUITTHEALTH OLD CAPITOL",
+    "PRUITTHEALTH ORANGEBURG",
+    "PRUITTHEALTH PALMYRA",
+    "PRUITTHEALTH PANAMA CITY",
+    "PRUITTHEALTH PARKWOOD",
+    "PRUITTHEALTH PEAKE",
+    "PRUITTHEALTH PICKENS",
+    "PRUITTHEALTH RALEIGH",
+    "PRUITTHEALTH RICHMOND",
+    "PRUITTHEALTH RIDGEWAY",
+    "PRUITTHEALTH ROCK HILL",
+    "PRUITTHEALTH ROCKINGHAM",
+    "PRUITTHEALTH ROME",
+    "PRUITTHEALTH SADIE G MAYS",
+    "PRUITTHEALTH SANTA ROSA",
+    "PRUITTHEALTH SAVANNAH",
+    "PRUITTHEALTH SEA LEVEL",
+    "PRUITTHEALTH SEASIDE",
+    "PRUITTHEALTH SHEPHERD HILLS",
+    "PRUITTHEALTH SOUTHWOOD",
+    "PRUITTHEALTH SPRING VALLEY",
+    "PRUITTHEALTH SUNRISE",
+    "PRUITTHEALTH SWAINSBORO",
+    "PRUITTHEALTH SYLVESTER",
+    "PRUITTHEALTH TOCCOA",
+    "PRUITTHEALTH TOOMSBORO",
+    "PRUITTHEALTH TOWN CENTER",
+    "PRUITTHEALTH TRENT",
+    "PRUITTHEALTH VALDOSTA",
+    "PRUITTHEALTH VETERAN SERVICES NORTH CAROLINA",
+    "PRUITTHEALTH VETERANS SERVICES NORTH CAROLINA",
+    "PRUITTHEALTH VIRGINIA PARK",
+    "PRUITTHEALTH WALTERBORO",
+    "PRUITTHEALTH WASHINGTON",
+    "PRUITTHEALTH WEST ATLANTA"
+   ]
+  },
+  "Allina": {
+   "name": "Allina Health",
+   "match": [
+    "ALLINA HEALTH SYSTEM"
+   ]
+  },
+  "Inova": {
+   "name": "Inova Health System",
+   "match": [
+    "INOVA HEALTH CARE SERVICES",
+    "INOVA HEALTH SYSTEM"
+   ]
+  },
+  "Bassett Healthcare Network": {
+   "name": "Bassett Healthcare Network",
+   "match": [
+    "MARY IMOGENE BASSETT HOSPITAL"
+   ]
+  },
+  "AtlantiCare": {
+   "name": "AtlantiCare",
+   "match": [
+    "ATLANTICARE REGIONAL MEDICAL CENTER"
+   ]
+  },
+  "Nemours": {
+   "name": "Nemours Children's Health",
+   "match": [
+    "NEMOURS FDN NEMOURS DUPONT PED",
+    "NEMOURS FOUNDATION",
+    "NEMOURS FOUNDATION A I DUPOINT",
+    "NEMOURS FOUNDATION NEMOURS CHILDREN S HEALTH",
+    "NEMOURS FOUNDATION NEMOURS CHILDREN S HOSPITAL"
+   ]
+  },
+  "SIH": {
+   "name": "Southern Illinois Healthcare",
+   "match": [
+    "SIH HARRISBURG MEDICAL CENTER",
+    "SIH MEMORIAL HOSPITAL OF CARBONDALE",
+    "SIH ST JOSEPH MEMORIAL HOSPITAL",
+    "SIH HERRIN HOSPITAL"
+   ]
+  },
+  "CentraCare": {
+   "name": "CentraCare",
+   "match": [
+    "CENTRACARE HEALTH SYSTEM",
+    "CENTRACARE CLINIC"
+   ]
+  },
+  "Air Methods": {
+   "name": "Air Methods",
+   "match": [
+    "AIR METHODS"
+   ]
+  },
+  "Mainegeneral": {
+   "name": "MaineGeneral Health",
+   "match": [
+    "MAINEGENERAL MEDICAL CENTER"
+   ]
+  },
+  "The Health and Hospital": {
+   "name": "Health and Hospital Corporation of Marion County",
+   "match": [
+    "HEALTH AND HOSPITAL OF MARION COUNTY"
+   ]
+  },
+  "ECPI": {
+   "name": "ECPI University",
+   "match": [
+    "ECPI UNIVERSITY"
+   ]
+  },
+  "Humana": {
+   "name": "Humana",
+   "match": [
+    "HUMANA"
+   ]
+  },
+  "Sutter Health": {
+   "name": "Sutter Health",
+   "match": [
+    "SUTTER HEALTH",
+    "SUTTER HLTH"
+   ]
+  },
+  "Altru": {
+   "name": "Altru Health System",
+   "match": [
+    "ALTRU HEALTH SYSTEM"
+   ]
+  },
+  "Regional West": {
+   "name": "Regional West Medical Center",
+   "match": [
+    "REGIONAL WEST MEDICAL CENTER"
+   ]
+  },
+  "Altamed": {
+   "name": "AltaMed Health Services",
+   "match": [
+    "ALTAMED HEALTH SERVICES"
+   ]
+  },
+  "Devereux": {
+   "name": "Devereux Advanced Behavioral Health",
+   "match": [
+    "DEVEREUX FOUNDATION"
+   ]
+  },
+  "Medpace, Inc.": {
+   "name": "Medpace",
+   "match": [
+    "MEDPACE"
+   ]
+  },
+  "Geisinger": {
+   "name": "Geisinger",
+   "match": [
+    "GEISINGER MEDICAL CENTER",
+    "GEISINGER SYSTEM SERVICES"
+   ]
+  },
+  "McLeod": {
+   "name": "McLeod Health",
+   "match": [
+    "MCLEOD REGIONAL MEDICAL CENTER OF PEE DEE",
+    "MCLEOD REGIONAL MEDICAL CTR OF"
+   ]
+  },
+  "Baptist Health": {
+   "boards": {
+    "careers.baptisthealth.net": {
+     "name": "Baptist Health South Florida",
+     "match": [
+      "BAPTIST HEALTH SOUTH FLORIDA"
+     ]
+    },
+    "icims:baptisthealthal": {
+     "name": "Baptist Health (Alabama)",
+     "match": []
+    }
+   }
+  },
+  "Ascension": {
+   "boards": {
+    "jobs.ascension.org": {
+     "name": "Ascension",
+     "match": [
+      "ASCENSION HEALTH ALLIANCE"
+     ]
+    }
+   }
+  },
+  "Catholic Health": {
+   "boards": {
+    "icims:chsli": {
+     "name": "Catholic Health (Long Island)",
+     "match": [
+      "CATHOLIC HEALTH SYSTEM OF LONG ISLAND"
+     ]
+    },
+    "jobs.chsli.org": {
+     "name": "Catholic Health (Long Island)",
+     "match": [
+      "CATHOLIC HEALTH SYSTEM OF LONG ISLAND"
+     ]
+    }
+   }
+  }
+ },
+ "ca": {
+  "Bayshore HealthCare": {
+   "name": "Bayshore HealthCare",
+   "match": [
+    "BAYSHORE HEALTHCARE"
+   ]
+  }
+ },
+ "uk": {
+  "City and County Healthcare Group Ltd": {
+   "name": "City and County Healthcare Group",
+   "match": [
+    "CITY AND COUNTY HEALTHCARE GROUP CCH GROUP"
+   ]
+  },
+  "Sciensus": {
+   "name": "Sciensus",
+   "match": [
+    "SCIENSUS PHARMA SERVICES"
+   ]
+  }
+ }
+}
