@@ -8,7 +8,8 @@ Rules, in order (the first that applies decides):
   not_our_role     the title isn't one of the roles we list
   outside_country  the job is abroad
   route_closed     the country has no visa route for this kind of role (policy "closed_families")
-  too_old          the posting is older than the policy allows (counted from when we first saw it, if the ad has no date)
+  too_old          a copy (open data, job-search site) is older than the policy allows (counted from when we first saw
+                   it, if the ad has no date); an ad still up on the employer's own board has no age limit
   closed           the ad's own closing date has passed
   not_seen         not seen open recently enough: on its board, in a search, or by opening its link (policy "open_check")
   no_ad_text       we don't have the ad's text yet, so we can't check it doesn't refuse sponsorship: not listed yet
@@ -110,7 +111,12 @@ def decide(job: Job, evidence: list[Evidence], policy: dict, today: date | None 
     closed = policy.get("closed_families", {}).get(job.role.get("family"))
     if closed:
         return _no("route_closed", closed, policy)
-    if _iso(job.posted):
+    # the age limit is for copies (open data, job-search sites); an ad still up on the employer's own board, read again
+    # every run, counts however old it is (not_seen below still drops it once it stops being seen open)
+    aged = job.via in policy.get("max_age_via", ("board", "workday", "snapshot", "search"))
+    if not aged:
+        pass
+    elif _iso(job.posted):
         if (today - date.fromisoformat(job.posted[:10])).days > policy["max_age_days"]:
             return _no("too_old", f"Posted more than {policy['max_age_days']} days ago.", policy)
     elif _iso(job.first_seen) and (today - date.fromisoformat(job.first_seen[:10])).days > policy["max_age_days"]:

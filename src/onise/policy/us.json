@@ -1,9 +1,10 @@
 {
- "version": "us-2026-12-05.1",
+ "version": "us-2026-12-05.2",
  "country": "US",
  "country_name": "the US",
  "about": "Which evidence counts for which listing basis in the US. Changing this file changes what is listed: bump the version.",
  "max_age_days": 120,
+ "max_age_via": ["snapshot", "search"],
  "open_check": {"board": 3, "snapshot": 3, "workday": 16, "search": 5, "search_keep_days": 14},
  "counts_as": {
   "ad_offer": "ad_offer",

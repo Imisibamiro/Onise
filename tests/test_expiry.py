@@ -100,11 +100,22 @@ def test_a_job_search_ad_is_kept_two_weeks_at_most():
     assert not d.listed and d.rule == "not_seen"
 
 
-def test_an_ad_without_a_posted_date_ages_from_when_we_first_saw_it():
-    assert judged(posted="", first_seen=day(-120)).listed
-    d = judged(posted="", first_seen=day(-121))
+def test_a_copy_without_a_posted_date_ages_from_when_we_first_saw_it():
+    assert judged(via="snapshot", posted="", first_seen=day(-120)).listed
+    d = judged(via="snapshot", posted="", first_seen=day(-121))
     assert not d.listed and d.rule == "too_old"
-    assert judged(posted="", first_seen="").listed                   # never seen before: today is day one
+    assert judged(via="snapshot", posted="", first_seen="").listed   # never seen before: today is day one
+
+
+@pytest.mark.parametrize("via,listed", [("board", True), ("workday", True), ("snapshot", False), ("search", False)])
+def test_an_old_ad_still_up_on_the_employers_own_board_is_listed_but_an_old_copy_is_not(via, listed):
+    d = judged(via=via, posted=day(-400), found=day(0))
+    assert d.listed == listed and (listed or d.rule == "too_old")
+
+
+def test_an_old_board_ad_still_goes_once_it_stops_being_seen_open():
+    d = judged(via="board", posted=day(-400), confirmed=day(-4))
+    assert not d.listed and d.rule == "not_seen"
 
 
 def test_the_us_age_limit_is_120_days():

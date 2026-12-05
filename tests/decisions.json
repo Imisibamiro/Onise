@@ -118,7 +118,7 @@
    }
   },
   {
-   "name": "US year-old posting",
+   "name": "US year-old copy from open data",
    "country": "US",
    "title": "Registered Nurse",
    "text": "Join us.",
@@ -129,6 +129,23 @@
    "expect": {
     "listed": false,
     "rule": "too_old"
+   },
+   "via": "snapshot"
+  },
+  {
+   "name": "US year-old posting still up on the employer's board",
+   "country": "US",
+   "title": "Registered Nurse",
+   "text": "Join us.",
+   "posted": "2025-06-01",
+   "us_counts": {
+    "gc_rn": 9
+   },
+   "via": "board",
+   "expect": {
+    "listed": true,
+    "basis": "sponsored_role",
+    "label": "Has sponsored nurses"
    }
   },
   {
