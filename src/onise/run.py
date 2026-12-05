@@ -32,6 +32,7 @@ import os
 import re
 import sys
 import threading
+import time
 import urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -57,6 +58,8 @@ US_QUERIES = ["nurse", "RN", "float pool", "wound", "navigator", "diabetes educa
               "drug safety", "educator", "informatics", "Epic analyst", "safety specialist"]
 AD_FIELDS = ("text", "loc", "url", "posted", "time_type", "detail_country", "ad_title", "closes")  # closes: the board's hint
 DETAILS_PER_RUN = 2500  # ad pages fetched per run at most; the rest come next run (texts are cached)
+RETRY_AFTER_DAYS = (1, 3, 7)  # an ad page that failed is tried again after 1 day, then 3, then every 7 days
+AD_MINUTES = 15         # other boards' ad pages get at most this long in a run; those not reached come next run
 
 
 def now():
@@ -78,7 +81,9 @@ class AdStore:
     def __init__(self, cc):
         self.dir = CACHE / "ads" / cc
         self.fetched = 0
-        self.failed = load_json(self.dir / "_failed.json") or {}   # job id -> the day its ad page last failed
+        # job id -> {"last": the day its ad page last failed, "n": failures in a row} (older runs saved the day only)
+        self.failed = {j: v if isinstance(v, dict) else {"last": v, "n": 1}
+                       for j, v in (load_json(self.dir / "_failed.json") or {}).items()}
         self._lock = threading.Lock()
 
     def get(self, jid):
@@ -91,7 +96,17 @@ class AdStore:
 
     def fail(self, jid):
         with self._lock:
-            self.failed[jid] = date.today().isoformat()
+            n = (self.failed.get(jid) or {}).get("n", 0) + 1
+            self.failed[jid] = {"last": date.today().isoformat(), "n": n}
+
+    def due(self, jid, today=None):
+        """False while an ad page that failed is resting (RETRY_AFTER_DAYS): a page that keeps failing is tried
+        less often instead of taking the run's time every day."""
+        f = self.failed.get(jid)
+        if not f:
+            return True
+        wait = RETRY_AFTER_DAYS[min(f["n"], len(RETRY_AFTER_DAYS)) - 1]
+        return ((today or date.today()) - date.fromisoformat(f["last"][:10])).days >= wait
 
     def save_failed(self, keep_ids):
         save_json(self.dir / "_failed.json", {j: d for j, d in self.failed.items() if j in keep_ids})
@@ -102,7 +117,7 @@ def fair_order(items, store):
     after them, longest-ago first), and boards take turns, so one board with many ads (or many broken pages)
     can't take every slot."""
     by_host = {}
-    for item in sorted(items, key=lambda x: store.failed.get(x[0], "")):
+    for item in sorted(items, key=lambda x: (store.failed.get(x[0]) or {}).get("last", "")):
         by_host.setdefault(urllib.parse.urlsplit(item[1].get("url", "")).hostname or "", []).append(item)
     out, queues = [], [q for q in by_host.values()]
     for tier in (False, True):   # never-failed first, then failed, each round-robin across boards
@@ -272,17 +287,30 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
     print(f"[{cc}] Workday lists: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)
     # Workday ads are fetched one at a time beside the others, for as long as Workday's time in this run lasts
     # (sources/workday.py), so they never wait behind other boards' ads; the other boards get the per-run cap
+    resting = {x[0] for x in to_fetch if not store.due(x[0])}
+    to_fetch = [x for x in to_fetch if x[0] not in resting]
     wd_ads = fair_order([x for x in to_fetch + reread if x[1].get("via") == "workday"], store)
     others = fair_order([x for x in to_fetch if x[1].get("via") != "workday"], store) + \
         [x for x in reread if x[1].get("via") != "workday"]
     batch = others[:country.pipe.get("details_per_run", DETAILS_PER_RUN)]
     print(f"[{cc}] fetching {len(batch):,} ad pages from {len(others):,} waiting ({len(reread):,} to read again), "
-          f"{sum(x[0] in store.failed for x in others):,} failed before; Workday: {len(wd_ads):,} waiting", flush=True)
+          f"{sum(x[0] in store.failed for x in others):,} failed before, {len(resting):,} failed pages resting; "
+          f"Workday: {len(wd_ads):,} waiting", flush=True)
     before = sum(1 for jid, _ in wd_ads if store.get(jid))
+    ads_end = time.monotonic() + AD_MINUTES * 60
+    skipped = []
+
+    def fetch_in_time(item):
+        if time.monotonic() > ads_end:
+            skipped.append(1)   # not tried, not failed: it comes next run
+            return
+        fetch(item)
     with ThreadPoolExecutor(max_workers=1) as wpool, ThreadPoolExecutor(max_workers=12) as pool:
         wd_done = wpool.map(fetch, wd_ads)
-        list(pool.map(fetch, batch))
+        list(pool.map(fetch_in_time, batch))
         list(wd_done)
+    if skipped:
+        print(f"[{cc}] {len(skipped):,} ad pages left for next run (time for ad pages is up)", flush=True)
     got = sum(1 for jid, _ in wd_ads if (store.get(jid) or {}).get("text")) - before
     print(f"[{cc}] Workday ads read this run: {got:,} of {len(wd_ads):,}", flush=True)
     store.fetched = len(batch) + len(wd_ads)

@@ -42,17 +42,42 @@ def test_a_site_gets_a_time_limit_per_run(monkeypatch):
 def test_a_site_with_set_time_takes_a_long_break_instead_of_stopping(monkeypatch):
     for name in ("_refusals", "_gap_now", "_next_slot", "_streak", "_stop_at"):
         monkeypatch.setattr(web, name, {})
-    url = "https://example.wd1.myworkdayjobs.com/jobs"
-    web.stop_after(url, 3 * 60 * 60)                         # Workday's time in this run
+    url = "https://jobs.demosite.org/search"
+    web.stop_after(url, 3 * 60 * 60)                         # a site given set time in this run
     for _ in range(web.STOP_AFTER_429):
         web._answered(url, True)
-    assert web._refusals["myworkdayjobs.com"] == 0          # counting starts again after the break
-    assert web._gap_now["myworkdayjobs.com"] == web.MAX_GAP  # and it goes on at the slowest pace
-    wait = web._next_slot["myworkdayjobs.com"] - web.time.monotonic()
+    assert web._refusals["jobs.demosite.org"] == 0          # counting starts again after the break
+    assert web._gap_now["jobs.demosite.org"] == web.MAX_GAP  # and it goes on at the slowest pace
+    wait = web._next_slot["jobs.demosite.org"] - web.time.monotonic()
     assert web.LONG_PAUSE - 5 < wait <= web.LONG_PAUSE
-    web._stop_at["myworkdayjobs.com"] = web.time.monotonic() + 60   # the break would run past its time: it stops
+    web._stop_at["jobs.demosite.org"] = web.time.monotonic() + 60   # the break would run past its time: it stops
     with pytest.raises(web.SourceError, match="out of time"):
         web._pace(url)
+
+
+def test_workday_is_left_alone_after_three_refusals_even_with_time_left(monkeypatch):
+    for name in ("_refusals", "_gap_now", "_next_slot", "_streak", "_stop_at"):
+        monkeypatch.setattr(web, name, {})
+    url = "https://demosite.wd1.myworkdayjobs.com/jobs"
+    web.stop_after(url, 3 * 60 * 60)
+    for _ in range(web.GIVE_UP_AFTER["myworkdayjobs.com"]):
+        web._answered(url, True)
+    assert web._refusals["myworkdayjobs.com"] == 3            # no long break: the count stands
+    with pytest.raises(web.SourceError, match="left alone"):
+        web._pace(url)
+
+
+def test_a_gone_page_is_not_asked_again(monkeypatch):
+    calls = []
+
+    def gone(req, timeout=30):
+        calls.append(1)
+        raise web.urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+    monkeypatch.setattr(web.urllib.request, "urlopen", gone)
+    monkeypatch.setattr(web, "_pace", lambda url: None)
+    with pytest.raises(web.urllib.error.HTTPError):
+        web.http("https://jobs.demosite.org/job/1")
+    assert len(calls) == 1
 
 
 def test_speeds_up_again_after_answers(monkeypatch):

@@ -42,8 +42,11 @@ _pace_lock = threading.Lock()
 MAX_GAP = 16.0        # the slowest we'll go after "too many requests" replies, in seconds between requests
 COOL_DOWN = 60        # after a refusal the whole site waits this long, longer with each refusal in a row
 STOP_AFTER_429 = 6    # this many refusals in a row (about 15 minutes of waiting) and we leave that site alone,
-LONG_PAUSE = 20 * 60  # or, for a site given a set time in the run (stop_after, e.g. Workday), wait this long and
+LONG_PAUSE = 20 * 60  # or, for a site given a set time in the run (stop_after, e.g. Job Bank), wait this long and
                       # try again slowly, while its time lasts
+GIVE_UP_AFTER = {"myworkdayjobs.com": 3}  # these sites are left for the rest of the run after this many refusals in a
+                      # row, even with time left: waiting them out cost Workday up to two hours a run, and the jobs
+                      # read from them before are kept anyway (sources/workday.py)
 
 
 _host_gap = {}  # host -> seconds between requests the site asked for itself (its robots.txt Crawl-delay)
@@ -67,7 +70,7 @@ def _pace(url):
     """Space requests to the same site by its gap, even when several threads share it."""
     key, gap = _key(url)
     with _pace_lock:  # book this request's slot, then wait for it outside the lock
-        if _refusals.get(key, 0) >= STOP_AFTER_429 and key not in _stop_at:
+        if _refusals.get(key, 0) >= GIVE_UP_AFTER.get(key, STOP_AFTER_429) and (key not in _stop_at or key in GIVE_UP_AFTER):
             raise SourceError(f"{key} kept saying too many requests: left alone for the rest of this run")
         now = time.monotonic()
         slot = max(now, _next_slot.get(key, 0))
@@ -90,7 +93,7 @@ def _answered(url, too_many, retry_after=0):
             _refusals[key] = _refusals.get(key, 0) + 1
             _gap_now[key] = min(_gap_now.get(key, gap) * 2, MAX_GAP)
             pause = min(max(retry_after, COOL_DOWN * _refusals[key]), MAX_WAIT)
-            if _refusals[key] >= STOP_AFTER_429 and key in _stop_at:
+            if _refusals[key] >= STOP_AFTER_429 and key in _stop_at and key not in GIVE_UP_AFTER:
                 pause, _refusals[key] = LONG_PAUSE, 0   # a long break, then try again at the slowest pace
             _next_slot[key] = max(_next_slot.get(key, 0), time.monotonic() + pause)
         else:
@@ -125,6 +128,11 @@ def http(url, data=None, headers=None, timeout=30, retries=2):
             if getattr(err, "code", None) == 429:   # the next _pace waits out the pause
                 after = (getattr(err, "headers", None) or {}).get("Retry-After") or ""
                 _answered(url, True, int(after) if after.isdigit() else 0)
+                site = _key(url)[0]
+                if site in GIVE_UP_AFTER and _refusals.get(site, 0) >= GIVE_UP_AFTER[site]:
+                    raise SourceError(f"{site} kept saying too many requests: left alone for the rest of this run") from err
+            elif getattr(err, "code", None) in (401, 403, 404, 410):
+                raise       # gone or not allowed: asking again won't change it
             elif attempt < retries:
                 time.sleep(2 * (attempt + 1))
             if attempt == retries:

@@ -16,7 +16,7 @@ def item(jid, host=SITE):
 def test_boards_take_turns_and_failed_pages_go_last(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "CACHE", tmp_path)
     store = run.AdStore("us")
-    store.failed = {"a1": "2026-12-01", "a2": "2026-11-30"}
+    store.failed = {"a1": {"last": "2026-12-01", "n": 1}, "a2": {"last": "2026-11-30", "n": 1}}
     items = [item("a1"), item("a2"), item("a3"), item("a4"), item("b1", "https://other.demosite.org")]
     assert [x[0] for x in run.fair_order(items, store)] == ["a3", "b1", "a4", "a2", "a1"]
 
@@ -85,3 +85,28 @@ def test_workday_ads_already_known_are_read_before_the_lists(tmp_path, monkeypat
     postings, _ = run.collect_boards("us", Country("us"), store)
     assert order == ["ad a", "ad b", "lists"]              # nursing ads first (not the accountant), then the lists
     assert all(p.get("text") for _, p, *_ in postings) and len(postings) == 2
+
+
+def test_a_failed_page_rests_longer_each_time(tmp_path, monkeypatch):
+    from datetime import date
+    monkeypatch.setattr(run, "CACHE", tmp_path)
+    store = run.AdStore("us")
+    store.failed = {"a": {"last": "2026-12-01", "n": 1}, "b": {"last": "2026-12-01", "n": 2},
+                    "c": {"last": "2026-12-01", "n": 5}}
+    on = {d: {j for j in "abc" if store.due(j, date(2026, 12, d))} for d in (1, 2, 4, 8)}
+    assert on == {1: set(), 2: {"a"}, 4: {"a", "b"}, 8: {"a", "b", "c"}}
+    assert store.due("never-failed")
+
+
+def test_a_day_saved_by_older_runs_still_reads(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "CACHE", tmp_path)
+    run.save_json(tmp_path / "ads" / "us" / "_failed.json", {"a": "2026-12-01"})
+    assert run.AdStore("us").failed == {"a": {"last": "2026-12-01", "n": 1}}
+
+
+def test_ad_pages_stop_when_their_time_is_up(boards, monkeypatch):
+    monkeypatch.setattr(run, "AD_MINUTES", -1)               # no time at all for other boards' ad pages
+    run.collect_boards("us", Country("us"), boards)
+    assert not boards.failed                                 # nothing tried, so nothing counted as failed
+    saved = {jid for jid in (run.job_id("us", f"w{i}") for i in range(3)) if (boards.get(jid) or {}).get("text")}
+    assert len(saved) == 3                                   # Workday ads keep their own time
