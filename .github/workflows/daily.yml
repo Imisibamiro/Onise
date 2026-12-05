@@ -47,6 +47,19 @@ jobs:
           restore-keys: work-${{ matrix.country }}-
       - name: Refresh public sponsor records
         run: uv run python -m onise.registers.refresh ${{ matrix.country }}
+      - name: Add ad texts handed over in the results repository (US Workday backlog)
+        if: matrix.country == 'us'
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then exit 0; fi
+          if curl -sfL -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github.raw" \
+               "https://api.github.com/repos/$REPO/contents/data/onise/seed/us_workday_ads.json.gz" -o seed.json.gz; then
+            uv run python -m onise.seed us seed.json.gz
+          else
+            echo "No handed-over ad texts"
+          fi
       - name: Collect, decide and check
         run: uv run python -m onise.run ${{ matrix.country }}
       - name: Save ads, sponsor lists and results for next time
