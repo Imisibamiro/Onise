@@ -22,6 +22,7 @@ over the network: only the columns and rows asked for are downloaded.
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import re
 import urllib.parse
@@ -89,6 +90,11 @@ def _iso(v) -> str:
     return str(v or "")
 
 
+def _checked_hash(cc: str) -> str:
+    """Changes when a person checks more names, so the day's rows are read again with those employers' ads."""
+    return hashlib.sha1(json.dumps(names(cc), sort_keys=True).encode()).hexdigest()[:12]
+
+
 def rows(cc: str, wanted=None, boards=(), con=None, source: str = ALL, generated: str | None = None) -> tuple[list[dict], str]:
     """The copy's postings for the country whose title names one of our roles, with their ad text, and the day the
     copy was made. `wanted(company)` says which US employers' texts to fetch (those on the public records); ads that
@@ -99,7 +105,7 @@ def rows(cc: str, wanted=None, boards=(), con=None, source: str = ALL, generated
     if generated and cache.exists():
         with gzip.open(cache, "rt", encoding="utf-8") as f:
             saved = json.load(f)
-        if saved.get("generated_at") == generated:
+        if saved.get("generated_at") == generated and saved.get("checked") == _checked_hash(cc):
             return saved["rows"], generated
     con = con or connect()
     where = (f"country_iso = '{ISO[cc]}' AND NOT coalesce(is_stale, false) "
@@ -116,7 +122,7 @@ def rows(cc: str, wanted=None, boards=(), con=None, source: str = ALL, generated
             for k, v in zip(COLS + ["description"], r, strict=True)} for r in found]
     cache.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(cache, "wt", encoding="utf-8") as f:
-        json.dump({"generated_at": generated, "rows": out}, f)
+        json.dump({"generated_at": generated, "checked": _checked_hash(cc), "rows": out}, f)
     return out, generated
 
 
@@ -179,8 +185,18 @@ def board_index(emps: list[dict]) -> dict:
 
 
 def names(cc: str) -> dict:
-    """Checked names for the copy's employer labels: {"label": {"name": shown name, "match": [record names]}}."""
+    """Checked names for the copy's employer labels: {"label": {"name": shown name, "match": [record names]}}, or,
+    for a label several organisations share, one entry per hiring board: {"label": {"boards": {org_board: {...}}}}.
+    "match": [] means checked, and on no record."""
     return (load_json(CONFIG / "snapshot_employers.json") or {}).get(cc, {})
+
+
+def checked_for(label: str, url: str, checked: dict) -> dict:
+    """{label: the checked entry for this posting's board} or {} when there is none."""
+    entry = checked.get(label)
+    if entry and "boards" in entry:
+        entry = entry["boards"].get(org_board(url))
+    return {label: entry} if entry else {}
 
 
 def shown_name(label: str, checked: dict) -> str:
@@ -193,11 +209,20 @@ def match_names(label: str, checked: dict, boards: int = 1) -> list:
     """Names to look up on the public records: the checked ones, or the label itself when it is at least two words
     (a one-word label such as "Mercy" or "Sanford" names many employers) and covers one employer's board only."""
     if label in checked:
-        return checked[label].get("match") or [checked[label]["name"]]
+        entry = checked[label]
+        return list(entry["match"]) if "match" in entry else [entry["name"]]
     words = re.findall(r"[a-z]+", norm_name(label).lower().replace("'s", "s").replace("\u2019s", "s"))
     if len(words) < 2 or boards > 1 or all(w in GENERIC for w in words):
         return []
     return [label]
+
+
+def any_match_names(label: str, checked: dict) -> list:
+    """Every record name a label may be matched on, over all its checked boards (to decide whose ads to fetch)."""
+    entry = checked.get(label)
+    if entry and "boards" in entry:
+        return sorted({n for b in entry["boards"].values() for n in match_names(label, {label: b})})
+    return match_names(label, checked)
 
 
 def postings(cc: str, found: list[dict], emps: list[dict]) -> list[tuple[dict, dict | None]]:
@@ -212,7 +237,8 @@ def postings(cc: str, found: list[dict], emps: list[dict]) -> list[tuple[dict, d
         key = workday_key(r["url"]) if b[0] == "workday" else None
         p = {"key": key or "snap:" + posting_key(r["url"]), "title": r["title"], "loc": r.get("location") or "",
              "url": r["url"], "posted": (r.get("posted_at") or "")[:10], "text": clean_desc(r.get("description") or ""),
-             "company": shown_name(r.get("company") or "", checked), "company_label": r.get("company") or "",
+             "company": shown_name(r.get("company") or "", checked_for(r.get("company") or "", r["url"], checked)),
+             "company_label": r.get("company") or "",
              "via": "snapshot", "confirmed": (r.get("fetched_at") or "")[:10], "detail_country": cc.upper(),
              "time_type": r.get("employment_type") or "", "closes": (r.get("application_deadline") or "")[:10],
              "label_boards": shared.get(r.get("company") or "", 1)}
@@ -222,8 +248,8 @@ def postings(cc: str, found: list[dict], emps: list[dict]) -> list[tuple[dict, d
 
 def employer(p: dict, cc: str) -> dict:
     """The employer of a posting from a board we don't configure, as a national board's posting is matched."""
-    checked = names(cc)
     label = p.get("company_label") or p.get("company") or ""
+    checked = checked_for(label, p.get("url") or "", names(cc))
     boards = p.get("label_boards", 1)
     e = {"name": p["company"], "match": match_names(label, checked, boards), "board": BOARD, "source": "snapshot",
          "label_in_data": label}

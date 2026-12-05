@@ -447,8 +447,9 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
         print(f"[{cc}] reading the open job data", flush=True)
         checked = snapshot.names(cc)
         # US: ad texts only for employers on the public records (and ads that mention sponsorship, always fetched)
-        wanted = (lambda label: bool(configured(snapshot.shown_name(label, checked))) or
-                  sponsors.lookup(tuple(snapshot.match_names(label, checked)), exact=True) is not None) if sponsors else None
+        wanted = (lambda label: bool(configured(snapshot.shown_name(label, {k: v for k, v in checked.items()
+                                                                            if "boards" not in v}))) or
+                  sponsors.lookup(tuple(snapshot.any_match_names(label, checked)), exact=True) is not None) if sponsors else None
         postings, health, covered = collect_snapshot(cc, country, store, wanted)
     print(f"[{cc}] collecting employer boards", flush=True)
     found, h = collect_boards(cc, country, store, max_employers, skip=covered)

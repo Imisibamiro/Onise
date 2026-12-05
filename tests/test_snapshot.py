@@ -164,3 +164,15 @@ def test_one_name_on_two_employers_boards_is_not_matched_on_the_name():
     got = {p["company"]: snapshot.employer(p, "us") for p, _ in snapshot.postings("us", rows, [])}
     assert got["Acme Health"]["match"] == [] and "2 employers' hiring boards" in got["Acme Health"]["note"]
     assert got["Other Health"]["match"] == ["Other Health"]
+
+
+def test_a_shared_name_is_matched_board_by_board_once_checked(monkeypatch):
+    monkeypatch.setattr(snapshot, "names", lambda cc: {"Acme Health": {"boards": {
+        "careers.acmehealthfl.org": {"name": "Acme Health South Florida", "match": ["ACME HEALTH SOUTH FLORIDA"]},
+        "icims:acmehealthal": {"name": "Acme Health Alabama", "match": []}}}})
+    rows = [{"url": "https://careers.acmehealthfl.org/job/1", "title": "RN", "company": "Acme Health"},
+            {"url": "https://careers-acmehealthal.icims.com/jobs/2/rn/job", "title": "RN", "company": "Acme Health"},
+            {"url": "https://jobs.acmeother.org/3", "title": "RN", "company": "Acme Health"}]
+    got = [(p["company"], snapshot.employer(p, "us")["match"]) for p, _ in snapshot.postings("us", rows, [])]
+    assert got == [("Acme Health South Florida", ["ACME HEALTH SOUTH FLORIDA"]), ("Acme Health Alabama", []),
+                   ("Acme Health", [])]   # a board nobody checked stays unmatched
