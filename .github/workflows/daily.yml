@@ -60,6 +60,8 @@ jobs:
           else
             echo "No handed-over ad texts"
           fi
+          # every day: the latest open snapshot of Workday postings, for the Workday ads still waiting to be read
+          uv run python -m onise.seed us --snapshot
       - name: Collect, decide and check
         run: uv run python -m onise.run ${{ matrix.country }}
       - name: Save ads, sponsor lists and results for next time
