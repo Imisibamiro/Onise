@@ -92,8 +92,8 @@ def _iso(v) -> str:
 
 
 def _checked_hash(cc: str) -> str:
-    """Changes when a person checks more names, so the day's rows are read again with those employers' ads."""
-    return hashlib.sha1(json.dumps(names(cc), sort_keys=True).encode()).hexdigest()[:12]
+    """Changes when a person checks more names or the titles we look for change, so the day's rows are read again."""
+    return hashlib.sha1(json.dumps([names(cc), title_pattern()], sort_keys=True).encode()).hexdigest()[:12]
 
 
 def rows(cc: str, wanted=None, boards=(), con=None, source: str = ALL, generated: str | None = None) -> tuple[list[dict], str]:
