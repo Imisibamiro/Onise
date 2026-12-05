@@ -371,6 +371,12 @@
   },
   "Ascension": {
    "boards": {
+    "ibpcjb.fa.ocs.oraclecloud.com": {
+     "name": "Ascension",
+     "match": [
+      "ASCENSION HEALTH ALLIANCE"
+     ]
+    },
     "jobs.ascension.org": {
      "name": "Ascension",
      "match": [
@@ -486,6 +492,107 @@
    "match": [
     "ACTALENT",
     "ACTALENT SERVICES"
+   ]
+  },
+  "Providence": {
+   "boards": {
+    "evac.fa.us2.oraclecloud.com": {
+     "name": "Providence",
+     "match": [
+      "PROVIDENCE HEALTH AND SERVICES",
+      "PROVIDENCE HEALTH AND SERVICES WASHINGTON",
+      "PROVIDENCE HEALTH AND SERVICES OREGON"
+     ]
+    }
+   }
+  },
+  "Adventist Health": {
+   "boards": {
+    "ecvz.fa.us2.oraclecloud.com": {
+     "name": "Adventist Health",
+     "match": [
+      "ADVENTIST HEALTH SYSTEM WEST",
+      "ADVENTIST HEALTH BAKERSFIELD",
+      "ADVENTIST HEALTH TEHACHAPI VALLEY",
+      "ADVENTIST HEALTH DELANO",
+      "ADVENTIST HEALTH MENDOCINO COAST",
+      "ADVENTIST HEALTH MEDICAL CENTER TEHACHAPI",
+      "ADVENTIST HEALTH TULARE",
+      "ADVENTIST HEALTH CLEARLAKE HOSPITAL"
+     ]
+    }
+   }
+  },
+  "Stanford": {
+   "boards": {
+    "fa-exuf-saasfaprod1.fa.ocs.oraclecloud.com": {
+     "name": "Stanford University",
+     "match": [
+      "LELAND STANFORD JR UNIVERSITY"
+     ]
+    }
+   }
+  },
+  "Avera": {
+   "name": "Avera Health",
+   "match": [
+    "AVERA EUREKA HEALTH CARE CENTER",
+    "AVERA HEALTH",
+    "AVERA HOLY FAMILY",
+    "AVERA HOLY FAMILY HOSPITAL",
+    "AVERA MCKENNAN",
+    "AVERA MISSOURI RIVER HEALTH CENTER GETTYSBURG SD",
+    "AVERA QUEEN OF PEACE",
+    "AVERA SACRED HEART HOSPITAL",
+    "AVERA ST ANTHONY S HOSPITAL",
+    "AVERA ST BENEDICT HEALTH CENTER",
+    "AVERA ST LUKES",
+    "AVERA ST MARY S"
+   ]
+  },
+  "Driscoll": {
+   "name": "Driscoll Children's Hospital",
+   "match": [
+    "DRISCOLL CHILDREN S HOSPITAL"
+   ]
+  },
+  "HHC": {
+   "name": "Houston Healthcare (Georgia)",
+   "match": [
+    "HOUSTON HEALTHCARE AUTHORITY"
+   ]
+  },
+  "Cassia": {
+   "name": "Cassia",
+   "match": [
+    "CASSIA",
+    "CASSIA SERVICES",
+    "CASSIA LIFE"
+   ]
+  },
+  "Immanuel": {
+   "name": "Immanuel",
+   "match": [
+    "IMMANUEL LIVING"
+   ]
+  },
+  "Methodist Health System": {
+   "name": "Methodist Health System (Dallas)",
+   "match": [
+    "METHODIST HEALTH SYSTEM"
+   ]
+  },
+  "Mercy": {
+   "name": "Mercy (St. Louis)",
+   "match": [
+    "MERCY CLINIC EAST COMMUNITIES",
+    "MERCY CLINIC FORT SMITH COMMUNITIE",
+    "MERCY CLINIC FORT SMITH COMMUNITIES",
+    "MERCY CLINIC JOPLIN",
+    "MERCY CLINIC OKLAHOMA COMMUNITIES",
+    "MERCY CLINIC SPRINGFIELD COMMUNITI",
+    "MERCY CLINIC SPRINGFIELD COMMUNITIES",
+    "MERCY HOSPITALS EAST COMMUNITIES D"
    ]
   }
  },
