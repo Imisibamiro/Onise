@@ -50,6 +50,22 @@
    "note": "The NHS's own job board for England and Wales (public search feed). Each ad's employer is matched on the Home Office register."
   },
   {
+   "name": "NHS Scotland",
+   "kind": "National job board",
+   "ats": "nhs_scotland",
+   "multi": true,
+   "gap": 0.5,
+   "queries": [
+    "nurse",
+    "nursing",
+    "midwife",
+    "sister",
+    "health visitor",
+    "charge nurse"
+   ],
+   "note": "NHS Scotland's own job site (apply.jobs.scot.nhs.uk, Jobtrain). Each ad's NHS board is matched on the Home Office register."
+  },
+  {
    "name": "Care UK",
    "kind": "Care homes",
    "ats": "careers_site",

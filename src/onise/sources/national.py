@@ -84,6 +84,77 @@ def nhs_jobs(emp, queries):
     return out
 
 
+# ---- NHS Scotland (Jobtrain): the site's own job cards, 12 at a time, then each ad page ----------------------------
+SCOT = "https://apply.jobs.scot.nhs.uk"
+SCOT_CARDS = SCOT + "/Home/_JobCard?Skip={skip}&what={q}"
+SCOT_AD = SCOT + "/Job/JobDetail?JobId={id}"
+SCOT_MAX = 3000   # cards per search term, a stop in case the site keeps answering
+
+
+def _labels(page):
+    """{"Employer (NHS Board)": "NHS Lothian", "Closing date": "18/12/2026", ...} from a card or an ad page, where
+    each label ending in ':' is followed by its value."""
+    lines = [html.unescape(s).strip() for s in re.sub(r"<[^>]+>", "\n", page).splitlines()]
+    lines = [s for s in lines if s]
+    return {a[:-1].strip(): b for a, b in zip(lines, lines[1:], strict=False) if a.endswith(":") and not b.endswith(":")}
+
+
+def _uk_date(value):
+    """'04/12/2026' (day first, as in the UK) -> '2026-12-04'."""
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", (value or "").strip())
+    return f"{m[3]}-{int(m[2]):02d}-{int(m[1]):02d}" if m else ""
+
+
+def scotland_detail(url):
+    from onise.sources.boards import _inner
+    page = http(url)
+    body = _inner(page, 'id="Media_Rich_Advert"')
+    if not body:
+        raise SourceError("no advert on the page")
+    f = _labels(page[:page.find('id="Media_Rich_Advert"')])
+    text = clean_desc(strip_html(body))
+    if f.get("Job closing date"):   # the page's own words, above the advert
+        text = f"Job closing date: {f['Job closing date']}\n\n{text}"
+    kind = ", ".join(x for x in (f.get("Employment type"), f.get("Hours Per Week") and f"{f['Hours Per Week']} hours per week") if x)
+    return text, f.get("Location", ""), url, kind, _uk_date(f.get("Job posted date")), "UK", ""
+
+
+def nhs_scotland(emp, queries):
+    set_gap(SCOT, float(emp.get("gap", 0.5)))
+    tally, seen, out = _Tally("NHS Scotland job cards"), set(), []
+    for q in emp.get("queries") or queries:
+        skip = 0
+        while skip < SCOT_MAX:
+            try:
+                page = http(SCOT_CARDS.format(skip=skip, q=urllib.parse.quote(q)))
+                tally.ok()
+            except Exception as err:  # noqa: BLE001
+                tally.failed(err)
+                break
+            ids = list(dict.fromkeys(re.findall(r"JobDetail\?JobId=(\d+)", page)))
+            if not ids:
+                break
+            cuts = [page.find(f"JobId={i}") for i in ids] + [len(page)]
+            for jid, a, b in zip(ids, cuts, cuts[1:], strict=False):
+                if jid in seen:
+                    continue
+                seen.add(jid)
+                card = page[a:b]
+                f = _labels(card)
+                words = [html.unescape(s).strip() for s in re.sub(r"<[^>]+>", "\n", card[card.find(">") + 1:]).splitlines()]
+                heading = next((s for s in words if s), "")   # the card's first text: "266709 (KA)  Deputy Charge Nurse"
+                title = re.sub(r"^[A-Za-z]{0,4}\d{3,}\s*(\([^)]*\))?\s*", "", heading).strip()   # without "266709 (KA)" or "AJ264378"
+                url = SCOT_AD.format(id=jid)
+                out.append({"key": f"scot:{jid}", "title": title, "company": f.get("Employer (NHS Board)", ""),
+                            "loc": f.get("Location", ""), "url": url, "posted": _uk_date(f.get("Live date")),
+                            "closes": _uk_date(f.get("Closing date")), "detail": lambda u=url: scotland_detail(u)})
+            skip += len(ids)
+    tally.check()
+    if not out:
+        raise SourceError(f"NHS Scotland: no ads ({tally.bad} failed requests)")
+    return out
+
+
 # ---- Job Bank (Canada): search result pages, then each ad posted on Job Bank itself --------------------------------
 JOBBANK = "https://www.jobbank.gc.ca"
 JB_SEARCH = JOBBANK + "/jobsearch/jobsearch?searchstring={q}&sort=D&page={page}"

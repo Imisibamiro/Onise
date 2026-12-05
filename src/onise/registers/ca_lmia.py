@@ -186,6 +186,10 @@ ALIASES = {
     "CHUM": "Centre hospitalier de l'Université de Montréal",
     "McGill University Health Centre": "Centre universitaire de santé McGill",
     "MUHC": "Centre universitaire de santé McGill",
+    # checked by hand on 2026-12-05: the name job ads use -> the same organisation's name on the LMIA list
+    "ParaMed (Extendicare2023)": "ParaMed Inc.",
+    "Vitalité Health Network": "Réseau de santé Vitalité",
+    "NL Health Services": "Newfoundland and Labrador Health Services",
 }
 
 _index = {}

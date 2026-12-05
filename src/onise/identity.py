@@ -37,6 +37,8 @@ def posting_key(url: str) -> str:
     query = urllib.parse.parse_qs(u.query)
     if "gh_jid" in query:
         return f"greenhouse:{query['gh_jid'][0]}"
+    if "JobId" in query and path.lower().endswith("/job/jobdetail"):   # Jobtrain sites (NHS Scotland)
+        return f"jobtrain:{host}:{query['JobId'][0]}"
     if "career_job_req_id" in query:
         return f"successfactors:{host}:{query['career_job_req_id'][0]}"
     for test, pattern, prefix, keep_host in _NUMBERED:

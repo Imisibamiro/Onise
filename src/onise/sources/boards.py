@@ -791,7 +791,7 @@ def _national(name):
     return read
 
 
-SOURCES.update({"nhs_jobs": _national("nhs_jobs"), "jobbank": _national("jobbank")})
+SOURCES.update({"nhs_jobs": _national("nhs_jobs"), "nhs_scotland": _national("nhs_scotland"), "jobbank": _national("jobbank")})
 
 
 def _lib(emp, queries):
