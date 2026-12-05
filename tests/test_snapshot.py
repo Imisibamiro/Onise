@@ -176,3 +176,24 @@ def test_a_shared_name_is_matched_board_by_board_once_checked(monkeypatch):
     got = [(p["company"], snapshot.employer(p, "us")["match"]) for p, _ in snapshot.postings("us", rows, [])]
     assert got == [("Acme Health South Florida", ["ACME HEALTH SOUTH FLORIDA"]), ("Acme Health Alabama", []),
                    ("Acme Health", [])]   # a board nobody checked stays unmatched
+
+
+def test_a_checked_name_tied_to_a_state_needs_a_record_filing_from_it():
+    from onise.registers.us_match import Sponsors
+    sp = Sponsors.__new__(Sponsors)
+    sp.db, sp.review, sp.search_review, sp._memo = {
+        "ACME MEDICAL CENTER": {"name": "Acme Medical Center", "h1b": 0, "perm": 0, "gc_rn": 8, "last": "2026-08", "states": {"MD": 8}}}, {}, {}, {}
+    emp = {"source": "snapshot", "match": ["ACME MEDICAL CENTER"]}
+    assert sp.for_employer({**emp, "state": "MD"})["gc_rn"] == 8
+    assert sp.for_employer({**emp, "state": "IA"}) is None
+    assert sp.for_employer(emp)["gc_rn"] == 8
+
+
+def test_a_state_not_yet_seen_in_the_records_waits_for_it():
+    from onise.registers.us_match import Sponsors
+    sp = Sponsors.__new__(Sponsors)
+    sp.db, sp.review, sp.search_review, sp._memo = {
+        "ACME HEALTH": {"name": "Acme Health", "h1b": 22, "perm": 2, "last": "2026-06"}}, {}, {}, {}
+    emp = {"source": "snapshot", "match": ["ACME HEALTH"], "state": "MI"}
+    assert sp.for_employer({**emp, "needs_state": True}) is None
+    assert sp.for_employer(emp)["h1b"] == 22

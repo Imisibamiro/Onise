@@ -580,7 +580,9 @@
    "name": "Methodist Health System (Dallas)",
    "match": [
     "METHODIST HEALTH SYSTEM"
-   ]
+   ],
+   "state": "TX",
+   "needs_state": true
   },
   "Mercy": {
    "name": "Mercy (St. Louis)",
@@ -594,6 +596,76 @@
     "MERCY CLINIC SPRINGFIELD COMMUNITIES",
     "MERCY HOSPITALS EAST COMMUNITIES D"
    ]
+  },
+  "Mercy Medical Center": {
+   "boards": {
+    "careers.mdmercy.com": {
+     "name": "Mercy Medical Center (Baltimore)",
+     "match": [
+      "MERCY MEDICAL CENTER"
+     ],
+     "state": "MD"
+    }
+   }
+  },
+  "The Methodist Hospitals": {
+   "name": "The Methodist Hospitals (Gary)",
+   "match": [
+    "METHODIST HOSPITALS"
+   ],
+   "state": "IN"
+  },
+  "Presbyterian Homes & Services": {
+   "name": "Presbyterian Homes & Services",
+   "match": [
+    "PRESBYTERIAN HOMES AND SERVICES"
+   ],
+   "state": "MN"
+  },
+  "Trinity Health": {
+   "boards": {
+    "workday:trinityhealth": {
+     "name": "Trinity Health",
+     "match": [
+      "TRINITY HEALTH"
+     ],
+     "state": "MI",
+     "needs_state": true
+    }
+   }
+  },
+  "Valley Health": {
+   "boards": {
+    "workday:valleyhealth": {
+     "name": "Valley Health System (New Jersey)",
+     "match": [
+      "VALLEY HEALTH SYSTEM"
+     ],
+     "state": "NJ",
+     "needs_state": true
+    }
+   }
+  },
+  "Valley Health System": {
+   "boards": {
+    "workday:valleyhealthlink": {
+     "name": "Valley Health (Virginia)",
+     "match": [
+      "VALLEY HEALTH",
+      "VALLEY HEALTH SYSTEM"
+     ],
+     "state": "VA",
+     "needs_state": true
+    }
+   }
+  },
+  "Memorial Health": {
+   "name": "Memorial Health (Springfield, IL)",
+   "match": [
+    "MEMORIAL HEALTH SYSTEMS"
+   ],
+   "state": "IL",
+   "needs_state": true
   }
  },
  "ca": {

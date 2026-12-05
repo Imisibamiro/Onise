@@ -47,7 +47,20 @@ def role_socs():
 def new_employer(name):
     return {"name": name, "h1b": 0, "h1b_soc": defaultdict(int), "perm": 0, "perm_soc": defaultdict(int),
             "wages": [], "last": "", "uscis_ok": 0, "uscis_denied": 0, "gc_rn": 0,
-            "gc_soc": defaultdict(int), "pwh_soc": defaultdict(int)}
+            "gc_soc": defaultdict(int), "pwh_soc": defaultdict(int), "states": defaultdict(int)}
+
+
+def add_state(e, raw):
+    """Count the state on the employer's own address in a filing (where it files from, not where the job is)."""
+    st = str(raw or "").strip().upper()
+    st = st if st in STATES else STATE_CODES.get(st, "")
+    if st:
+        e["states"][st] += 1
+
+
+def top_states(e):
+    """The states an employer files from, most filings first (at most five), e.g. {"MI": 20, "ND": 1}."""
+    return dict(sorted(e.get("states", {}).items(), key=lambda kv: -kv[1])[:5])
 
 
 def pick(cols, *needles):
@@ -140,6 +153,7 @@ def read_pw(employers, socs=()):
         c_dba = pick(cols, "TRADE_NAME_DBA")
         c_phone = pick(cols, "EMPLOYER_PHONE")
         c_city, c_st = pick(cols, "PRIMARY_WORKSITE_CITY"), pick(cols, "PRIMARY_WORKSITE_STATE")
+        c_emp_st = pick(cols, "EMPLOYER_STATE")
         if not (c_name and c_soc and c_visa):
             print(f"  Unrecognised columns in {f.name}, skipped")
             continue
@@ -159,6 +173,7 @@ def read_pw(employers, socs=()):
             if not key:
                 continue
             e = employers.setdefault(key, new_employer(name))
+            add_state(e, get(row, c_emp_st))
             if field == "gc_rn":
                 e["gc_rn"] += 1
                 n += 1
@@ -231,6 +246,11 @@ def merge_pw():
                         "median_pay": None, "last": ""}
             added += 1
         out[key].update(pw_fields(e))
+        if e["states"]:
+            merged = defaultdict(int, out[key].get("states") or {})
+            for st, n in e["states"].items():
+                merged[st] = max(merged[st], n)   # a recount replaces, never adds to, what is there
+            out[key]["states"] = top_states({"states": merged})
         out[key]["last"] = max(out[key].get("last", ""), e["last"])
     save_support()
     data["gc_rn_from"] = sorted(p.name for p in (CACHE / "dol").glob("PW_*.xlsx"))
@@ -259,6 +279,7 @@ def read_dol(employers, socs):
         c_wage = pick(cols, "WAGE_RATE_OF_PAY_FROM") or pick(cols, "WAGE", "FROM")
         c_unit = pick(cols, "WAGE_UNIT")
         c_visa = pick(cols, "VISA_CLASS")
+        c_emp_st = pick(cols, "EMPLOYER_STATE") or pick(cols, "EMP_STATE")
         if not (c_status and c_name and c_soc):
             print(f"  Unrecognised columns in {f.name}, skipped")
             continue
@@ -275,6 +296,7 @@ def read_dol(employers, socs):
                 continue
             soc = str(get(row, c_soc) or "")[:7]
             e = employers.setdefault(key, new_employer(name))
+            add_state(e, get(row, c_emp_st))
             e[kind] += 1
             n += 1
             if soc in socs:
@@ -343,6 +365,7 @@ def main():
             "median_pay": round(statistics.median(e["wages"])) if e["wages"] else None,
             "last": e["last"],
             **pw_fields(e),
+            **({"states": top_states(e)} if e["states"] else {}),
         }
     save_json(DATA / "sponsors.json", {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                                        "employers": out})

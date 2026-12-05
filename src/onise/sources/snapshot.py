@@ -253,6 +253,9 @@ def employer(p: dict, cc: str) -> dict:
     boards = p.get("label_boards", 1)
     e = {"name": p["company"], "match": match_names(label, checked, boards), "board": BOARD, "source": "snapshot",
          "label_in_data": label}
+    if checked.get(label, {}).get("state"):
+        e["state"] = checked[label]["state"]   # the state the record must file from
+        e["needs_state"] = bool(checked[label].get("needs_state"))
     if boards > 1 and label not in checked:
         e["note"] = f"the same name on {boards} employers' hiring boards: check which one is on the record"
     elif not e["match"] and label not in checked:

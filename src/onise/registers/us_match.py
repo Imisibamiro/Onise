@@ -33,11 +33,21 @@ class Sponsors:
         """Visa filings for a job's employer. Names from job-search sites must match a filing name exactly."""
         if emp.get("source") == "snapshot" and not emp.get("configured"):
             # the open job data's labels: only the names given (a one-word label gets none, see sources/snapshot.py)
-            return self.lookup(tuple(emp.get("match") or ()), exact=True) if emp.get("match") else None
+            names = tuple(n for n in (emp.get("match") or ()) if self.files_from(n, emp.get("state"), emp.get("needs_state")))
+            return self.lookup(names, exact=True) if names else None
         if emp.get("source") == "aggregator" and not emp.get("configured"):
             extra = self.search_review.get(norm_name(emp["name"]), [])
             return self.lookup(tuple(emp.get("match") or [emp["name"]]) + tuple(extra), exact=True)
         return self.lookup(emp.get("match") or [emp["name"]], reviewed=emp["name"])
+
+    def files_from(self, name, state, needs_state=False):
+        """False when a person tied this name to one state (config/snapshot_employers.json "state") and the record
+        shows filings from other states only: "Mercy Medical Center" in Baltimore is not the one in Iowa. With
+        "needs_state" (the state was not seen in the records when the name was checked) the record must show it."""
+        states = (self.db.get(norm_name(name)) or {}).get("states") or {}
+        if not state:
+            return True
+        return state in states if states else not needs_state
 
     def lookup(self, names, exact=False, reviewed=None):
         """Merge the filing records that belong to `names`: exact (normalised) name matches, plus, unless `exact`,

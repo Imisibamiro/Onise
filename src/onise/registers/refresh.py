@@ -19,7 +19,11 @@ def refresh(cc):
     if cc not in LISTS:
         return 0  # Australia has no public sponsor list
     path, days, module, minimum = LISTS[cc]
-    if not path.exists() or time.time() - path.stat().st_mtime > days * 86400:
+    old = not path.exists() or time.time() - path.stat().st_mtime > days * 86400
+    # US records from before employer states were kept (us_dol.py "states"): rebuild once to add them
+    no_states = cc == "us" and path.exists() and not any("states" in e for e in
+                                                        (load_json(path) or {}).get("employers", {}).values())
+    if old or no_states:
         print(f"Rebuilding the {cc.upper()} sponsor list", flush=True)
         subprocess.run([sys.executable, "-m", module], check=False)
     n = len((load_json(path) or {}).get("employers", {}))
