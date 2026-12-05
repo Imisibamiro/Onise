@@ -224,3 +224,16 @@ def test_job_bank_do_not_apply_blocks_even_with_lmia_line():
                "• Canadian citizens and permanent or temporary residents of Canada\n"
                "• other candidates, with or without a valid Canadian work permit")
     assert read_sponsorship(open_ad, "Registered nurse", "CA")[0] in ("welcomes", "offers")
+
+
+def test_refusals_with_softeners_and_future_wording():
+    from onise.sponsorship import read_sponsorship
+    for cc, line in (("UK", "Please note visa sponsorship for this role is unfortunately not available."),
+                     ("UK", "PLEASE NOTE: Sponsorship is not normally available for this vacancy - applicants must have the right-to-work."),
+                     ("UK", "We have assessed this role and do not consider that we would be able to sponsor a successful candidate."),
+                     ("US", "To qualify, applicants must be legally authorized to work in the United States and should not require, "
+                            "now or in the future, sponsorship for employment visa status.")):
+        assert read_sponsorship(line, "Staff Nurse", cc)[0] == "refuses", line
+    for cc, line in (("UK", "Please note that sponsorship is not available for all roles."),
+                     ("CA", "Candidates with or without sponsorship needs are welcome to apply to this role.")):
+        assert read_sponsorship(line, "Staff Nurse", cc)[0] != "refuses", line
