@@ -666,6 +666,56 @@
    ],
    "state": "IL",
    "needs_state": true
+  },
+  "UnitedHealth Group": {
+   "name": "UnitedHealth Group",
+   "match": [
+    "OPTUM SERVICES",
+    "UNITED HEALTHCARE SERVICES",
+    "OPTUM CARE",
+    "OPTUMCARE MANAGEMENT",
+    "OPTUMINSIGHT"
+   ]
+  },
+  "Kaiser Permanente": {
+   "name": "Kaiser Permanente",
+   "match": [
+    "KAISER FOUNDATION HEALTH PLAN"
+   ]
+  },
+  "CVS Health": {
+   "name": "CVS Health",
+   "match": [
+    "CVS SHARED SERVICES RESOURCES",
+    "CAREMARK",
+    "CVS PHARMACY",
+    "AETNA RESOURCES",
+    "AETNA MEDICAID ADMINISTRATORS",
+    "OAK STREET HEALTH MSO",
+    "SIGNIFY HEALTH"
+   ]
+  },
+  "Cigna Group": {
+   "name": "The Cigna Group",
+   "match": [
+    "CIGNA EVERNORTH SERVICES",
+    "CIGNA HEALTH AND LIFE INSURANCE",
+    "EXPRESS SCRIPTS PHARMACY",
+    "EXPRESS SCRIPTS",
+    "EXPRESS SCRIPTS SERVICES"
+   ]
+  },
+  "Parexel": {
+   "name": "Parexel",
+   "match": [
+    "PAREXEL INTERNATIONAL"
+   ]
+  },
+  "Stryker": {
+   "name": "Stryker",
+   "match": [
+    "STRYKER"
+   ]
   }
  },
  "ca": {

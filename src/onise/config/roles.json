@@ -184,7 +184,12 @@
     "refinery nurse",
     "site nurse",
     "workplace health nurse",
-    "workplace nurse"
+    "workplace nurse",
+    "oh nurse",
+    "oh adviser",
+    "oh advisor",
+    "oh nurse adviser",
+    "oh nurse advisor"
    ],
    "soc": [
     "29-1141"
@@ -1432,7 +1437,10 @@
     "utilization management rn",
     "prior authorization nurse",
     "prior authorization rn",
-    "um nurse"
+    "um nurse",
+    "nurse reviewer",
+    "rn reviewer",
+    "clinical nurse reviewer"
    ],
    "soc": [
     "29-1141"
@@ -1455,7 +1463,9 @@
     "triage nurse",
     "triage rn",
     "nurse advice line",
-    "nurse line rn"
+    "nurse line rn",
+    "virtual care nurse",
+    "virtual care rn"
    ],
    "soc": [
     "29-1141"
