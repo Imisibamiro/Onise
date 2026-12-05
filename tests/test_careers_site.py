@@ -158,9 +158,12 @@ def test_job_data_written_into_the_page_tags(monkeypatch):
 def test_a_shared_site_keeps_only_this_employers_pages(monkeypatch):
     urls = """<urlset><url><loc>https://careers.demosite.org/BH/job/Geelong-Registered-Nurse/1365494466/</loc></url>
 <url><loc>https://careers.demosite.org/CAH/job/Colac-Registered-Nurse/1365494467/</loc></url>
-<url><loc>https://careers.demosite.org/job/B7BP7/T111KOF5G/registered-nurse</loc></url></urlset>"""
+<url><loc>https://careers.demosite.org/job/B7BP7/T111KOF5G/registered-nurse</loc></url>
+<url><loc>https://careers.demosite.org/job/Ballarat-Registered-Nurse-VIC-3350/1358422766/</loc></url></urlset>"""
     monkeypatch.setattr(boards, "http", lambda url, data=None, **_kw: "" if "robots" in url else urls)
     only = boards.careers_site({"careers": SITE, "only": "/BH/"}, [])
     assert [j["url"].split("/")[3] for j in only] == ["BH"]
     every = {j["key"].split(":", 2)[2] for j in boards.careers_site({"careers": SITE}, [])}
     assert "B7BP7/T111KOF5G" in every                                         # /job/<site>/<id>/<title>
+    sf = next(j for j in boards.careers_site({"careers": SITE}, []) if j["key"].endswith(":1358422766"))
+    assert sf["title"] == "Ballarat Registered Nurse VIC 3350"                # the title is in the address, not the number

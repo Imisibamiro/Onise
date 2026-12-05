@@ -582,6 +582,7 @@ JOB_URL = [re.compile(p) for p in (
     r"/(?P<slug>[^/]+)/job/(?P<id>[0-9A-F]{32})$",              # /<title>/job/<id>
     r"/jobs/(?P<id>\d+)/(?P<slug>[^/]+)/job$",                  # iCIMS: /jobs/<id>/<title>/job
     r"/job/(?P<id>[A-Z0-9]{4,}/[A-Z0-9]{6,})/(?P<slug>[a-z0-9-]+)/?$",  # /job/<site>/<id>/<title> (Alfred Health)
+    r"/job/(?P<slug>[^/]+)/(?P<id>\d{6,})/?$",                  # SuccessFactors: /job/<place-and-title>/<id>/
     r"/job/(?P<id>[^/]+)/(?P<slug>[^/?#]+?)/?$",                # Phenom and others: /job/<id>/<title>
     r"/jobs/(?P<slug>[a-z0-9-]+?)-(?P<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
     r"/jobs/(?P<id>(?P<slug>[a-z0-9-]+-[a-z0-9-]+))$",          # /jobs/<title-and-place>
