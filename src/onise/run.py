@@ -50,7 +50,7 @@ from onise.rules import is_foreign
 from onise.sources import linkcheck, search, snapshot, web
 from onise.sources import workday as wdsource
 from onise.sources.boards import SOURCES, country_code
-from onise.sources.web import clean_desc
+from onise.sources.web import NoAdData, clean_desc
 from onise.sources.workday import last_read
 
 US_QUERIES = ["nurse", "RN", "float pool", "wound", "navigator", "diabetes educator", "occupational health", "nursing",
@@ -215,7 +215,9 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
         except Exception as err:
             if not re.search(r"out of time for this run|left alone for the rest of this run", str(err)):
                 store.fail(jid)   # the page itself failed (not just this run's time with the site running out)
-                why.append(f"HTTP {err.code}" if getattr(err, "code", None) else type(err).__name__)
+                why.append(f"HTTP {err.code}" if getattr(err, "code", None) else
+                           f"{urllib.parse.urlsplit(p['url']).hostname}: {err}" if isinstance(err, NoAdData) else
+                           type(err).__name__)
             return
         p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
                   "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})

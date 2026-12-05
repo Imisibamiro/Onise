@@ -16,7 +16,7 @@ import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
-from onise.sources.web import SourceError, clean_desc, http, set_gap, strip_html  # noqa: F401
+from onise.sources.web import NoAdData, SourceError, clean_desc, http, page_kind, set_gap, strip_html  # noqa: F401
 from onise.sources.workday import workday
 
 
@@ -280,7 +280,11 @@ PHENOM_JOB = re.compile(r"/job/([A-Za-z0-9]+)/([^/?#]+)$")
 
 def job_posting(url):
     """The schema.org JobPosting block on a page (iCIMS, Phenom, SuccessFactors and most modern boards ship one)."""
-    html = http(url)
+    return posting_in(http(url))
+
+
+def posting_in(html):
+    """The schema.org JobPosting block in a page already fetched, or its microdata, or {}."""
     for block in re.findall(r'(?is)<script[^>]*application/ld\+json[^>]*>(.*?)</script>', html):
         try:
             data = json.loads(block.strip())
@@ -673,7 +677,10 @@ def careers_site_detail(url, emp=None):
         return _ad_data(url, emp["data"])
     if emp.get("ad"):
         return _ad_html(url, emp["ad"])
-    item = job_posting(url)
+    page = http(url)
+    item = posting_in(page)
+    if not item:
+        raise NoAdData(page_kind(page))
     return (*posting_detail(url, item), strip_html(item.get("title") or ""))
 
 
@@ -822,7 +829,9 @@ def _national(name):
     return read
 
 
-SOURCES.update({"nhs_jobs": _national("nhs_jobs"), "nhs_scotland": _national("nhs_scotland"), "jobbank": _national("jobbank")})
+SOURCES.update({"nhs_jobs": _national("nhs_jobs"), "nhs_scotland": _national("nhs_scotland"),
+                "wa_jobs": _national("wa_jobs"), "qld_smartjobs": _national("qld_smartjobs"),
+                "jobbank": _national("jobbank")})
 
 
 def _lib(emp, queries):

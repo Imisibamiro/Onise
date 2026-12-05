@@ -242,11 +242,13 @@ _A_DATE = rf"(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?({_DAY_MONTH_YE
 CLOSING = (
     re.compile(r"The closing date is\s+(" + _DAY_MONTH_YEAR + r")"),                   # NHS Jobs, at the top of each ad
     re.compile(r"Advertised until\s*\n?\s*(" + _ISO + r")"),                            # Job Bank, at the end of each ad
+    re.compile(r"Closing at:\s*(" + _MONTH_DAY_YEAR + r")"),                            # WA Government Jobs, above each ad
+    re.compile(r"Closing date\s*\n\s*(\d{1,2}-[A-Z][a-z]{2}-\d{4})\b"),                     # Queensland SmartJobs, in each ad's details
     re.compile(r"\b(?:closing date(?: for applications)?|applications? (?:will )?close|(?:this )?(?:job|vacancy|advert|"
                r"posting|position) (?:will )?closes?)\s*(?:is|on|:|-|–|date:)?\s*(?:on\s+)?" + _A_DATE + r"\b",
                re.I),
 )
-_DATE_FORMATS = ("%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y", "%Y-%m-%d")
+_DATE_FORMATS = ("%d %B %Y", "%d %b %Y", "%B %d %Y", "%b %d %Y", "%Y-%m-%d", "%d-%b-%Y")
 
 
 def _parse_date(s: str) -> str:

@@ -74,6 +74,18 @@
    "_checked": "2026-12-03: 'currently hiring nurses, midwives ... from overseas'; team can assist with visas"
   },
   {
+   "name": "Queensland SmartJobs",
+   "kind": "State job board",
+   "ats": "qld_smartjobs",
+   "multi": true,
+   "gap": 1,
+   "queries": [
+    "nurse",
+    "midwife"
+   ],
+   "note": "The Queensland government's job board (smartjobs.qld.gov.au), where Queensland Health posts its ads. Each ad's organisation (\"..., Queensland Health\") is matched on Queensland Health's pattern; other organisations get no basis from it."
+  },
+  {
    "name": "SA Health",
    "kind": "State health service",
    "ats": "careers_site",
@@ -103,6 +115,15 @@
    "sponsorFound": "2026-12-04",
    "sponsorNote": "Approved by the owner on 2026-12-04. The same page says sponsorship is only negotiated for experienced nurses in areas of critical shortage, and enrolled nurses are generally not eligible.",
    "sponsorChecked": "2026-12-04"
+  },
+  {
+   "name": "WA Government Jobs",
+   "kind": "State job board",
+   "ats": "wa_jobs",
+   "multi": true,
+   "careers": "https://search.jobs.wa.gov.au",
+   "gap": 5,
+   "note": "The WA government's job board (search.jobs.wa.gov.au), where the WA health services post their ads; WA Health's own job site turns readers away. Each ad's employer is its Department line, matched on WA Health's pattern; other departments get no basis from it."
   },
   {
    "name": "Calvary Health Care",

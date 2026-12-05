@@ -105,6 +105,23 @@ def _answered(url, too_many, retry_after=0):
         _streak[key] = 0
 
 
+class NoAdData(SourceError):
+    """An ad page that came back without the ad: what came back instead (page_kind), for the run log."""
+
+
+BOT_CHECK = re.compile(r"awswaf|captcha|challenge-platform|cf-chl|just a moment\.\.\.|access denied|incapsula|perimeterx|"
+                       r"datadome|are you a robot|unusual traffic", re.I)
+
+
+def page_kind(page):
+    """What a page that should have held an ad held instead (a word or two, never the page itself)."""
+    if len((page or "").strip()) < 500:
+        return "empty page"
+    if BOT_CHECK.search(page):
+        return "bot check page"
+    return "page without job data"
+
+
 def http(url, data=None, headers=None, timeout=30, retries=2):
     """GET (or POST when data is given) and return the response body as text. Paces requests per site; on 429 "too
     many requests" it slows down for that site and waits as long as the site asks (Retry-After, up to MAX_WAIT)."""

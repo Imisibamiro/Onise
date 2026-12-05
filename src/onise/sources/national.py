@@ -155,6 +155,124 @@ def nhs_scotland(emp, queries):
     return out
 
 
+# ---- WA Government Jobs (Western Australia): every state agency's ads, the WA health services' among them -----------
+# WA Health's own job site turns all readers away (robots.txt); this board lists the same ads and allows reading them.
+# The board names itself as the hiring organisation, so each ad's employer is its "Department" line
+# ("North Metropolitan Health Service"), matched like any other employer: never assumed from the board.
+WA = "https://search.jobs.wa.gov.au"
+WA_MAX = 400   # ad pages read per run at most
+
+
+def _wa_field(page, name):
+    """The text of one of the ad's detail lines (class "job-component-<name>": department, location, closing-at)."""
+    m = re.search(r'class="[^"]*job-component-' + name + r'">.*?<span[^>]*>(.*?)</span>', page, re.S)
+    return re.sub(r"\s+", " ", html.unescape(strip_html(m.group(1)))).strip() if m else ""
+
+
+def wa_jobs(emp, _queries):
+    from onise.sources.boards import _robots, posting_detail, posting_in, robots_allows
+    from onise.sources.snapshot import title_pattern
+    rules, delay, _maps = _robots(WA)
+    set_gap(WA, max(float(delay or 0), float(emp.get("gap", 5))))
+    wanted = re.compile(title_pattern())
+    try:
+        sitemap = http(WA + "/sitemap.xml")
+    except Exception as err:  # noqa: BLE001
+        raise SourceError(f"WA Government Jobs: sitemap: {err.__class__.__name__}") from err
+    urls = [html.unescape(u) for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sitemap)]
+    tally, out = _Tally("WA Government Jobs ads"), []
+    for url in urls:
+        path = urllib.parse.urlsplit(url).path
+        if not path.startswith("/jobs/") or not robots_allows(path, rules):
+            continue
+        if not wanted.search(path.rsplit("/", 1)[-1].replace("-", " ").lower()):
+            continue   # the address starts with the title: only our roles' ads are opened
+        if len(out) >= WA_MAX:
+            break
+        try:
+            page = http(url)
+        except Exception as err:  # noqa: BLE001
+            tally.failed(err)
+            continue
+        item = posting_in(page)
+        if not item:
+            tally.failed(SourceError("no job data on the page"))
+            continue
+        tally.ok()
+        text, loc, _ext, kind, posted, _ctry = posting_detail(url, item)
+        closes = _wa_field(page, "closing-at")
+        if closes:   # the page's own words, above the ad: "Closing at: Dec 18 2026 - 16:00 AWST"
+            text = f"{closes}\n\n{text}"
+        title = re.sub(r"^[A-Z0-9]{5,}\s+", "", strip_html(item.get("title") or "")).strip()   # without "SCGOPHCG"
+        jid = (item.get("identifier") or {}).get("value") or path.rsplit("/", 1)[-1]
+        out.append({"key": f"wajobs:{jid}", "title": title, "company": _wa_field(page, "department"),
+                    "loc": _wa_field(page, "location") or loc, "url": url, "posted": posted, "text": text,
+                    "time_type": kind})
+    tally.check()
+    if not out:
+        raise SourceError(f"WA Government Jobs: no ads of our roles ({tally.bad} failed requests)")
+    return out
+
+
+# ---- Queensland Government SmartJobs: every state agency's ads, Queensland Health's among them ---------------------
+# Search result pages by plain link, 20 a page; each row gives the title and the organisation ("..., Queensland
+# Health"), matched like any other employer, and the ad page holds the ad and its details table.
+QLD = "https://smartjobs.qld.gov.au/jobtools/"
+QLD_SEARCH = QLD + "jncustomsearch.searchResults?in_organid=14904&in_skills={q}&in_orderby=1&in_pg={pg}&in_nav=next_set"
+QLD_AD = QLD + "jncustomsearch.viewFullSingle?in_organid=14904&in_jnCounter={id}"
+QLD_MAX = 1500   # result rows read per query at most
+
+
+def qld_detail(url):
+    page = http(url)
+    start, end = page.find('<div id="person"'), page.find('<div id="documents"')
+    if start < 0:
+        raise SourceError("no advert on the page")
+    ad = re.sub(r"(?s)<!--.*?-->|-->", "", page[start:end if end > start else None])
+    text = clean_desc(strip_html(re.sub(r"</t[hd]>", "\n", ad)))
+    return text, "", url, "", "", "AU", ""
+
+
+def qld_smartjobs(emp, queries):
+    set_gap("https://smartjobs.qld.gov.au/", float(emp.get("gap", 1)))
+    tally, seen, out = _Tally("Queensland SmartJobs result pages"), set(), []
+    for q in emp.get("queries") or queries:
+        pg = 0
+        while pg < QLD_MAX:
+            try:
+                page = http(QLD_SEARCH.format(q=urllib.parse.quote(q), pg=pg))
+                tally.ok()
+            except Exception as err:  # noqa: BLE001
+                tally.failed(err)
+                break
+            results = page.partition('class="search-results jobs">')[2].partition("</ol>")[0]
+            rows = re.split(r"<li>\s*<h3>", results)[1:]   # one result each
+            if not rows:
+                break
+            for row in rows:
+                jid = re.search(r"in_jnCounter=(\d+)", row)
+                head = re.search(r'(?s)class="result-title"><strong>(.*?)</strong>(.*?)</span>', row)
+                if not jid or not head or jid.group(1) in seen:
+                    continue
+                seen.add(jid.group(1))
+                loc = re.search(r'(?s)class="locality">(.*?)</strong>', row)
+                closes = re.search(r'class="date-closes" datetime="(\d{4}-\d{2}-\d{2})', row)
+                url = QLD_AD.format(id=jid.group(1))
+                out.append({"key": f"qld:{jid.group(1)}", "title": html.unescape(strip_html(head.group(1))).strip(),
+                            "company": html.unescape(strip_html(head.group(2))).strip(" ,"),
+                            "loc": html.unescape(strip_html(loc.group(1))).strip() if loc else "", "url": url,
+                            "posted": "", "closes": closes.group(1) if closes else "",
+                            "detail": lambda u=url: qld_detail(u)})
+            pg += 20
+            total = re.search(r"of <strong>([\d,]+)</strong> matching", page)
+            if not total or pg >= int(total.group(1).replace(",", "")):
+                break   # the last page (the page links show only ten pages at a time)
+    tally.check()
+    if not out:
+        raise SourceError(f"Queensland SmartJobs: no ads ({tally.bad} failed requests)")
+    return out
+
+
 # ---- Job Bank (Canada): search result pages, then each ad posted on Job Bank itself --------------------------------
 JOBBANK = "https://www.jobbank.gc.ca"
 JB_SEARCH = JOBBANK + "/jobsearch/jobsearch?searchstring={q}&sort=D&page={page}"
