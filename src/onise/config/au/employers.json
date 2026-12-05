@@ -183,7 +183,20 @@
    "kind": "Aged care",
    "ats": "careers_site",
    "careers": "https://careers.bupa.com.au",
-   "color": null
+   "color": null,
+   "sponsorUrl": "https://careers.bupa.com.au/agedcare-moving-to-au",
+   "sponsorQuote": "Bupa is an accredited employer with Australian Immigration.",
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing"
+   ],
+   "sponsorAdSays": [
+    "\\baged care\\b",
+    "\\bresidents?\\b"
+   ],
+   "sponsorFound": "2026-12-05",
+   "sponsorNote": "Approved by the owner on 2026-12-05. Aged care only (the page is about Bupa Aged Care); not Bupa's clinics.",
+   "sponsorChecked": "2026-12-05"
   },
   {
    "name": "Arcare",
@@ -213,6 +226,25 @@
    "careers": "https://careers.thermh.org.au",
    "only": "/job/",
    "color": null
+  },
+  {
+   "name": "Opal HealthCare",
+   "kind": "Aged care",
+   "ats": null,
+   "color": null,
+   "aka": [
+    "Opal Aged Care",
+    "Opal Healthcare"
+   ],
+   "sponsorUrl": "https://www.opalhealthcare.com.au/careers/overseas-nurses",
+   "sponsorQuote": "Opal HealthCare can sponsor eligible nurses through the Temporary Skills Shortage (Subclass 482) visa, which may provide a pathway to permanent residency, subject to eligibility requirements.",
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing"
+   ],
+   "sponsorFound": "2026-12-05",
+   "sponsorNote": "Approved by the owner on 2026-12-05.",
+   "sponsorChecked": "2026-12-05"
   }
  ]
 }

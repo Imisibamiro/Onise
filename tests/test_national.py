@@ -133,3 +133,17 @@ def test_every_national_board_is_configured():
 ])
 def test_a_uk_location_names_its_nation_by_county_or_postcode(loc, ad, want):
     assert Country("uk").region_of(loc, ad) == want
+
+
+def test_an_employer_page_counts_only_for_ads_from_the_part_of_the_company_it_is_about():
+    au = Country("au")
+    emp = {"name": "Demo Care", "sponsorUrl": SITE + "/aged-care-visas", "sponsorQuote": "Demo Care is an accredited sponsor.",
+           "sponsorChecked": "2026-12-05", "sponsorAdSays": [r"\baged care\b", r"\bresidents?\b"]}
+
+    def kinds(text):
+        job = Job(id="1", country="AU", title="Registered Nurse", employer="Demo Care", url=SITE + "/1",
+                  role=au.match("Registered Nurse"), text=text)
+        return [e.kind for e in run.gather_evidence("au", au, job, emp, None)]
+    assert kinds("Join our aged care home and support our residents.") == ["employer_page"]
+    assert kinds("Join our urgent care clinic.") == []
+    assert kinds("Aged care experience welcome. Join our GP clinic.") == []      # both words needed

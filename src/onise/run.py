@@ -386,6 +386,10 @@ def gather_evidence(cc, country, job, emp, sponsors):
     families = emp.get("sponsorFamilies")
     if families and (job.role or {}).get("family") not in families:
         return found
+    # (and only for the part of the company the page is about, when the ad shows it: Bupa's page is about aged care,
+    # so it counts only for ads that say "aged care" and "residents", not Bupa's clinics)
+    if not all(re.search(w, job.text or "", re.I) for w in emp.get("sponsorAdSays") or []):
+        return found
     if emp.get("sponsorUrl") and emp.get("sponsorQuote") and emp.get("sponsorChecked"):
         found += ev.employer_page(emp["sponsorUrl"], emp["sponsorQuote"], emp["sponsorChecked"])
     return found
