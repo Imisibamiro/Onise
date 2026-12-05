@@ -106,7 +106,7 @@ def town_case(name):
 
 # GP practices, care homes and the like share names across towns ("Central Surgery" in Rugby and "The Central Surgery"
 # in Barton-upon-Humber are two practices)
-LOCAL_EMPLOYER = re.compile(r"surgery|medical (centre|center|practice|group)|health cent(re|er)|practice|clinic\b|dental|"
+LOCAL_EMPLOYER = re.compile(r"surgery|medical (centre|center|practice|group)|health cent(re|er)|practice(?! plus)|clinic\b|dental|"
                             r"pharmacy|care home|nursing home|\bhouse\b|\blodge\b|\bmanor\b", re.I)
 
 
