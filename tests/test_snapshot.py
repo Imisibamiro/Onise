@@ -197,3 +197,12 @@ def test_a_state_not_yet_seen_in_the_records_waits_for_it():
     emp = {"source": "snapshot", "match": ["ACME HEALTH"], "state": "MI"}
     assert sp.for_employer({**emp, "needs_state": True}) is None
     assert sp.for_employer(emp)["h1b"] == 22
+
+
+def test_ad_text_never_keeps_html():
+    from onise.sources.web import clean_desc
+    ad = "<p><b>Bon Secours</b></p><p> </p><p><b>*Full Time*</b></p><br /><p>About Us</p><ul><li>Assess patients</li></ul>"
+    assert clean_desc(ad) == "Bon Secours\n\n*Full Time*\n\nAbout Us\n\n• Assess patients"
+    assert clean_desc("&lt;p&gt;Ward nurse &amp; carer&lt;/p&gt;") == "Ward nurse & carer"
+    assert clean_desc("Ratio 1 < 4 and 5 > 2.") == "Ratio 1 < 4 and 5 > 2."   # not markup: left as it is
+    assert clean_desc("Ward nurse.\nDays & nights.") == "Ward nurse.\nDays & nights."

@@ -313,7 +313,7 @@ def collect_search(cc, country, store, searches):
 
 def build(cc, country, jid, p, role, emp, src, places=None, book=None):
     loc = p.get("loc", "")
-    text = p.get("text", "")
+    text = clean_desc(p.get("text", ""))   # also ads saved before HTML was taken out
     if cc == "us":
         # the ad's own country, when its page gives one (careers sites list jobs worldwide); US territories count
         in_country = not is_foreign(loc, p["title"]) and p.get("detail_country", "") in ("", "US", "PR", "GU", "VI")
@@ -488,7 +488,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
         if from_search and not use_search:
             continue
         saved = store.get(old["id"]) or {}
-        text = saved.get("text", "")
+        text = clean_desc(saved.get("text", ""))
         role = country.match(old["title"], old.get("region", ""))
         job = Job(id=old["id"], country=cc.upper(), title=old["title"], employer=old["employer"], url=old["url"],
                   location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,

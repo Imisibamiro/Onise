@@ -145,6 +145,16 @@ def strip_html(html):
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
+# An ad still written in HTML ("<p><b>Bon Secours</b></p>"), or in HTML written out as text ("&lt;p&gt;"): the open
+# job data and some feeds hand over the page's markup, which must never reach a quote or the site
+_HTML = re.compile(r"</?(p|br|b|i|u|li|ul|ol|div|span|strong|em|h[1-6]|table|tr|td|a|font)(\s[^>]*)?/?>", re.I)
+
+
 def clean_desc(text):
-    text = re.sub(r"[ \t]*\n[ \t]*", "\n", (text or "").replace("\r", ""))
+    text = text or ""
+    if "&lt;" in text and _HTML.search(htmllib.unescape(text)):
+        text = htmllib.unescape(text)
+    if _HTML.search(text):
+        text = strip_html(text)
+    text = re.sub(r"[ \t]*\n[ \t]*", "\n", text.replace("\r", ""))
     return re.sub(r"\n{3,}", "\n\n", text).strip()[:MAX_DESC]
