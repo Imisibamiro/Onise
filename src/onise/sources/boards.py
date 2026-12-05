@@ -557,6 +557,8 @@ JOB_URL = [re.compile(p) for p in (
     r"/job-listings/(?P<slug>[a-z0-9-]+?)-(?P<id>\d{4,})$",    # /job-listings/<title>-<id>
     r"/posting/(?P<slug>[^/]+)/(?P<id>R\d+)/?$",               # /posting/<title>/<requisition>
     r"/opportunity/(?P<slug>[a-z0-9-]+?)-(?P<id>\d{4,})/?$",   # /opportunity/<title>-<id> (CHRISTUS Health)
+    r"/vacancies/(?P<id>\d+)/(?P<slug>[^/]+)/?$",               # /vacancies/<id>/<title>/ (Anchor Hanover)
+    r"/vacancies/(?P<id>sys-\d+)-(?P<slug>[a-z0-9-]+)/?$",      # /vacancies/sys-<id>-<title-and-home> (Care UK)
 )]
 
 

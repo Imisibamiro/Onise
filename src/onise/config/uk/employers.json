@@ -48,6 +48,27 @@
     "theatre practitioner"
    ],
    "note": "The NHS's own job board for England and Wales (public search feed). Each ad's employer is matched on the Home Office register."
+  },
+  {
+   "name": "Care UK",
+   "kind": "Care homes",
+   "ats": "careers_site",
+   "careers": "https://www.careuk.com",
+   "color": null
+  },
+  {
+   "name": "Anchor Hanover Group",
+   "kind": "Care homes",
+   "ats": "careers_site",
+   "careers": "https://apply.anchor.org.uk",
+   "color": null
+  },
+  {
+   "name": "Exemplar Health Care",
+   "kind": "Care homes",
+   "ats": "careers_site",
+   "careers": "https://www.exemplarhc.com",
+   "color": null
   }
  ]
 }
