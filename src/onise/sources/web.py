@@ -150,6 +150,11 @@ def strip_html(html):
 _HTML = re.compile(r"</?(p|br|b|i|u|li|ul|ol|div|span|strong|em|h[1-6]|table|tr|td|a|font)(\s[^>]*)?/?>", re.I)
 
 
+# Buttons and links of the page the ad was read from, which come through as lines of their own (Job Bank's "Show how
+# to apply", "Learn more about this job" and its pop-up "Close"). They are not part of the ad.
+_PAGE_BUTTONS = re.compile(r"^(show how to apply|hide how to apply|learn more about this job|close)$\n?", re.I | re.M)
+
+
 def clean_desc(text):
     text = text or ""
     if "&lt;" in text and _HTML.search(htmllib.unescape(text)):
@@ -157,4 +162,5 @@ def clean_desc(text):
     if _HTML.search(text):
         text = strip_html(text)
     text = re.sub(r"[ \t]*\n[ \t]*", "\n", text.replace("\r", ""))
+    text = _PAGE_BUTTONS.sub("", text)
     return re.sub(r"\n{3,}", "\n\n", text).strip()[:MAX_DESC]

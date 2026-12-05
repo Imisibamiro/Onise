@@ -18,7 +18,7 @@ POS = {
                      r"(open to|welcome)[^.\n]{0,30}(overseas|international)[^.\n]{0,20}(nurses?|applicants|candidates)|"
                      r"(overseas|international(ly)?)[- ](educated |trained |recruited )?nurses?|\bosce\b[^.\n]{0,60}(support|training|paid|preparation)|"
                      r"applications? from (job ?seekers|candidates) who require[^.\n]{0,40}sponsorship[^.\n]{0,40}(welcome|considered)", re.I),
-    "ca": re.compile(r"\blmia\b|labou?r market impact|(support|assist\w*|help|sponsor\w*|obtain\w*|appl\w* for|process\w*)[^.\n]{0,30}work permit|temporary foreign worker|\btfw\b|"
+    "ca": re.compile(r"other candidates, with or without a valid canadian work permit|\blmia\b|labou?r market impact|(support|assist\w*|help|sponsor\w*|obtain\w*|appl\w* for|process\w*)[^.\n]{0,30}work permit|temporary foreign worker|\btfw\b|"
                      r"provincial nominee|\bpnp\b|(will|can|may) sponsor|(visa |immigration )?sponsorship (is )?(available|offered|provided)|"
                      r"immigration (support|assistance)", re.I),
     "au": re.compile(r"\b(482|186|494)\b[^.\n]{0,30}visa|visa[^.\n]{0,30}\b(482|186|494)\b|skills in demand|\btss\b visa|\bdama\b|"
@@ -71,7 +71,10 @@ NEG_LOCAL = {
     "uk": re.compile(r"(not|unable to|cannot|can't) (be )?(offer|provide|issue|eligible for|suitable for)[^.\n]{0,20}(certificate of sponsorship|\bcos\b|sponsorship)|"
                      r"does not meet the (eligibility )?(criteria|requirements|threshold) for (visa )?sponsorship|"
                      r"(we are )?unable to (consider|accept) applic\w+ (from|who)[^.\n]{0,40}sponsor|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
-    "ca": re.compile(r"(canadian )?citizens? (and|or) permanent residents? only|only (canadian )?citizens? (and|or) permanent residents|"
+    # Job Bank's own "who can apply" box: "Do not apply if you are not authorized to work in Canada. The employer will
+    # not respond to your application." It rules out anyone who would need a work permit, LMIA line or not.
+    "ca": re.compile(r"do not apply if you are not (legally )?(authori[sz]ed|entitled|eligible) to work in canada|"
+                     r"(canadian )?citizens? (and|or) permanent residents? only|only (canadian )?citizens? (and|or) permanent residents|"
                      r"(not|unable to|cannot) (support|provide|offer)[^.\n]{0,15}(lmia|work permit)|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
     "au": re.compile(r"(australian )?citizens? (and|or) permanent residents? only|only (australian )?citizens? (and|or) permanent residents|"
                      r"must be an? (australian )?(citizen|permanent resident)|(not|unable to|cannot) (offer|provide)[^.\n]{0,15}(482|visa|sponsorship)|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),

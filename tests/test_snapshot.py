@@ -206,3 +206,21 @@ def test_ad_text_never_keeps_html():
     assert clean_desc("&lt;p&gt;Ward nurse &amp; carer&lt;/p&gt;") == "Ward nurse & carer"
     assert clean_desc("Ratio 1 < 4 and 5 > 2.") == "Ratio 1 < 4 and 5 > 2."   # not markup: left as it is
     assert clean_desc("Ward nurse.\nDays & nights.") == "Ward nurse.\nDays & nights."
+
+
+def test_job_bank_do_not_apply_blocks_even_with_lmia_line():
+    from onise.sources.web import clean_desc
+    from onise.sponsorship import read_sponsorship
+    ad = ("The employer could not find a Canadian worker for this job and applied for a Labour Market Impact Assessment "
+          "(LMIA) to hire a temporary foreign worker.\n\nWho can apply for this job?\nYou can apply if you are:\n"
+          "• a Canadian citizen\n• a permanent resident of Canada\n• a temporary resident of Canada with a valid work permit\n"
+          "Do not apply if you are not authorized to work in Canada . The employer will not respond to your application.\n"
+          "Show how to apply\nLearn more about this job")
+    stance, said = read_sponsorship(ad, "Registered nurse", "CA")
+    assert stance == "refuses" and said.startswith("Do not apply if you are not authorized")
+    text = clean_desc(ad)
+    assert "Show how to apply" not in text and "Learn more about this job" not in text and text.endswith("application.")
+    open_ad = ("Who can apply for this job?\nThe employer accepts applications from:\n"
+               "• Canadian citizens and permanent or temporary residents of Canada\n"
+               "• other candidates, with or without a valid Canadian work permit")
+    assert read_sponsorship(open_ad, "Registered nurse", "CA")[0] in ("welcomes", "offers")
