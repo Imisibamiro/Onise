@@ -1,5 +1,5 @@
 {
- "_about": "Her UK job titles mapped to the titles US employers use. 'soc' are US occupation codes used to match Department of Labor visa filings. 'routes' are the visa routes realistically open to a UK citizen for that role. Roles with include=false are not shown: their US equivalents are almost never sponsored. 'label' is the US role name shown on the site; 'uk' is only kept as an internal key.",
+ "_about": "Her UK job titles mapped to the titles US employers use. 'soc' are US occupation codes used to match Department of Labor visa filings. 'routes' are the visa routes realistically open to a UK citizen for that role. Roles with include=false are not shown: their US equivalents are almost never sponsored. 'label' is the US role name shown on the site; 'uk' is only kept as an internal key. 'licence_titles' are titles that don't say nurse: a job with one counts as that role only when its ad requires a nurse licence (facts.nurse_licence), and is otherwise not listed (brain rule no_nurse_licence).",
  "roles": [
   {
    "uk": "Registered Nurse",
@@ -1080,7 +1080,10 @@
     "Nurse green card",
     "H-1B"
    ],
-   "label": "Care coordinator"
+   "label": "Care coordinator",
+   "licence_titles": [
+    "care coordinator"
+   ]
   },
   {
    "uk": "Health Education Officer",
@@ -1424,7 +1427,14 @@
    "routes": [
     "Nurse green card"
    ],
-   "sector": "Private"
+   "sector": "Private",
+   "licence_titles": [
+    "case manager",
+    "case management",
+    "care manager",
+    "care management",
+    "transitions of care coordinator"
+   ]
   },
   {
    "uk": "Utilization Review Nurse",
@@ -1448,7 +1458,15 @@
    "routes": [
     "Nurse green card"
    ],
-   "sector": "Private"
+   "sector": "Private",
+   "licence_titles": [
+    "utilization review",
+    "utilization management",
+    "prior authorization specialist",
+    "clinical reviewer",
+    "clinical review specialist",
+    "appeals specialist"
+   ]
   },
   {
    "uk": "Telehealth Nurse",
@@ -1473,7 +1491,12 @@
    "routes": [
     "Nurse green card"
    ],
-   "sector": "Private"
+   "sector": "Private",
+   "licence_titles": [
+    "triage specialist",
+    "telehealth specialist",
+    "clinical triage"
+   ]
   },
   {
    "uk": "Dialysis Nurse",
@@ -1552,7 +1575,11 @@
    "routes": [
     "Nurse green card"
    ],
-   "sector": "Private"
+   "sector": "Private",
+   "licence_titles": [
+    "mds coordinator",
+    "mds nurse"
+   ]
   },
   {
    "uk": "Clinical Documentation Specialist",
@@ -1590,7 +1617,12 @@
    "routes": [
     "Nurse green card"
    ],
-   "sector": "Private"
+   "sector": "Private",
+   "licence_titles": [
+    "informatics specialist",
+    "informatics coordinator",
+    "clinical informatics coordinator"
+   ]
   },
   {
    "uk": "Clinical Nurse Educator",
@@ -1629,7 +1661,13 @@
    "routes": [
     "Nurse green card"
    ],
-   "sector": "Private"
+   "sector": "Private",
+   "licence_titles": [
+    "quality improvement specialist",
+    "quality specialist",
+    "patient safety specialist",
+    "quality coordinator"
+   ]
   },
   {
    "uk": "Occupational Health Technician",

@@ -76,7 +76,8 @@ def connect():
 def title_pattern() -> str:
     """Titles worth a look: any word or phrase one of our roles is known by (the role check decides afterwards)."""
     roles = json.loads((CONFIG / "roles.json").read_text())["roles"]
-    words = {t for r in roles if r.get("include", True) for t in r["us"]} | {"nurse", "nursing", "midwife", "carer"}
+    words = {t for r in roles if r.get("include", True) for t in r["us"] + r.get("licence_titles", [])} | \
+        {"nurse", "nursing", "midwife", "carer"}
     return "(^|[^a-z])(" + "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)) + ")([^a-z]|$)"
 
 

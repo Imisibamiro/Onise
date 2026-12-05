@@ -273,3 +273,30 @@ def closing(text: str, posted: str = "") -> Fact | None:
             return None
         return Fact(when, "ad", m.group(0).strip())
     return None
+
+
+# A nurse licence the ad requires: one sentence (or bullet) naming a nurse licence or registration as needed, not just
+# welcome. Read only for titles that don't say nurse ("Case Manager"): their job is listed only when the ad asks for this.
+_NURSE = {
+    "us": r"\b(RN|R\.N\.|registered nurse|LPN|LVN|licensed practical nurse|licensed vocational nurse|"
+          r"nursing licen[cs]e|nurse licen[cs]e|licensed nurse)\b",
+    "ca": r"\b(RN|registered nurse|RPN|registered practical nurse|LPN|licensed practical nurse|registered psychiatric nurse|"
+          r"nursing licen[cs]e|nursing registration|college of nurses|CNO|BCCNM|OIIQ|CRNA|CLPNA|CRPNA|NSCN|NANB|CRNM|CLPNM|SRNA|CRNNL)\b",
+    "uk": r"\b(NMC|Nursing and Midwifery Council|registered nurse|RGN|RMN|RNLD|RN)\b",
+    "au": r"\b(AHPRA|Ahpra|NMBA|Nursing and Midwifery Board|registered nurse|enrolled nurse|RN|EN)\b",
+}
+_LICENCE = re.compile(r"\b(licen[cs](e|ure|ed)|registration|registered with|registered as|PIN|in good standing)\b", re.I)
+_NEEDED = re.compile(r"\b(required?|requires|must|essential|mandatory|current|active|valid|unrestricted|unencumbered|"
+                     r"in good standing|hold|holds|possess|licen[cs]es and certifications)\b", re.I)
+_WELCOME_ONLY = re.compile(r"\b(prefer\w*|a plus|an asset|desirable|desired|nice to have|advantageous|bonus)\b", re.I)
+
+
+def nurse_licence(text: str, country: str) -> Fact | None:
+    """The ad's own words requiring a nurse licence or registration (US/CA: an RN, LPN or college registration;
+    UK: NMC registration; AU: AHPRA registration), or None. "RN preferred" doesn't count."""
+    nurse = re.compile(_NURSE.get(country.lower(), _NURSE["us"]), re.I if country.lower() == "us" else 0)
+    for part in re.split(r"(?<=[.;!?])\s+|\n+|\s*•\s*", text or ""):
+        s = part.strip(" \t-–*:")
+        if 8 <= len(s) <= 300 and nurse.search(s) and _LICENCE.search(s) and _NEEDED.search(s) and not _WELCOME_ONLY.search(s):
+            return Fact("required", "ad", s)
+    return None

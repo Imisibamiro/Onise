@@ -42,7 +42,7 @@ from datetime import date, datetime, timezone
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.countries import LOCAL_EMPLOYER, Country, licence_is_here, town_case
-from onise.facts import ContactBook, band, closing, contacts
+from onise.facts import ContactBook, band, closing, contacts, nurse_licence
 from onise.gate import check, dedupe, group_repeats
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job, tidy_title
@@ -359,7 +359,8 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
                location=loc, city=city, region=region, role=role, posted=p.get("posted", "") or "", in_country=in_country,
                text=text, src=src,
                facts=contacts(text, cc, book.get(emp.get("name") or p.get("company", "")) if book else None)
-               | {"band": band(p["title"], text, cc), "closes": closing(text, p.get("posted", ""))}, board=emp.get("board", ""),
+               | {"band": band(p["title"], text, cc), "closes": closing(text, p.get("posted", ""))}
+               | ({"licence": nurse_licence(text, cc)} if (role or {}).get("needs_licence") else {}), board=emp.get("board", ""),
                confirmed=p.get("confirmed") or date.today().isoformat(), via=p.get("via", "board"), found=p.get("found", ""))
 
 
@@ -438,7 +439,9 @@ def job_out(job, found, d, first_seen, repeats=()):
             "evidence": [{k: v for k, v in asdict(e).items() if v not in ("", 0)} | {"id": e.id, "used": e.id in ids}
                          for e in found],
             "contact": {k: {"value": f.value, "source": f.source, "quote": f.quote} | ({"url": f.url, "checked": f.checked} if f.url else {})
-                        for k, f in job.facts.items() if f and k not in ("band", "closes")},
+                        for k, f in job.facts.items() if f and k not in ("band", "closes", "licence")},
+            # for a title that doesn't say nurse: the ad's words requiring a nurse licence (why it's listed at all)
+            **({"licence": {"quote": lic.quote}} if (lic := job.facts.get("licence")) else {}),
             # the band or grade as the ad states it, with its words; absent when the ad doesn't say
             **({"band": {"value": b.value, "quote": b.quote}} if (b := job.facts.get("band")) else {}),
             # the closing date as the ad states it, with its words; absent when the ad doesn't say
@@ -522,7 +525,8 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
                   location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,
                   posted=old.get("posted", ""), text=text, src=old.get("src", "employer"),
                   facts=contacts(text, cc, book.get(old["employer"]))
-                  | {"band": band(old["title"], text, cc), "closes": closing(text, old.get("posted", ""))},
+                  | {"band": band(old["title"], text, cc), "closes": closing(text, old.get("posted", ""))}
+                  | ({"licence": nurse_licence(text, cc)} if (role or {}).get("needs_licence") else {}),
                   board=old.get("board", ""), confirmed=old.get("confirmed") or old.get("last_seen", "")[:10],
                   first_seen=old.get("first_seen", ""),
                   found=(old.get("found") or old.get("last_seen", "")[:10]) if from_search else "",

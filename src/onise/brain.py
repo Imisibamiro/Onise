@@ -13,6 +13,7 @@ Rules, in order (the first that applies decides):
   not_seen         not seen open recently enough: on its board, in a search, or by opening its link (policy "open_check")
   no_ad_text       we don't have the ad's text yet, so we can't check it doesn't refuse sponsorship: not listed yet
   no_safe_link     the link to the ad isn't https: not listed
+  no_nurse_licence the title doesn't say nurse ("Case Manager") and the ad doesn't require a nurse licence
   ad_refuses       the ad says it won't sponsor: always blocks, whatever the records say
   basis            the strongest usable evidence gives the basis (see BASES)
   no_basis         nothing usable: not listed
@@ -124,6 +125,8 @@ def decide(job: Job, evidence: list[Evidence], policy: dict, today: date | None 
         return _no("no_ad_text", "We don't have this ad's text yet, so we can't check what it says about sponsorship.", policy)
     if not job.url.startswith("https://"):
         return _no("no_safe_link", "The link to the ad isn't a secure (https) link.", policy)
+    if job.role.get("needs_licence") and not (job.facts or {}).get("licence"):
+        return _no("no_nurse_licence", "The job title doesn't say nurse and the ad doesn't require a nurse licence.", policy)
     refusal = next((e for e in evidence if e.kind == "ad_refusal"), None)
     if refusal:
         return Decision(False, None, "", f'The ad refuses sponsorship: "{refusal.quote}"', "ad_refuses", (refusal.id,), (),

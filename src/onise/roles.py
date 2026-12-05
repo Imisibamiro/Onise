@@ -47,6 +47,9 @@ class Roles:
                     # Ties go to the role whose own UK title is the US term (e.g. "Community Health Worker")
                     own = int(t == r["uk"].lower())
                     self.terms.append((re.compile(r"(?<![a-z])" + re.escape(t) + r"(?![a-z])"), len(t), own, r["uk"]))
+        # titles that don't say nurse ("Case Manager"): that role only when the ad requires a nurse licence (brain.py)
+        self.licence_terms = [(re.compile(r"(?<![a-z])" + re.escape(t) + r"(?![a-z])"), len(t), r["uk"])
+                              for r in self.all.values() if r.get("include", True) for t in r.get("licence_titles", ())]
 
     def match(self, title):
         t = title.lower()
@@ -54,7 +57,8 @@ class Roles:
             return None
         best = max(((n, own, uk) for rx, n, own, uk in self.terms if rx.search(t)), default=None)
         if not best:
-            return None
+            gated = max(((n, uk) for rx, n, uk in self.licence_terms if rx.search(t)), default=None)
+            return {**self.all[gated[1]], "needs_licence": True} if gated else None
         role = self.all[best[2]]
         if role["family"] == "Nursing" and role["uk"] in ("Registered Nurse", "Staff Nurse"):
             for rx, uk in SPECIALTIES:

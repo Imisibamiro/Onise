@@ -131,6 +131,8 @@ def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]], poli
                 problems.append(("closing date quote doesn't say that date", job.id, closes.value))
         if policy and (why := not_seen(job, policy, today)):
             problems.append(("listed though not seen open recently", job.id, why))
+        if (job.role or {}).get("needs_licence") and not (job.facts or {}).get("licence"):
+            problems.append(("title doesn't say nurse and no nurse licence quote", job.id, job.title))
         if not d.basis or not d.evidence_ids:
             problems.append(("listed without a basis or evidence", job.id, d.rule))
         if not job.url.startswith("https://"):
