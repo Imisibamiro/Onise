@@ -29,13 +29,37 @@ DAILY_MAX_PAGES = 15       # the daily check reads at most this many pages (300 
 SWEEP_DAYS = 7             # each board is read in full once a week
 SWEEP_PAGES_PER_RUN = 400  # list pages spent on full reads in one run (about 15 minutes at Workday's pace)
 MINUTES_PER_RUN = 120      # Workday gets at most this long in a run (lists and ads), so the run always finishes
-LIST_MINUTES = 70          # after this long, boards not yet read keep their saved jobs, leaving time for new ads
+AD_FIRST_MINUTES = 50      # nursing ads already known but not yet read are read first, for at most this long
+LIST_MINUTES = 100         # boards not read by this time keep their saved jobs, leaving time for new ads
 STALE_DAYS = 21            # a job not seen on its board for this long is dropped even without a full read
 SPLIT_BY = ("jobFamilyGroup", "jobFamily")  # filters used to read a board bigger than LIST_CAP, in order of choice
 
 _budget = {"pages": SWEEP_PAGES_PER_RUN}
-_list_start = {}
+_start = {}
 _budget_lock = threading.Lock()
+
+
+def begin():
+    """Start Workday's time in this run (once): its limit of MINUTES_PER_RUN counts from here."""
+    _start.setdefault("t", time.monotonic())
+    stop_after("https://www.myworkdayjobs.com", MINUTES_PER_RUN * 60)
+
+
+def minutes_used() -> float:
+    return (time.monotonic() - _start["t"]) / 60 if _start else 0.0
+
+
+def _board(emp):
+    tenant, site = emp["tenant"], emp["site"]
+    base = f"https://{tenant}.{emp['wd']}.myworkdayjobs.com"
+    return base, f"{base}/wday/cxs/{tenant}/{site}", re.sub(r"[^A-Za-z0-9_-]", "_", f"{tenant}_{site}")
+
+
+def saved_jobs(emp):
+    """The board's jobs as saved from earlier reads, without asking Workday anything."""
+    base, api, board = _board(emp)
+    state = load_json(CACHE / "workday" / f"{board}.json") or {}
+    return _jobs(base, api, emp["tenant"], emp["site"], state.get("jobs") or {})
 
 
 def last_read(emp) -> str:
@@ -156,19 +180,16 @@ def _detail(api, path):
 def workday(emp, _queries=None):
     """All open jobs on one Workday board (the employer's "facets" from config narrow it, e.g. to one country)."""
     tenant, site = emp["tenant"], emp["site"]
-    base = f"https://{tenant}.{emp['wd']}.myworkdayjobs.com"
-    api = f"{base}/wday/cxs/{tenant}/{site}"
+    base, api, board = _board(emp)
     facets = emp.get("facets") or {}
-    board = re.sub(r"[^A-Za-z0-9_-]", "_", f"{tenant}_{site}")
     path = CACHE / "workday" / f"{board}.json"
     state = load_json(path) or {"swept": "", "jobs": {}}
     today = _today()
     if state.get("resume") and (today - date.fromisoformat(state["resume"]["started"])).days > SWEEP_DAYS:
         del state["resume"]                                  # a full read left too long ago: start it again
     found = {}
-    stop_after(api, MINUTES_PER_RUN * 60)
-    _list_start.setdefault("t", time.monotonic())
-    if time.monotonic() - _list_start["t"] > LIST_MINUTES * 60:
+    begin()
+    if minutes_used() > LIST_MINUTES:
         out = _jobs(base, api, tenant, site, state["jobs"])
         print(f"    workday {board}: not read (time for lists is up); {len(out)} saved jobs kept", flush=True)
         if out:

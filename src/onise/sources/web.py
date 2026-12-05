@@ -41,7 +41,9 @@ def stop_after(url, seconds):
 _pace_lock = threading.Lock()
 MAX_GAP = 16.0        # the slowest we'll go after "too many requests" replies, in seconds between requests
 COOL_DOWN = 60        # after a refusal the whole site waits this long, longer with each refusal in a row
-STOP_AFTER_429 = 6    # this many refusals in a row (about 15 minutes of waiting) and we leave that site alone
+STOP_AFTER_429 = 6    # this many refusals in a row (about 15 minutes of waiting) and we leave that site alone,
+LONG_PAUSE = 20 * 60  # or, for a site given a set time in the run (stop_after, e.g. Workday), wait this long and
+                      # try again slowly, while its time lasts
 
 
 _host_gap = {}  # host -> seconds between requests the site asked for itself (its robots.txt Crawl-delay)
@@ -65,7 +67,7 @@ def _pace(url):
     """Space requests to the same site by its gap, even when several threads share it."""
     key, gap = _key(url)
     with _pace_lock:  # book this request's slot, then wait for it outside the lock
-        if _refusals.get(key, 0) >= STOP_AFTER_429:
+        if _refusals.get(key, 0) >= STOP_AFTER_429 and key not in _stop_at:
             raise SourceError(f"{key} kept saying too many requests: left alone for the rest of this run")
         now = time.monotonic()
         slot = max(now, _next_slot.get(key, 0))
@@ -88,6 +90,8 @@ def _answered(url, too_many, retry_after=0):
             _refusals[key] = _refusals.get(key, 0) + 1
             _gap_now[key] = min(_gap_now.get(key, gap) * 2, MAX_GAP)
             pause = min(max(retry_after, COOL_DOWN * _refusals[key]), MAX_WAIT)
+            if _refusals[key] >= STOP_AFTER_429 and key in _stop_at:
+                pause, _refusals[key] = LONG_PAUSE, 0   # a long break, then try again at the slowest pace
             _next_slot[key] = max(_next_slot.get(key, 0), time.monotonic() + pause)
         else:
             _refusals[key] = 0

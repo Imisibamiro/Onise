@@ -45,6 +45,7 @@ from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job, tidy_title
 from onise.rules import is_foreign
 from onise.sources import linkcheck, search, web
+from onise.sources import workday as wdsource
 from onise.sources.boards import SOURCES, country_code
 from onise.sources.web import clean_desc
 from onise.sources.workday import last_read
@@ -154,12 +155,56 @@ def collect_boards(cc, country, store, max_employers=None):
         except Exception as err:  # SourceError or anything else: report it, carry the old jobs forward
             return emp, [], f"{err.__class__.__name__}: {err}"[:200]
 
+    # ad pages, many at once (each host is still paced); only ads we got are saved, so a failed or skipped page
+    # is tried again next run instead of being remembered as an empty ad
+    def fetch(item):
+        jid, p = item
+        try:
+            text, loc, ext, time_type, start, ctry, *title = p["detail"]()
+        except Exception as err:
+            if not re.search(r"out of time for this run|left alone for the rest of this run", str(err)):
+                store.fail(jid)   # the page itself failed (not just this run's time with the site running out)
+            return
+        p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
+                  "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})
+        if title and title[0]:
+            p["title"] = p["ad_title"] = title[0]
+        if text:
+            store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
+        else:
+            store.fail(jid)
+
     # Workday boards are read one at a time (they share one gatekeeper, see web._key and sources/workday.py), side
     # by side with the other boards, which run six at a time
     workday = sorted((e for e in emps if e["ats"].startswith("workday")), key=last_read)  # longest-waiting first
+    wd_first = {"waiting": 0, "read": 0}
+
+    def workday_side():
+        """Workday lets us ask only so much in a run, and a job is listed only once its ad is read. So the nursing
+        ads already known from earlier reads, but not read yet, come first (for at most AD_FIRST_MINUTES); the
+        lists, which find new jobs and confirm old ones are still open, get the time that is left."""
+        if not workday:
+            return []
+        wdsource.begin()
+        waiting = []
+        for emp in workday:
+            for p in wdsource.saved_jobs(emp):
+                jid = job_id(cc, p["key"])
+                if not (store.get(jid) or {}).get("text") and role_of(country, p, emp):
+                    waiting.append((jid, p))
+        waiting.sort(key=lambda x: (x[1].get("confirmed", ""), x[1].get("posted", "")), reverse=True)  # newest first
+        wd_first["waiting"] = len(waiting)
+        for item in fair_order(waiting, store):
+            if wdsource.minutes_used() > wdsource.AD_FIRST_MINUTES:
+                break
+            fetch(item)
+            wd_first["read"] += bool((store.get(item[0]) or {}).get("text"))
+        return [read(e) for e in workday]
+
     with ThreadPoolExecutor(max_workers=1) as wpool, ThreadPoolExecutor(max_workers=6) as pool:
-        later = wpool.map(read, workday)
-        results = list(pool.map(read, [e for e in emps if e not in workday])) + list(later)
+        later = wpool.submit(workday_side)
+        results = list(pool.map(read, [e for e in emps if e not in workday])) + later.result()
+    print(f"[{cc}] Workday ads read before the lists: {wd_first['read']:,} of {wd_first['waiting']:,} waiting", flush=True)
 
     postings, health, to_fetch, reread = [], {}, [], []
     for emp, raw, err in results:
@@ -186,25 +231,6 @@ def collect_boards(cc, country, store, max_employers=None):
             kept += 1
         health[emp["name"]] = {"ok": err is None, "jobs": kept, "error": err}
         print(f"  {'ok ' if err is None else 'ERR'} {emp['name']}: {kept} jobs{'  (' + err + ')' if err else ''}", flush=True)
-
-    # ad pages, many at once (each host is still paced); only ads we got are saved, so a failed or skipped page
-    # is tried again next run instead of being remembered as an empty ad
-    def fetch(item):
-        jid, p = item
-        try:
-            text, loc, ext, time_type, start, ctry, *title = p["detail"]()
-        except Exception as err:
-            if not re.search(r"out of time for this run|left alone for the rest of this run", str(err)):
-                store.fail(jid)   # the page itself failed (not just this run's time with the site running out)
-            return
-        p.update({"text": text, "loc": p.get("loc") or loc, "url": ext or p["url"], "time_type": time_type,
-                  "posted": start or p.get("posted", ""), "detail_country": country_code(ctry) if ctry else ""})
-        if title and title[0]:
-            p["title"] = p["ad_title"] = title[0]
-        if text:
-            store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
-        else:
-            store.fail(jid)
 
     wd = "myworkdayjobs.com"
     print(f"[{cc}] Workday lists: {web.asked.get(wd, 0):,} answers, {web.refused.get(wd, 0):,} refusals", flush=True)

@@ -56,3 +56,32 @@ def test_a_page_failed_before_waits_behind_new_ones(boards):
     first = set(boards.failed)
     run.collect_boards("us", Country("us"), boards)          # the next run tries a different, never-tried ad
     assert first <= set(boards.failed) and len(boards.failed) == 2
+
+
+def test_workday_ads_already_known_are_read_before_the_lists(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "CACHE", tmp_path / "cache")
+    order = []
+
+    def ad(k):
+        def detail():
+            order.append(f"ad {k}")
+            return ("Registered nurse on our ward.", "Boston, MA", "", "Full time", "", "US")
+        return detail
+
+    saved = [{"key": f"wd:demo:{k}", "title": "Registered Nurse", "loc": "Boston, MA", "url": f"{WD}/{k}",
+              "detail": ad(k)} for k in ("a", "b")] + \
+            [{"key": "wd:demo:c", "title": "Accountant", "loc": "Boston, MA", "url": f"{WD}/c", "detail": ad("c")}]
+
+    def lists(emp, queries):
+        order.append("lists")
+        return [dict(p) for p in saved]
+
+    monkeypatch.setattr(run, "employers_for", lambda cc: [{"name": "Demo Health", "ats": "workday", "tenant": "demo",
+                                                           "site": "x", "wd": "wd1"}])
+    monkeypatch.setitem(run.SOURCES, "workday", lists)
+    monkeypatch.setattr(run.wdsource, "saved_jobs", lambda emp: [dict(p) for p in saved])
+    monkeypatch.setattr(run.wdsource, "_start", {})
+    store = run.AdStore("us")
+    postings, _ = run.collect_boards("us", Country("us"), store)
+    assert order == ["ad a", "ad b", "lists"]              # nursing ads first (not the accountant), then the lists
+    assert all(p.get("text") for _, p, *_ in postings) and len(postings) == 2
