@@ -120,7 +120,7 @@ jobs:
           cp work/data/out/$CC/jobs.json work/data/out/$CC/decisions.csv work/data/out/$CC/run.json "results/data/onise/$CC/"
           # the owner's tables: copies of one job removed (and why), and the employers the open job data brings
           cp work/data/out/$CC/duplicates.csv work/data/out/$CC/new_employers.csv "results/data/onise/$CC/" 2>/dev/null || true
-          cp work/data/out/$CC/inbox_runners.csv "results/data/onise/$CC/" 2>/dev/null || true
+          cp work/data/out/$CC/inbox_runners.csv work/data/out/$CC/employer_refusals.csv "results/data/onise/$CC/" 2>/dev/null || true
           # the listed jobs' ad texts (this private repository only: the public run log never shows them)
           rm -rf "results/data/onise/$CC/ads" && cp -r "work/data/out/$CC/ads" "results/data/onise/$CC/ads" 2>/dev/null || true
           if [ "$CC" = us ]; then cp work/data/support_sponsors.json work/data/support_phones.json "results/data/onise/us/" 2>/dev/null || true; fi

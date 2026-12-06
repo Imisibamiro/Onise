@@ -91,6 +91,38 @@ HEDGE = re.compile(r"\bmay not\b|\bmight not\b|\bsome (roles|posts|positions)\b|
                    r"\bbands? [1-4]\b(?![^.\n]{0,40}\bthis (role|post))|\b(lower|below)[- ]band", re.I)
 
 
+# "You must already be able to work here", however it is worded, refuses sponsorship (owner's decision 2026-12-06:
+# the site is for nurses abroad, and a job that needs existing work rights is closed to them): "Applicants must be
+# currently authorized to work in the United States", "must have valid Australian work rights", "Existing
+# right-to-work status in the UK", "Do you currently have the unrestricted right to work in the UK?", "This position
+# will not consider candidates who require immigration sponsorship". Not the identity paperwork every hire does,
+# sponsored or not ("proof of citizenship or immigration status ... to verify your lawful right to work", E-Verify,
+# I-9), nor a line that gives sponsorship as the other way in ("either already have the right to work ... or that the
+# post would be eligible to be sponsored").
+RIGHTS = (r"(right|eligib\w*|entitle\w*|authori[sz]\w*|permission|permitted|legally able)\s+(to\s+)?(live\s+and\s+)?work\b|"
+          r"\bwork(ing)?[- ]rights?\b|\bright-to-work\b")
+NEEDS_RIGHTS = re.compile(
+    r"\b(must|required to|requirement to|need to|needs to|should|essential (that you|to)|contingent (up)?on|subject to)\b"
+    r"[^.\n]{0,25}?\b(already |currently |independently |legally )*(have|hold|having|holding|be|being|possess|obtain)\b"
+    r"[^.\n]{0,40}(" + RIGHTS + r")|"
+    r"\b(existing|full|unrestricted|valid)\s+(australian\s+|uk\s+|british\s+|canadian\s+|us\s+|u\.s\.\s+)?(" + RIGHTS + r")|"
+    r"\bdo you (currently )?(have|hold)\b[^.\n?]{0,40}(" + RIGHTS + r")|"
+    r"\b(will not|won't|cannot|can't|unable to|do not|does not) (be able to )?(consider|accept|hire|employ|progress)\b"
+    r"[^.\n]{0,60}(requir\w*|need\w*)[^.\n]{0,30}(sponsor\w*|\bvisas?\b|work permit)|"
+    r"(sponsor\w*|\bvisas?\b)[^.\n]{0,20}(cannot|can not|can't|will not|won't) be (offered|provided|given|supported|considered)|"
+    + REQUIRES_INELIGIBLE, re.I)
+PAPERWORK = re.compile(r"e-?verify|\bi-9\b|\b(proof|evidence|documentation|documents?)\b[^.\n]{0,40}(" + RIGHTS + r")|"
+                       r"\bverif\w*[^.\n]{0,30}(" + RIGHTS + r")|(" + RIGHTS + r")[^.\n]{0,15}\b(checks?|documents?|documentation|verification)\b",
+                       re.I)
+OTHER_WAY = re.compile(r"\bor\b[^.\n]{0,40}\b(eligible|qualif\w*|able|appl\w*)\b[^.\n]{0,40}(sponsor\w*|\bvisas?\b|work permit|\blmia\b)",
+                       re.I)
+
+
+def _needs_rights(sentence):
+    return bool(NEEDS_RIGHTS.search(sentence)) and not PAPERWORK.search(sentence) and not OTHER_WAY.search(sentence) \
+        and not HEDGE.search(sentence)
+
+
 def _sentences(text):
     return [s for s in re.split(r"(?<=[.!?])\s+|\n+", text or "") if s.strip()]
 
@@ -105,8 +137,11 @@ def _refuses(cc, sentence):
 
 def read_sponsorship(text, title="", country="US"):
     cc = country.lower()
+    rights = next((_clean(s) for s in _sentences(f"{title or ''}\n{text or ''}") if _needs_rights(s)), "")
     if cc == "us":
         stance, said = rules.read_sponsorship(text, title)
+        if stance != "refuses" and rights:
+            return "refuses", rights
         if stance in ("unclear", "none"):
             welcome = rules.quote(rules.WELCOME, f"{title or ''}\n{text or ''}")
             if welcome:
@@ -116,6 +151,8 @@ def read_sponsorship(text, title="", country="US"):
     for s in sentences:
         if _refuses(cc, s):
             return "refuses", _clean(s)
+    if rights:
+        return "refuses", rights
     welcomes = ""
     for s in sentences:
         if len(re.findall(r"[^\W_]+", s)) < 5:

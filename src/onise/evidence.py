@@ -116,3 +116,11 @@ def employer_page(url: str, quote: str, checked: str) -> list[Evidence]:
         return []
     return [Evidence("employer_page", f'The employer\'s website says: "{quote}"', "employer website", quote=quote, url=url,
                      checked=checked)]
+
+
+def employer_refusal(url: str, quote: str, checked: str) -> list[Evidence]:
+    """The employer's own page saying it doesn't sponsor (approved by the owner). The quote is copied word for word."""
+    if not url:
+        return []
+    return [Evidence("employer_refusal", f'The employer\'s website says: "{quote}"', "employer website", quote=quote, url=url,
+                     checked=checked)]

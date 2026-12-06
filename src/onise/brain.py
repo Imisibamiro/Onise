@@ -15,7 +15,10 @@ Rules, in order (the first that applies decides):
   no_ad_text       we don't have the ad's text yet, so we can't check it doesn't refuse sponsorship: not listed yet
   no_safe_link     the link to the ad isn't https: not listed
   no_nurse_licence the title doesn't say nurse ("Case Manager") and the ad doesn't require a nurse licence
-  ad_refuses       the ad says it won't sponsor: always blocks, whatever the records say
+  ad_refuses       the ad says it won't sponsor (or that you must already have the right to work there): always blocks,
+                   whatever the records say
+  employer_refuses the employer's own page says it doesn't sponsor (owner-approved): blocks, unless the ad itself offers
+                   sponsorship
   basis            the strongest usable evidence gives the basis (see BASES)
   no_basis         nothing usable: not listed
 """
@@ -137,6 +140,12 @@ def decide(job: Job, evidence: list[Evidence], policy: dict, today: date | None 
     if refusal:
         return Decision(False, None, "", f'The ad refuses sponsorship: "{refusal.quote}"', "ad_refuses", (refusal.id,), (),
                         policy["version"])
+
+    refused = next((e for e in evidence if e.kind == "employer_refusal"), None)
+    offered = any(e.kind == "ad_offer" and quote_is_in(e.quote, job.title, job.text) for e in evidence)
+    if refused and not offered:
+        return Decision(False, None, "", f'The employer says it doesn\'t sponsor: "{refused.quote}"', "employer_refuses",
+                        (refused.id,), (), policy["version"])
 
     support, problems = {}, []
     for ev in evidence:

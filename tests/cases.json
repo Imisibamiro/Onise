@@ -299,7 +299,72 @@
   {
    "country": "AU",
    "text": "Visa sponsorship may be available for eligible candidates; however, applicants must initially have full and unrestricted working rights.",
+   "expect": "refuses"
+  },
+  {
+   "country": "US",
+   "text": "This position will not consider candidates who require immigration sponsorship now or in the future.",
+   "expect": "refuses"
+  },
+  {
+   "country": "US",
+   "text": "Applicants requiring current or future visa sponsorship are not eligible for employment in this position.",
+   "expect": "refuses"
+  },
+  {
+   "country": "US",
+   "text": "Applicants must be currently authorized to work in the United States on a full-time basis.",
+   "expect": "refuses"
+  },
+  {
+   "country": "US",
+   "text": "To expedite the hiring process, proof of citizenship or immigration status will be required to verify your lawful right to work in the United States.",
    "expect": "no offer"
+  },
+  {
+   "country": "US",
+   "text": "Demo Health participates in E-Verify and will confirm the employment eligibility of all newly hired employees.",
+   "expect": "no offer"
+  },
+  {
+   "country": "UK",
+   "text": "Existing right-to-work status in the UK, as visa sponsorship cannot be provided.",
+   "expect": "refuses"
+  },
+  {
+   "country": "UK",
+   "text": "You must be independently eligible to work in the UK.",
+   "expect": "refuses"
+  },
+  {
+   "country": "UK",
+   "text": "Candidates are required to have a Legal right to work in the UK on a permanent basis.",
+   "expect": "refuses"
+  },
+  {
+   "country": "UK",
+   "text": "Do you currently have the unrestricted right to work in the UK?",
+   "expect": "refuses"
+  },
+  {
+   "country": "UK",
+   "text": "It is ESSENTIAL that you have checked that you either already have an appropriate right to work in the UK or that the post would be eligible to be sponsored before submitting your application.",
+   "expect": "no offer"
+  },
+  {
+   "country": "UK",
+   "text": "You must be able to work independently and as part of a team.",
+   "expect": "no offer"
+  },
+  {
+   "country": "AU",
+   "text": "Eligibility to Apply: To be eligible for appointment, applicants must have valid Australian work rights.",
+   "expect": "refuses"
+  },
+  {
+   "country": "AU",
+   "text": "Eligibility: This position is open to Australian citizens, permanent residents, or individuals with valid work rights in Australia.",
+   "expect": "refuses"
   },
   {
    "country": "AU",

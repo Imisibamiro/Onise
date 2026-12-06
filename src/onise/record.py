@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 EVIDENCE_KINDS = (
     "ad_offer",            # the ad offers sponsorship (quote)
     "ad_refusal",          # the ad refuses sponsorship (quote): always blocks the job
+    "employer_refusal",    # the employer's own page says it doesn't sponsor (quote, link, date checked; owner-approved):
+                           # blocks the job unless the ad itself offers sponsorship
     "nurse_record",        # public records: the employer has sponsored nurses (e.g. US nurse green-card wage requests)
     "role_record",         # public records: the employer has sponsored this occupation
     "licence",             # on a government register of employers licensed to sponsor

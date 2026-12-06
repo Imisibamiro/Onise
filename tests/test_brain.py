@@ -73,3 +73,17 @@ def test_lmia_dates_read_oldest_to_newest():
     from onise.evidence import ca_lmia
     ev = ca_lmia({"name": "Demo Care", "positions": 12, "nursing": {"31301": 12}, "quarters": ["2026Q2", "2025Q3", "2026Q1"]})
     assert ev[0].period == "2025Q3 to 2026Q2"
+
+
+def test_an_employers_own_no_sponsorship_page_blocks_its_jobs_unless_the_ad_offers():
+    policy = load_policy("au")
+    no = ev.employer_refusal("https://careers.demosite.example/faq", "We can only consider applicants who already hold "
+                             "the legal right to work in Australia.", date.today().isoformat())
+    job = Job(id="1", country="AU", title="Registered Nurse", employer="Demo Care", url="https://careers.demosite.example/1",
+              role={"family": "Nursing", "label": "Registered Nurse"}, in_country=True, text="Join our ward team.")
+    page = ev.employer_page("https://careers.demosite.example/visas", "Demo Care sponsors 482 visas.", date.today().isoformat())
+    d = decide(job, no + page, policy)
+    assert (d.listed, d.rule) == (False, "employer_refuses") and "already hold the legal right" in d.reason
+    job.text = "Join our ward team. Visa sponsorship is available for this role."
+    offer = ev.from_ad(job.text, job.title, "AU")
+    assert decide(job, no + offer, policy).listed     # the ad's own offer is about this job: it wins

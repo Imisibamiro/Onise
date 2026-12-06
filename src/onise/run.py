@@ -398,6 +398,10 @@ def gather_evidence(cc, country, job, emp, sponsors):
             entry = None  # a practice or care home with the same name elsewhere holds that licence, not this one
             LICENCE_ELSEWHERE.add(job.id)
         found += ev.uk_licence(entry) if cc == "uk" else ev.ca_lmia(entry)
+    # The employer's own page saying it doesn't sponsor (owner-approved, quoted word for word) goes on every one of its
+    # jobs: the brain blocks them unless the ad itself offers sponsorship
+    if emp.get("refuseUrl") and emp.get("refuseQuote") and emp.get("refuseChecked"):
+        found += ev.employer_refusal(emp["refuseUrl"], emp["refuseQuote"], emp["refuseChecked"])
     # The employer's own page counts only with a quote copied word for word and the date it was read
     # (only for the roles the page is about, when it names them: "Visa Sponsorship for Registered Nurses")
     families = emp.get("sponsorFamilies")
@@ -685,6 +689,26 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
             for label, t in sorted(table.items(), key=lambda kv: (first[kv[0]], kv[1]["jobs"]), reverse=True):
                 w.writerow([first[label], label, t["name"], t["jobs"], t["listed"],
                             "; ".join(f"{k} ({n})" for k, n in t["bases"].most_common()), t["record"], t["check"]])
+    # the owner's refusals table: employers with jobs listed whose other ads refuse sponsorship, most refusing first,
+    # to find employers worth checking for a "we don't sponsor" page (none is blocked from this table by itself)
+    per_emp = {}
+    for j, _found, d in all_results:
+        t = per_emp.setdefault(j.employer, {"listed": 0, "refused": 0, "blocked": 0, "quote": ""})
+        if d.listed:
+            t["listed"] += 1
+        elif d.rule == "ad_refuses":
+            t["refused"] += 1
+            t["quote"] = t["quote"] or d.reason
+        elif d.rule == "employer_refuses":
+            t["blocked"] += 1
+            t["quote"] = t["quote"] or d.reason
+    with open(out_dir / "employer_refusals.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["employer", "jobs listed", "ads that refuse", "jobs blocked by its own page", "refusing share", "what it says"])
+        rows = [(name, t, t["refused"] / ((t["refused"] + t["listed"]) or 1)) for name, t in per_emp.items()
+                if t["blocked"] or (t["refused"] and t["listed"])]
+        for name, t, share in sorted(rows, key=lambda r: (-r[1]["blocked"], -r[2], r[0])):
+            w.writerow([name, t["listed"], t["refused"], t["blocked"], f"{share:.0%}", t["quote"]])
     # the owner's inbox table: per runner, its file, what was left out and why, and what became of its jobs
     if inbox.STATS:
         by_runner = {}
