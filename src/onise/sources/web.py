@@ -113,10 +113,16 @@ BOT_CHECK = re.compile(r"awswaf|captcha|challenge-platform|cf-chl|just a moment\
                        r"datadome|are you a robot|unusual traffic", re.I)
 
 
+_reply = threading.local()   # this thread's last answer: its status and the bot-check header, for page_kind
+
+
 def page_kind(page):
     """What a page that should have held an ad held instead (a word or two, never the page itself)."""
     if len((page or "").strip()) < 500:
-        return "empty page"
+        last = getattr(_reply, "info", None) or {}
+        if last.get("waf"):   # Amazon's bot check answers with an empty page and this header: we don't get past it
+            return f"bot check (AWS WAF {last['waf']}, HTTP {last.get('status')})"
+        return f"empty page (HTTP {last['status']})" if last.get("status") else "empty page"
     if BOT_CHECK.search(page):
         return "bot check page"
     return "page without job data"
@@ -136,6 +142,7 @@ def http(url, data=None, headers=None, timeout=30, retries=2):
             req = urllib.request.Request(url, data=body, headers=h)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 raw = r.read()
+                _reply.info = {"status": r.status, "waf": r.headers.get("x-amzn-waf-action", "")}
             if raw[:2] == b"\x1f\x8b":   # some servers send gzip even when it wasn't asked for
                 raw = gzip.decompress(raw)
             text = raw.decode("utf-8", "replace")

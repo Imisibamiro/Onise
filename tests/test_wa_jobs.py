@@ -3,7 +3,7 @@ import json
 
 from onise.facts import closing
 from onise.identity import posting_key
-from onise.sources import boards, national
+from onise.sources import boards, national, web
 from onise.sources.web import NoAdData, page_kind
 
 SITEMAP = """<urlset><url><loc>{b}/</loc></url><url><loc>{b}/jobs/abc12345-registered-nurse-pool-perth</loc></url>
@@ -60,7 +60,13 @@ def test_closing_at_needs_the_whole_date():
 
 
 def test_an_ad_page_without_the_ad_says_what_came_back(monkeypatch):
+    web._reply.info = {}
     assert page_kind("") == "empty page"
+    web._reply.info = {"status": 202, "waf": "challenge"}
+    assert page_kind("") == "bot check (AWS WAF challenge, HTTP 202)"
+    web._reply.info = {"status": 200, "waf": ""}
+    assert page_kind("") == "empty page (HTTP 200)"
+    web._reply.info = {}
     assert page_kind("<html>" + "x" * 600 + "<script src='https://x.awswaf.com/challenge.js'></script>") == "bot check page"
     assert page_kind("<html>" + "x" * 600 + "</html>") == "page without job data"
     monkeypatch.setattr(boards, "http", lambda url, **kw: "<html>" + "x" * 600 + "</html>")
