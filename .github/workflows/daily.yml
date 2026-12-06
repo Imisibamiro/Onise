@@ -1,10 +1,9 @@
 name: daily
-# One run per country, every day, off the top of the hour (GitHub delays or drops scheduled runs at :00).
+# One run per country, every day. GitHub's own schedule started this hours late, so there is none here:
+# a Cloudflare Worker cron starts it with "run workflow" at 04:17 UTC, and again at 07:00 if no run started.
 # Results go to the results repository named in the RESULTS_REPO variable, with the RESULTS_TOKEN secret.
 # Nothing collected is committed here, and the logs print counts only.
 on:
-  schedule:
-    - cron: "17 4 * * *"
   workflow_dispatch:
     inputs:
       accept_changes:
