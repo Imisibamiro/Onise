@@ -61,7 +61,7 @@ def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job, str]]]:
         title and place, and the same ad (nearly all the same words and exactly the same figures)
     Returns (kept, [(dropped, kept instead, why)])."""
     by_key, by_place, kept, dropped = {}, {}, [], []
-    for j in sorted(jobs, key=rank):   # the best copy first
+    for j in sorted(jobs, key=lambda j: (rank(j), not (j.text or "").strip())):   # the best copy first, one we have the ad for
         k = posting_key(j.url)
         if k in by_key:
             dropped.append((j, by_key[k], "same posting number" if not k.startswith("link:") else "same link"))

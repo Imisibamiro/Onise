@@ -66,6 +66,21 @@ jobs:
             echo "No handed-over ad texts"
           fi
           # the day's open job data itself is read by the run (sources/snapshot.py)
+      - name: Pick up the ads other runners left in the inbox (results repository, data/onise/inbox/<country>/)
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+          CC: ${{ matrix.country }}
+        run: |
+          rm -rf "work/data/inbox/$CC" && mkdir -p "work/data/inbox/$CC"
+          if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then exit 0; fi
+          api="https://api.github.com/repos/$REPO/contents/data/onise/inbox/$CC"
+          names=$(curl -sfL -H "Authorization: Bearer $TOKEN" "$api" | jq -r '.[] | select(.type == "file") | .name | select(test("^[a-z0-9][a-z0-9_-]{0,63}\\.json$"))') || names=""
+          for n in $names; do
+            curl -sfL -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github.raw" "$api/$n" -o "work/data/inbox/$CC/$n" \
+              || { rm -f "work/data/inbox/$CC/$n"; echo "An inbox file could not be fetched"; }
+          done
+          echo "Inbox files for $CC: $(ls "work/data/inbox/$CC" | wc -l)"
       - name: Collect, decide and check
         run: uv run python -m onise.run ${{ matrix.country }}
       - name: Save ads, sponsor lists and results for next time
@@ -105,6 +120,7 @@ jobs:
           cp work/data/out/$CC/jobs.json work/data/out/$CC/decisions.csv work/data/out/$CC/run.json "results/data/onise/$CC/"
           # the owner's tables: copies of one job removed (and why), and the employers the open job data brings
           cp work/data/out/$CC/duplicates.csv work/data/out/$CC/new_employers.csv "results/data/onise/$CC/" 2>/dev/null || true
+          cp work/data/out/$CC/inbox_runners.csv "results/data/onise/$CC/" 2>/dev/null || true
           # the listed jobs' ad texts (this private repository only: the public run log never shows them)
           rm -rf "results/data/onise/$CC/ads" && cp -r "work/data/out/$CC/ads" "results/data/onise/$CC/ads" 2>/dev/null || true
           if [ "$CC" = us ]; then cp work/data/support_sponsors.json work/data/support_phones.json "results/data/onise/us/" 2>/dev/null || true; fi

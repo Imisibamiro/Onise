@@ -841,3 +841,12 @@ def _lib(emp, queries):
 
 
 SOURCES["lib"] = _lib
+
+
+def _inbox(emp, queries):
+    """Ads another runner handed over (inbox.py)."""
+    from onise.sources import inbox
+    return inbox.inbox(emp, queries)
+
+
+SOURCES["inbox"] = _inbox

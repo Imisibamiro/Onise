@@ -47,7 +47,7 @@ from onise.gate import check, dedupe, group_repeats
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job, tidy_title
 from onise.rules import is_foreign
-from onise.sources import linkcheck, search, snapshot, web
+from onise.sources import inbox, linkcheck, search, snapshot, web
 from onise.sources import workday as wdsource
 from onise.sources.boards import SOURCES, country_code
 from onise.sources.web import NoAdData, clean_desc
@@ -196,6 +196,7 @@ def collect_snapshot(cc, country, store, wanted=None):
 def collect_boards(cc, country, store, max_employers=None, skip=()):
     """Every configured employer board, except the Workday boards the open job data stands in for today (`skip`)."""
     emps = [e for e in employers_for(cc) if e.get("ats") in SOURCES and e["name"] not in skip][:max_employers]
+    emps += inbox.boards(cc)   # ads other runners handed over (sources/inbox.py), one board per runner
     queries = country.pipe.get("feed_queries") or US_QUERIES
 
     def read(emp):
@@ -522,7 +523,12 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     jobs = []
     for jid, p, role, emp in postings:
         src = "search" if emp.get("source") == "aggregator" else "employer"
-        if (conf := configured(emp.get("name", ""))) and conf is not emp and (src == "search" or emp.get("board")):
+        conf = configured(emp.get("name", ""))
+        if conf and p.get("via") == "inbox" and conf.get("careers") and not inbox.same_site(p["url"], conf["careers"]):
+            inbox.STATS.setdefault(p["runner"], {}).setdefault("off_site", 0)
+            inbox.STATS[p["runner"]]["off_site"] += 1
+            conf = None   # a runner's ad from somewhere else isn't matched to the employer we know (or its page)
+        if conf and conf is not emp and (src == "search" or emp.get("board")):
             # a job-search site's or national board's ad from an employer we know: its sponsorship page applies
             emp = {**conf, "name": emp["name"] or conf["name"], "source": "aggregator" if src == "search" else "board",
                    "configured": True,
@@ -679,6 +685,31 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
             for label, t in sorted(table.items(), key=lambda kv: (first[kv[0]], kv[1]["jobs"]), reverse=True):
                 w.writerow([first[label], label, t["name"], t["jobs"], t["listed"],
                             "; ".join(f"{k} ({n})" for k, n in t["bases"].most_common()), t["record"], t["check"]])
+    # the owner's inbox table: per runner, its file, what was left out and why, and what became of its jobs
+    if inbox.STATS:
+        by_runner = {}
+        emp_of = {j.id: e for j, e in jobs}
+        for j, _found, d in all_results:
+            if not (j.board or "").startswith("inbox:"):
+                continue
+            t = by_runner.setdefault(j.board[6:], {"known": set(), "unknown": set(), "listed": 0, "not": Counter()})
+            e = emp_of.get(j.id, {})
+            t["known" if e.get("configured") or "kind" in e else "unknown"].add(j.employer)   # (kind: a kept job's config)
+            if d.listed:
+                t["listed"] += 1
+            else:
+                t["not"][d.rule] += 1
+        with open(out_dir / "inbox_runners.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["runner", "file made", "status", "jobs in file", "left out (why)", "ads not on the employer's site",
+                        "jobs with our titles", "employers we know", "employers we don't know", "listed", "not listed (why)"])
+            for runner, st in sorted(inbox.STATS.items()):
+                t = by_runner.get(runner) or {"known": set(), "unknown": set(), "listed": 0, "not": Counter()}
+                w.writerow([runner, st.get("made", ""), st.get("status", ""), st.get("in_file", 0),
+                            "; ".join(f"{k} ({n})" for k, n in sorted(st.get("left_out", {}).items())),
+                            st.get("off_site", 0), (health.get(f"inbox:{runner}") or {}).get("jobs", 0),
+                            "; ".join(sorted(t["known"])), "; ".join(sorted(t["unknown"])), t["listed"],
+                            "; ".join(f"{k} ({n})" for k, n in t["not"].most_common())])
     # the owner's duplicates table: every copy removed, the job shown instead, and why
     with open(out_dir / "duplicates.csv", "w", newline="") as f:
         w = csv.writer(f)

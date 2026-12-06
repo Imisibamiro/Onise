@@ -120,7 +120,7 @@ def test_an_old_board_ad_still_goes_once_it_stops_being_seen_open():
 
 def test_the_us_age_limit_is_120_days():
     assert load_policy("us")["max_age_days"] == 120
-    assert all(load_policy(cc)["open_check"] == {"board": 3, "snapshot": 3, "workday": 16, "search": 5, "search_keep_days": 14}
+    assert all(load_policy(cc)["open_check"] == {"board": 3, "inbox": 3, "snapshot": 3, "workday": 16, "search": 5, "search_keep_days": 14}
                for cc in ("us", "uk", "ca", "au"))
 
 
