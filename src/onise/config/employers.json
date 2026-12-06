@@ -577,7 +577,11 @@
    "capExempt": true,
    "nurseProgram": false,
    "color": null,
-   "state": "PA"
+   "state": "PA",
+   "refuseUrl": "https://global.psu.edu/page/who-we-sponsor",
+   "refuseQuote": "The university does not sponsor staff positions or part-time faculty.",
+   "refuseChecked": "2026-12-06",
+   "refuseNote": "Approved by the owner on 2026-12-06. Its nurse jobs are staff positions (its board is PSU_Staff). Penn State Health is a separate employer and is not affected."
   },
   {
    "name": "Nationwide Children's Hospital",

@@ -266,7 +266,11 @@
    "kind": "Aged care",
    "ats": "careers_site",
    "careers": "https://careers.arcare.com.au",
-   "color": null
+   "color": null,
+   "refuseUrl": "https://careers.arcare.com.au/application-process",
+   "refuseQuote": "Currently, Arcare can only consider applicants who already hold the legal right to work in Australia. International applications are unable to be considered.",
+   "refuseChecked": "2026-12-06",
+   "refuseNote": "Approved by the owner on 2026-12-06 (answer to 'Do you offer visa sponsorship?' on its own careers FAQ)."
   },
   {
    "name": "BaptistCare",
