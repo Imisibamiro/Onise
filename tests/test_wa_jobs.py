@@ -118,3 +118,37 @@ def test_smartjobs_pages_by_the_total_and_reads_each_rows_organisation(monkeypat
     text, *_ = j["detail"]()
     assert "Join our ward team." in text and "Role Description" not in text and "old" not in text
     assert closing(text).value == "2026-12-10"
+
+
+def test_a_site_that_answers_with_a_bot_check_is_left_alone_for_the_rest_of_the_run(monkeypatch):
+    class Reply:
+        status, headers = 202, {"x-amzn-waf-action": "challenge"}
+
+        def read(self):
+            return b""
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+    calls = []
+    monkeypatch.setattr(web.urllib.request, "urlopen", lambda req, timeout: calls.append(req.full_url) or Reply())
+    monkeypatch.setattr(web, "challenged", {})
+    url = "https://careers.demosite.example/jobs/"
+    assert web.http(url + "1") == "" and page_kind("") == "bot check (AWS WAF challenge, HTTP 202)"
+    try:
+        web.http(url + "2")
+        raise AssertionError("expected SourceError")
+    except web.SourceError as err:
+        assert "left alone for the rest of this run" in str(err)
+    assert calls == [url + "1"] and web.challenged == {"careers.demosite.example": 1}   # the second page wasn't asked
+    web._reply.info = {}
+
+
+def test_smartjobs_leaves_out_withdrawn_positions(monkeypatch):
+    rows = [ROW.format(id=1, title="**POSITION WITHDRAWN** Clinical Nurse", org="Queensland Health"),
+            ROW.format(id=2, title="Clinical Nurse", org="Queensland Health")]
+    monkeypatch.setattr(national, "http", lambda url, **kw: results(rows, 2))
+    monkeypatch.setattr(national, "set_gap", lambda *a: None)
+    assert [j["title"] for j in national.qld_smartjobs({"queries": ["nurse"]}, [])] == ["Clinical Nurse"]

@@ -285,6 +285,10 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
                 store.put(jid, {k: p.get(k, "") for k in AD_FIELDS} | {"fetched": now()})
             postings.append((jid, p, role, posting_employer(emp, p)))
             kept += 1
+        if emp.get("multi") and raw and not kept and err is None:
+            # a national board searched for nurses always has some: none means the site sent something else today,
+            # so it counts as failed and its jobs from the last good read are kept
+            err = f"{len(raw):,} ads but none with one of our titles"
         health[emp["name"]] = {"ok": err is None, "jobs": kept, "error": err}
         print(f"  {'ok ' if err is None else 'ERR'} {emp['name']}: {kept} jobs{'  (' + err + ')' if err else ''}", flush=True)
 
@@ -320,6 +324,9 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
         print(f"[{cc}] {len(skipped):,} ad pages left for next run (time for ad pages is up)", flush=True)
     if why:
         print(f"[{cc}] ad pages that failed this run, by kind: {dict(Counter(why).most_common())}", flush=True)
+    if web.challenged:
+        print(f"[{cc}] sites that answered with a bot check, left alone for the rest of the run (pages not asked): "
+              f"{web.challenged}", flush=True)
     got = sum(1 for jid, _ in wd_ads if (store.get(jid) or {}).get("text")) - before
     print(f"[{cc}] Workday ads read this run: {got:,} of {len(wd_ads):,}", flush=True)
     store.fetched = len(batch) + len(wd_ads)

@@ -66,10 +66,16 @@ def _key(url):
     return (suffix, MIN_GAP[suffix]) if suffix else (host, max(DEFAULT_GAP, _host_gap.get(host, 0.0)))
 
 
+challenged = {}   # site -> requests not made this run because the site answered with a bot check
+
+
 def _pace(url):
     """Space requests to the same site by its gap, even when several threads share it."""
     key, gap = _key(url)
     with _pace_lock:  # book this request's slot, then wait for it outside the lock
+        if key in challenged:   # it asked for a bot check: we don't try to pass it, and stop asking until the next run
+            challenged[key] += 1
+            raise SourceError(f"{key} answered with a bot check: left alone for the rest of this run")
         if _refusals.get(key, 0) >= GIVE_UP_AFTER.get(key, STOP_AFTER_429) and (key not in _stop_at or key in GIVE_UP_AFTER):
             raise SourceError(f"{key} kept saying too many requests: left alone for the rest of this run")
         now = time.monotonic()
@@ -143,6 +149,9 @@ def http(url, data=None, headers=None, timeout=30, retries=2):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 raw = r.read()
                 _reply.info = {"status": r.status, "waf": r.headers.get("x-amzn-waf-action", "")}
+            if _reply.info["waf"]:
+                with _pace_lock:
+                    challenged.setdefault(_key(url)[0], 0)
             if raw[:2] == b"\x1f\x8b":   # some servers send gzip even when it wasn't asked for
                 raw = gzip.decompress(raw)
             text = raw.decode("utf-8", "replace")

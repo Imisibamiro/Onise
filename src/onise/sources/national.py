@@ -317,6 +317,8 @@ def qld_smartjobs(emp, queries):
                 if not jid or not head or jid.group(1) in seen:
                     continue
                 seen.add(jid.group(1))
+                if re.search(r"position withdrawn", head.group(1), re.I):
+                    continue   # "**POSITION WITHDRAWN** Clinical Nurse ...": no longer open
                 loc = re.search(r'(?s)class="locality">(.*?)</strong>', row)
                 closes = re.search(r'class="date-closes" datetime="(\d{4}-\d{2}-\d{2})', row)
                 url = QLD_AD.format(id=jid.group(1))
