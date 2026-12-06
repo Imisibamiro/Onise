@@ -1,6 +1,8 @@
 """National job boards (NHS Jobs, Job Bank), the band or grade an ad states, and employer pages that only cover some
 roles. Pretend sites with made-up addresses; no network."""
 import json
+import re
+from pathlib import Path
 
 import pytest
 
@@ -147,3 +149,29 @@ def test_an_employer_page_counts_only_for_ads_from_the_part_of_the_company_it_is
     assert kinds("Join our aged care home and support our residents.") == ["employer_page"]
     assert kinds("Join our urgent care clinic.") == []
     assert kinds("Aged care experience welcome. Join our GP clinic.") == []      # both words needed
+
+
+def test_an_employer_page_that_names_jobs_counts_only_for_those_job_titles():
+    au = Country("au")
+    emp = {"name": "Demo Health", "sponsorUrl": SITE + "/visas", "sponsorQuote": "We regularly sponsor Registered Nurses.",
+           "sponsorChecked": "2026-12-06",
+           "sponsorTitleSays": [r"\bmidwi(fe|ves|fery)\b",
+                                r"^(?!.*\benrolled\b).*(intensive care|\bICU\b|emergency|theatres?\b|perioperative)"]}
+
+    def kinds(title):
+        job = Job(id="1", country="AU", title=title, employer="Demo Health", url=SITE + "/1", role=au.match(title),
+                  text="Join our team.")
+        return [e.kind for e in run.gather_evidence("au", au, job, emp, None)]
+    assert kinds("Clinical Nurse - Intensive Care Unit") == ["employer_page"]
+    assert kinds("Registered Nurse - Emergency Department") == ["employer_page"]
+    assert kinds("Registered Nurse - Oncology") == []                         # an area the page doesn't name
+    assert kinds("Enrolled Nurse (EN) - Perioperative Theatre") == []         # enrolled nurses aren't named
+
+
+def test_the_australian_pages_match_their_own_employers_only():
+    emps = {e["name"]: e for e in json.loads((Path(run.__file__).parent / "config/au/employers.json").read_text())["employers"]}
+    svha = re.compile(emps["St Vincent's Health Australia"]["match_rx"], re.I)
+    assert all(svha.search(n) for n in ("Svha", "St Vincent’s Health Australia", "St Vincent's Private Hospital Melbourne"))
+    assert not svha.search("ST VINCENT DE PAUL SOCIETY NSW")                  # a different charity
+    chl = re.compile(emps["Catholic Healthcare"]["match_rx"], re.I)
+    assert chl.search("Catholic Healthcare") and not chl.search("Villa Maria Catholic Homes")

@@ -399,6 +399,11 @@ def gather_evidence(cc, country, job, emp, sponsors):
     # so it counts only for ads that say "aged care" and "residents", not Bupa's clinics)
     if not all(re.search(w, job.text or "", re.I) for w in emp.get("sponsorAdSays") or []):
         return found
+    # (and only for the jobs the page names, when it names them by title: Catholic Healthcare's page is about Registered
+    # Nurses, St Vincent's about midwives and nurses in a few areas; the job title must say one of them)
+    titles = emp.get("sponsorTitleSays")
+    if titles and not any(re.search(w, job.title or "", re.I) for w in titles):
+        return found
     if emp.get("sponsorUrl") and emp.get("sponsorQuote") and emp.get("sponsorChecked"):
         found += ev.employer_page(emp["sponsorUrl"], emp["sponsorQuote"], emp["sponsorChecked"])
     return found

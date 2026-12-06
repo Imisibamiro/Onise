@@ -126,6 +126,48 @@
    "note": "The WA government's job board (search.jobs.wa.gov.au), where the WA health services post their ads; WA Health's own job site turns readers away. Each ad's employer is its Department line, matched on WA Health's pattern; other departments get no basis from it."
   },
   {
+   "name": "Catholic Healthcare",
+   "kind": "Aged care",
+   "ats": null,
+   "careers": "https://catholichealthcare.com.au/careers",
+   "match_rx": "^Catholic Healthcare( Ltd| Limited)?$",
+   "color": null,
+   "sponsorUrl": "https://catholichealthcare.com.au/careers",
+   "sponsorQuote": "Yes, we regularly sponsor Registered Nurses. We typically offer 482 visas for new employees and can offer our current eligible employees Permanent Residency.",
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing"
+   ],
+   "sponsorTitleSays": [
+    "\\bregistered nurses?\\b",
+    "\\bRN\\b"
+   ],
+   "sponsorFound": "2026-12-06",
+   "sponsorNote": "Approved by the owner on 2026-12-06. Registered Nurse jobs only (the page says it sponsors Registered Nurses); not enrolled nurses or care staff. Its ads come in through the open job data.",
+   "sponsorChecked": "2026-12-06"
+  },
+  {
+   "name": "St Vincent's Health Australia",
+   "kind": "Hospital",
+   "ats": null,
+   "careers": "https://svha.org.au/careers",
+   "match_rx": "^(Svha|St\\.? Vincent['’]s (Health Australia|Private Hospital (Melbourne|Sydney)|Hospital (Melbourne|Sydney)))$",
+   "color": null,
+   "sponsorUrl": "https://svha.org.au/careers/international-careers",
+   "sponsorQuote": "Visa sponsorship will be offered to eligible international candidates who have prior experience in one or more of the following areas:",
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing"
+   ],
+   "sponsorTitleSays": [
+    "\\bmidwi(fe|ves|fery)\\b",
+    "^(?!.*\\benrolled\\b).*(mental health|psychiatric|\\bRPN\\b|intensive care|\\bICU\\b|critical care|emergency|\\bED\\b|aged care|theatres?\\b|operating (suite|theatre)|perioperative|scrub|ana?esthe)"
+   ],
+   "sponsorFound": "2026-12-06",
+   "sponsorNote": "Approved by the owner on 2026-12-06. The page lists Registered Midwives, and Registered Nurses with experience in Mental Health, Intensive & Critical Care, Emergency Department, Aged Care, Theatre or Anesthetics; it counts only when the job title names one of these (perioperative, operating suite and scrub/scout count as theatre). Not enrolled nurses. Not the St Vincent de Paul Society, a different charity. Its ads come in through the open job data.",
+   "sponsorChecked": "2026-12-06"
+  },
+  {
    "name": "Calvary Health Care",
    "kind": "Hospital",
    "ats": "careers_site",
