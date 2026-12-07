@@ -261,6 +261,18 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
     with ThreadPoolExecutor(max_workers=1) as wpool, ThreadPoolExecutor(max_workers=6) as pool:
         later = wpool.submit(workday_side)
         results = list(pool.map(read, [e for e in emps if e not in workday])) + later.result()
+
+    # a national board that came back empty is asked once more, now that the other boards are done, before it counts
+    # as failed (Queensland SmartJobs twice answered the morning run with one stray ad and was fine soon after)
+    def empty(res):
+        emp, raw, err = res
+        return emp.get("multi") and (err is not None or not any(role_of(country, p, emp) for p in raw))
+    for i, res in enumerate(results):
+        if empty(res):
+            print(f"  {res[0]['name']} came back empty: asking it once more", flush=True)
+            again = read(res[0])
+            if not empty(again):
+                results[i] = again
     print(f"[{cc}] Workday ads read before the lists: {wd_first['read']:,} of {wd_first['waiting']:,} waiting", flush=True)
 
     postings, health, to_fetch, reread = [], {}, [], []

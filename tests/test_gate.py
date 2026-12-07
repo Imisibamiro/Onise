@@ -70,3 +70,21 @@ def test_a_band_read_from_the_title_passes():
     j.facts = {"band": band(j.title, j.text, "uk")}
     r = check(run([j]))
     assert r.passed, r.problems
+
+
+def test_a_failed_board_whose_jobs_were_kept_from_a_recent_read_does_not_block():
+    prev = {"listed": 2, "by_basis": {"licensed": 2}, "sources": {"Demo Jobs": 2}}
+    kept = [job(1), job(2, title="Theatre Nurse")]
+    for j in kept:
+        j.board, j.confirmed = "Demo Jobs", "2026-12-02"   # carried forward from yesterday's good read
+    r = check(run(kept), prev, source_counts={"Demo Jobs": 0}, today=TODAY)
+    assert r.passed and r.stats["failed_sources_kept"] == {"Demo Jobs": "2026-12-02"}
+
+
+def test_a_failed_board_whose_last_good_read_is_old_still_blocks():
+    prev = {"listed": 2, "by_basis": {"licensed": 2}, "sources": {"Demo Jobs": 2}}
+    kept = [job(1), job(2, title="Theatre Nurse")]
+    for j in kept:
+        j.board, j.confirmed = "Demo Jobs", "2026-11-28"
+    r = check(run(kept), prev, source_counts={"Demo Jobs": 0}, today=TODAY)
+    assert not r.passed and any("Demo Jobs returned no jobs" in w for w in r.warnings)

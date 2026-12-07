@@ -177,8 +177,19 @@ def check(results: list[tuple[Job, list[Evidence], Decision]], previous: dict | 
             shift = by_basis.get(basis, 0) / max(now, 1) - previous.get("by_basis", {}).get(basis, 0) / before
             if abs(shift) > lim["max_shift"]:
                 warnings.append(f"the share of '{basis}' moved {shift:+.0%} (limit {lim['max_shift']:.0%})")
+        kept_from = {}   # source -> the latest day one of its jobs was seen open (jobs carried forward included)
+        for j, _, _ in results:
+            src = j.board or j.employer
+            if re.match(r"\d{4}-\d{2}-\d{2}", j.confirmed or ""):
+                kept_from[src] = max(kept_from.get(src, ""), j.confirmed[:10])
         for src, n in (previous.get("sources") or {}).items():
             if n and source_counts is not None and source_counts.get(src, 0) == 0:
-                warnings.append(f"source {src} returned no jobs (it returned {n:,} last time)")
+                seen = kept_from.get(src, "")
+                if seen and (today - date.fromisoformat(seen)).days <= UNSEEN_DAYS:
+                    # it failed today, but its jobs from a read in the last few days were carried forward: noted, not
+                    # blocked; once its last good read is older than that, it blocks again
+                    stats.setdefault("failed_sources_kept", {})[src] = seen
+                else:
+                    warnings.append(f"source {src} returned no jobs (it returned {n:,} last time)")
     passed = not problems and (accept or not warnings)
     return GateResult(passed, problems, warnings, stats)

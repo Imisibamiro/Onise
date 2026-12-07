@@ -110,3 +110,33 @@ def test_ad_pages_stop_when_their_time_is_up(boards, monkeypatch):
     assert not boards.failed                                 # nothing tried, so nothing counted as failed
     saved = {jid for jid in (run.job_id("us", f"w{i}") for i in range(3)) if (boards.get(jid) or {}).get("text")}
     assert len(saved) == 3                                   # Workday ads keep their own time
+
+
+def test_a_national_board_that_comes_back_empty_is_asked_once_more(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(run.inbox, "boards", lambda cc: [])
+    calls = []
+
+    def board(emp, queries):   # the first answer is one stray ad without a nursing title, the second the real list
+        calls.append(1)
+        title = "Gardener" if len(calls) == 1 else "Registered Nurse"
+        return [{"key": "n1", "title": title, "loc": "Boston, MA", "url": f"{SITE}/n1", "company": "Demo Health",
+                 "text": "Registered nurse on our ward."}]
+    monkeypatch.setattr(run, "employers_for", lambda cc: [{"name": "Demo Jobs", "ats": "demo", "multi": True}])
+    monkeypatch.setitem(run.SOURCES, "demo", board)
+    postings, health = run.collect_boards("us", Country("us"), run.AdStore("us"))
+    assert len(calls) == 2 and health["Demo Jobs"] == {"ok": True, "jobs": 1, "error": None} and len(postings) == 1
+
+
+def test_a_national_board_still_empty_on_the_second_try_counts_as_failed(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(run.inbox, "boards", lambda cc: [])
+    calls = []
+
+    def board(emp, queries):
+        calls.append(1)
+        return [{"key": "n1", "title": "Gardener", "loc": "Boston, MA", "url": f"{SITE}/n1", "company": "Demo Health"}]
+    monkeypatch.setattr(run, "employers_for", lambda cc: [{"name": "Demo Jobs", "ats": "demo", "multi": True}])
+    monkeypatch.setitem(run.SOURCES, "demo", board)
+    _, health = run.collect_boards("us", Country("us"), run.AdStore("us"))
+    assert len(calls) == 2 and not health["Demo Jobs"]["ok"]
