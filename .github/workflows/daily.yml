@@ -2,7 +2,8 @@ name: daily
 # One run per country, every day. GitHub's own schedule started this hours late, so there is none here:
 # a Cloudflare Worker cron starts it with "run workflow" at 04:17 UTC, and again at 07:00 if no run started.
 # Results go to the results repository named in the RESULTS_REPO variable, with the RESULTS_TOKEN secret.
-# Nothing collected is committed here, and the logs print counts only.
+# Nothing collected is committed here, and the logs print counts only. The Australia job also reads the PageUp boards
+# first (runners/pageup/).
 on:
   workflow_dispatch:
     inputs:
@@ -18,6 +19,14 @@ on:
         description: "Which countries to run, as a JSON list"
         type: string
         default: '["us", "uk", "ca", "au"]'
+      pageup_days:
+        description: "PageUp (Australia): read ads changed in the last N days (365 once fills the backlog)"
+        type: string
+        default: "30"
+      pageup_limit:
+        description: "PageUp (Australia): most ad pages to read per board in this run"
+        type: string
+        default: "80"
 permissions:
   contents: read
 concurrency:
@@ -80,6 +89,67 @@ jobs:
               || { rm -f "work/data/inbox/$CC/$n"; echo "An inbox file could not be fetched"; }
           done
           echo "Inbox files for $CC: $(ls "work/data/inbox/$CC" | wc -l)"
+      # The PageUp boards (SA Health, BaptistCare, Mater, Tasmanian Government) sit behind an AWS WAF. This reader was
+      # DeepSeek's runner in nurse-jobs until 2026-12-08 (handover: docs/ONISE-RUNNER.md there). It runs here, just
+      # before the inbox is read, so the file is minutes old. Its state stays in the saved work folder (seeded once from
+      # the results repository). The log here is public, so the runner's output goes to a file and only counts are shown.
+      # A failed read never stops the run: the inbox keeps the last good file.
+      - name: Read the PageUp boards into the inbox (Australia)
+        id: pageup
+        if: matrix.country == 'au'
+        continue-on-error: true
+        timeout-minutes: 75
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+          CHROME_BIN: /usr/bin/google-chrome
+          PAGEUP_CHROME: "1"
+          DAYS: ${{ inputs.pageup_days || '30' }}
+          LIMIT: ${{ inputs.pageup_limit || '80' }}
+        run: |
+          mkdir -p work/pageup
+          if [ ! -s work/pageup/state.json ] && [ -n "$TOKEN" ] && [ -n "$REPO" ]; then
+            curl -sfL -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github.raw" \
+              "https://api.github.com/repos/$REPO/contents/data/pageup/au/state.json" -o work/pageup/state.json \
+              && echo "PageUp state taken from the results repository" || rm -f work/pageup/state.json
+          fi
+          ok=0
+          for attempt in 1 2; do
+            if uv run --no-project --with "curl_cffi==0.16.3" --with cryptography python runners/pageup/pageup.py all \
+                 --match '(nurse|nursing|midwif|enrolled|registered-nurse|icu|theatre|aged-care|clinical-nurse)' \
+                 --since "$(date -u -d "$DAYS days ago" +%F)" --limit "$LIMIT" \
+                 --state work/pageup/state.json --inbox work/data/inbox/au/pageup-au.json \
+                 --index work/pageup/ads_index.json --report work/pageup/report.json > work/pageup/run.log 2>&1; then
+              ok=1; break
+            fi
+            echo "PageUp attempt $attempt failed"
+            if [ "$attempt" = 1 ]; then sleep 120; fi
+          done
+          # counts only: board lines, the totals, and why a write was refused
+          grep -E '^ *[a-z0-9.-]+: ([0-9]+ live urls|stopping after|skipped)|new ads, file holds|^inbox: [0-9]+ jobs|refusing to write|inbox file rejected|no live urls' work/pageup/run.log \
+            | sed -E 's/^([^:]+: skipped \([A-Za-z_]+):.*$/\1)/' || true
+          echo "Warnings in the file check: $(grep -c '^  warn:' work/pageup/run.log || true)"
+          [ "$ok" = 1 ] || { echo "::warning::The PageUp read failed twice; the inbox keeps the last good file"; exit 1; }
+      - name: Hand the PageUp file to the results repository (Australia)
+        if: matrix.country == 'au' && steps.pageup.outcome == 'success'
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then exit 0; fi
+          git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" pageup-results 2>/dev/null
+          mkdir -p pageup-results/data/onise/inbox/au pageup-results/data/pageup/au
+          cp work/data/inbox/au/pageup-au.json pageup-results/data/onise/inbox/au/
+          # the runner's state (a backup of the saved work folder), its report, and the ad texts the old fallback reads
+          cp work/pageup/state.json work/pageup/report.json work/pageup/ads_index.json pageup-results/data/pageup/au/
+          cd pageup-results
+          git config user.name "onise-runner"
+          git config user.email "onise-runner@users.noreply.github.com"
+          git add data/onise/inbox/au data/pageup/au
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit --quiet -m "PageUp au $(date -u +%Y-%m-%d) (read in Onise)"
+          for i in 1 2 3 4 5; do git pull --quiet --rebase && git push --quiet && exit 0; sleep $((i * 7)); done
+          echo "::warning::Could not push the PageUp file; today's run still reads it"
       - name: Collect, decide and check
         run: uv run python -m onise.run ${{ matrix.country }}
       - name: Save ads, sponsor lists and results for next time

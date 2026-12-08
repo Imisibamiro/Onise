@@ -22,6 +22,8 @@ packages = ["src/onise"]
 [tool.ruff]
 line-length = 130
 src = ["src", "tests"]
+# runners/ holds outside runners copied as they were (the PageUp reader and its vendored WAF solver)
+extend-exclude = ["runners"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
