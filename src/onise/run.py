@@ -166,10 +166,13 @@ def collect_snapshot(cc, country, store, wanted=None):
     boards are read as before."""
     emps = employers_for(cc)
     boards = [f"https://{e['tenant'].lower()}." for e in emps if (e.get("ats") or "").startswith("workday") and e.get("tenant")]
+    t0 = time.monotonic()
     try:
         found, made = snapshot.rows(cc, wanted, boards=boards)
     except Exception as err:
         return [], {snapshot.BOARD: {"ok": False, "jobs": 0, "error": f"{err.__class__.__name__}: {err}"[:200]}}, set()
+    print(f"[{cc}] open job data rows: {len(found):,} in {time.monotonic() - t0:.0f}s", flush=True)
+    t0 = time.monotonic()
     stand_in = snapshot.fresh(made)
     out, covered = [], set()
     if stand_in:
@@ -182,6 +185,8 @@ def collect_snapshot(cc, country, store, wanted=None):
             print(f"[{cc}] which Workday boards the open job data holds: not read ({err.__class__.__name__})", flush=True)
         covered |= {e["name"] for e in emps if (e.get("ats") or "").startswith("workday") and e.get("tenant")
                     and (e["tenant"].lower(), (e.get("site") or "").lower()) in present}
+        print(f"[{cc}] Workday boards the open job data holds: {len(present):,} in {time.monotonic() - t0:.0f}s", flush=True)
+        t0 = time.monotonic()
     for p, emp in snapshot.postings(cc, found, emps):
         if emp and (emp.get("ats") or "").startswith("workday"):
             if not stand_in:
@@ -198,6 +203,7 @@ def collect_snapshot(cc, country, store, wanted=None):
         elif saved.get("text") and not p["text"]:
             p["text"] = saved["text"]
         out.append((jid, p, role, e))
+    print(f"[{cc}] open job data matched to employers and roles in {time.monotonic() - t0:.0f}s", flush=True)
     print(f"[{cc}] open job data of {made[:16] or 'unknown date'}: {len(found):,} postings with one of our titles, "
           f"{len(out):,} kept; stands in for {len(covered):,} Workday boards", flush=True)
     return out, {snapshot.BOARD: {"ok": True, "jobs": len(out), "error": None}}, covered

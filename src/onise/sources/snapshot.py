@@ -42,6 +42,7 @@ COLS = ["url", "title", "company", "ats_type", "location", "region", "posted_at"
         "employment_type"]
 SPONSOR_WORDS = r"sponsor|visa|h-?1b|green card|eb-?3|immigra|work permit|lmia|skilled worker|subclass 482"
 NOT_AN_EMPLOYER = re.compile(r"sandbox|\btest\b|\bdemo\b", re.I)   # hiring-system test feeds ("joveo dev sandbox")
+BOARD_MIN_ROWS = 20  # fewer open postings than this for a Workday board: the copy of it is partial (boards_present)
 FRESH_DAYS = 3   # a copy older than this is not used to stand in for reading a Workday board
 # Words many unrelated employers' names are made of. A name made only of these ("Baptist Health", "Mercy Medical
 # Center", "Valley Health System") belongs to several organisations, so it is matched only once a person checks it.
@@ -128,25 +129,30 @@ def rows(cc: str, wanted=None, boards=(), con=None, source: str = ALL, generated
 
 
 def boards_present(boards=(), con=None, source: str = ALL, generated: str | None = None) -> set[tuple[str, str]]:
-    """The Workday boards, as (tenant, site), that the copy holds open postings for, whatever their titles. A board
-    the copy holds is read from the copy alone, even on a day it has none of our titles (its old jobs then close).
-    `boards` are link beginnings ("https://tenant."). Kept in the cache for the day's copy."""
+    """The Workday boards, as (tenant, site), that the copy holds a real copy of: at least BOARD_MIN_ROWS open
+    postings, whatever their titles. Such a board is read from the copy alone, even on a day it has none of our titles
+    (its old jobs then close). A board with a handful of rows is a partial copy (Cigna's: 2 postings, 11 Dec 2026) and
+    is read as before. `boards` are link beginnings ("https://tenant."). Kept in the cache for the day's copy."""
     generated = made() if generated is None else generated
     key = hashlib.sha1(json.dumps(sorted(boards)).encode()).hexdigest()[:12]
     cache = CACHE / "snapshot" / "workday_boards.json"
     saved = load_json(cache) or {}
-    if generated and saved.get("generated_at") == generated and saved.get("boards") == key:
+    if generated and saved.get("generated_at") == generated and saved.get("boards") == key and saved.get("min") == BOARD_MIN_ROWS:
         return {tuple(b) for b in saved["present"]}
     if not boards:
         return set()
     con = con or connect()
     ours = " OR ".join(f"url LIKE '{_sql(b)}%'" for b in boards)
-    links = con.execute(f"SELECT DISTINCT split_part(url, '/', 3), split_part(url, '/', 4), split_part(url, '/', 5) "
-                        f"FROM '{source}' WHERE NOT coalesce(is_stale, false) AND ({ours})").fetchall()
-    present = {b[1:] for host, s4, s5 in links
-               if (b := board_of(f"https://{host}/{s4}/{s5}"))[0] == "workday" and b[2]}
+    links = con.execute(f"SELECT split_part(url, '/', 3), split_part(url, '/', 4), split_part(url, '/', 5), count(*) "
+                        f"FROM '{source}' WHERE NOT coalesce(is_stale, false) AND ({ours}) GROUP BY 1, 2, 3").fetchall()
+    counts: dict[tuple, int] = {}
+    for host, s4, s5, n in links:
+        b = board_of(f"https://{host}/{s4}/{s5}")
+        if b[0] == "workday" and b[2]:
+            counts[b[1:]] = counts.get(b[1:], 0) + n
+    present = {b for b, n in counts.items() if n >= BOARD_MIN_ROWS}
     cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps({"generated_at": generated, "boards": key, "present": sorted(present)}))
+    cache.write_text(json.dumps({"generated_at": generated, "boards": key, "min": BOARD_MIN_ROWS, "present": sorted(present)}))
     return present
 
 
