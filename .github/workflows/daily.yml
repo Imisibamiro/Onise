@@ -1,6 +1,8 @@
 name: daily
-# One run per country, every day. GitHub's own schedule started this hours late, so there is none here:
-# a Cloudflare Worker cron starts it with "run workflow" at 04:17 UTC, and again at 07:00 if no run started.
+# One run per country, every 3 hours (owner, 2026-12-11). GitHub's own schedule started this hours late, so there is
+# none here: a Cloudflare Worker cron starts it with "run workflow" at 01:17, 04:17, ... 22:17 UTC (the 16:17 run
+# catches the open job data published about 14:30). Only the 04:17 run reads the PageUp boards (pageup: false on the
+# others), so the AWS-WAF boards are visited once a day as before.
 # Results go to the results repository named in the RESULTS_REPO variable, with the RESULTS_TOKEN secret.
 # Nothing collected is committed here, and the logs print counts only. The Australia job also reads the PageUp boards
 # first (runners/pageup/).
@@ -19,6 +21,10 @@ on:
         description: "Which countries to run, as a JSON list"
         type: string
         default: '["us", "uk", "ca", "au"]'
+      pageup:
+        description: "PageUp (Australia): read the boards in this run (the Worker reads them once a day)"
+        type: boolean
+        default: true
       pageup_days:
         description: "PageUp (Australia): read ads changed in the last N days (365 once fills the backlog)"
         type: string
@@ -96,7 +102,7 @@ jobs:
       # A failed read never stops the run: the inbox keeps the last good file.
       - name: Read the PageUp boards into the inbox (Australia)
         id: pageup
-        if: matrix.country == 'au'
+        if: matrix.country == 'au' && inputs.pageup != false
         continue-on-error: true
         timeout-minutes: 75
         env:
