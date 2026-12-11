@@ -91,3 +91,22 @@ def test_speeds_up_again_after_answers(monkeypatch):
     for _ in range(2 * web.SPEED_UP_AFTER):
         web._answered(url, False)
     assert web._gap_now["myworkdayjobs.com"] == normal
+
+
+def test_a_cloudflare_bot_challenge_stops_that_site_at_once(monkeypatch):
+    for name in ("_refusals", "_gap_now", "_next_slot", "_streak", "challenged"):
+        monkeypatch.setattr(web, name, {})
+    calls = []
+
+    def challenge(req, timeout=0):
+        calls.append(req.full_url)
+        raise web.urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {"cf-mitigated": "challenge"}, None)
+
+    monkeypatch.setattr(web.urllib.request, "urlopen", challenge)
+    url = "https://demo.wd1.myworkdayjobs.com/wday/cxs/demo/External/jobs"
+    with pytest.raises(web.SourceError, match="bot check"):
+        web.http(url)
+    assert len(calls) == 1                                     # no waiting, no second try
+    with pytest.raises(web.SourceError, match="bot check"):
+        web.http(url.replace("demo", "other"))                 # every Workday board shares the gatekeeper
+    assert len(calls) == 1

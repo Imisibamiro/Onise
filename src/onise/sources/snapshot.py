@@ -127,6 +127,29 @@ def rows(cc: str, wanted=None, boards=(), con=None, source: str = ALL, generated
     return out, generated
 
 
+def boards_present(boards=(), con=None, source: str = ALL, generated: str | None = None) -> set[tuple[str, str]]:
+    """The Workday boards, as (tenant, site), that the copy holds open postings for, whatever their titles. A board
+    the copy holds is read from the copy alone, even on a day it has none of our titles (its old jobs then close).
+    `boards` are link beginnings ("https://tenant."). Kept in the cache for the day's copy."""
+    generated = made() if generated is None else generated
+    key = hashlib.sha1(json.dumps(sorted(boards)).encode()).hexdigest()[:12]
+    cache = CACHE / "snapshot" / "workday_boards.json"
+    saved = load_json(cache) or {}
+    if generated and saved.get("generated_at") == generated and saved.get("boards") == key:
+        return {tuple(b) for b in saved["present"]}
+    if not boards:
+        return set()
+    con = con or connect()
+    ours = " OR ".join(f"url LIKE '{_sql(b)}%'" for b in boards)
+    links = con.execute(f"SELECT DISTINCT split_part(url, '/', 3), split_part(url, '/', 4), split_part(url, '/', 5) "
+                        f"FROM '{source}' WHERE NOT coalesce(is_stale, false) AND ({ours})").fetchall()
+    present = {b[1:] for host, s4, s5 in links
+               if (b := board_of(f"https://{host}/{s4}/{s5}"))[0] == "workday" and b[2]}
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps({"generated_at": generated, "boards": key, "present": sorted(present)}))
+    return present
+
+
 def fresh(generated: str, today: date | None = None) -> bool:
     try:
         return ((today or date.today()) - date.fromisoformat(generated[:10])).days <= FRESH_DAYS
