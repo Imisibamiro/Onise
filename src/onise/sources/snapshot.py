@@ -79,7 +79,9 @@ def title_pattern() -> str:
     roles = json.loads((CONFIG / "roles.json").read_text())["roles"]
     words = {t for r in roles if r.get("include", True) for t in r["us"] + r.get("licence_titles", [])} | \
         {"nurse", "nursing", "midwife", "carer"}
-    return "(^|[^a-z])(" + "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)) + ")([^a-z]|$)"
+    # longest first, then a-z: the same text in every run, so the day's rows are found in the cache (sorted by length
+    # alone, equal lengths came out in a different order each run and every run read the copy again: ~10 minutes)
+    return "(^|[^a-z])(" + "|".join(re.escape(w) for w in sorted(words, key=lambda w: (-len(w), w))) + ")([^a-z]|$)"
 
 
 def _sql(s: str) -> str:
