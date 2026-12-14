@@ -237,3 +237,14 @@ def test_refusals_with_softeners_and_future_wording():
     for cc, line in (("UK", "Please note that sponsorship is not available for all roles."),
                      ("CA", "Candidates with or without sponsorship needs are welcome to apply to this role.")):
         assert read_sponsorship(line, "Staff Nurse", cc)[0] != "refuses", line
+
+
+def test_the_cache_key_is_the_same_in_every_run():
+    """Python orders sets differently in each process: the title pattern (and so the cache key) must not depend on it."""
+    import os
+    import subprocess
+    import sys
+    code = "from onise.sources import snapshot as s; print(s._checked_hash('us'))"
+    keys = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                           env={**os.environ, "PYTHONHASHSEED": seed}).stdout for seed in ("1", "2", "3")}
+    assert len(keys) == 1

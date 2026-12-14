@@ -167,12 +167,27 @@ def collect_snapshot(cc, country, store, wanted=None):
     boards are read as before."""
     emps = employers_for(cc)
     boards = [f"https://{e['tenant'].lower()}." for e in emps if (e.get("ats") or "").startswith("workday") and e.get("tenant")]
+    t0 = time.monotonic()
     try:
         found, made = snapshot.rows(cc, wanted, boards=boards)
     except Exception as err:
         return [], {snapshot.BOARD: {"ok": False, "jobs": 0, "error": f"{err.__class__.__name__}: {err}"[:200]}}, set()
+    print(f"[{cc}] open job data rows: {len(found):,} in {time.monotonic() - t0:.0f}s", flush=True)
+    t0 = time.monotonic()
     stand_in = snapshot.fresh(made)
     out, covered = [], set()
+    if stand_in:
+        # every Workday board the copy holds, even with none of our titles today: Workday's own sites turn automated
+        # visitors away, so reading them live only kept old jobs (Accredo, GE Aerospace, Moderna... on 11 Dec 2026)
+        try:
+            present = snapshot.boards_present(boards, generated=made)
+        except Exception as err:
+            present = set()
+            print(f"[{cc}] which Workday boards the open job data holds: not read ({err.__class__.__name__})", flush=True)
+        covered |= {e["name"] for e in emps if (e.get("ats") or "").startswith("workday") and e.get("tenant")
+                    and (e["tenant"].lower(), (e.get("site") or "").lower()) in present}
+        print(f"[{cc}] Workday boards the open job data holds: {len(present):,} in {time.monotonic() - t0:.0f}s", flush=True)
+        t0 = time.monotonic()
     for p, emp in snapshot.postings(cc, found, emps):
         if emp and (emp.get("ats") or "").startswith("workday"):
             if not stand_in:
@@ -189,6 +204,7 @@ def collect_snapshot(cc, country, store, wanted=None):
         elif saved.get("text") and not p["text"]:
             p["text"] = saved["text"]
         out.append((jid, p, role, e))
+    print(f"[{cc}] open job data matched to employers and roles in {time.monotonic() - t0:.0f}s", flush=True)
     print(f"[{cc}] open job data of {made[:16] or 'unknown date'}: {len(found):,} postings with one of our titles, "
           f"{len(out):,} kept; stands in for {len(covered):,} Workday boards", flush=True)
     return out, {snapshot.BOARD: {"ok": True, "jobs": len(out), "error": None}}, covered
@@ -395,6 +411,43 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
 
 
 LICENCE_ELSEWHERE = set()   # UK jobs whose same-named register entry is in another town (this run)
+
+
+DECIDE_WORKERS = min(4, os.cpu_count() or 1)
+_DECIDE = {}  # the work shared with the processes decide_all starts (they are forked, so they see it as it is)
+
+
+def _decide_part(lo, hi):
+    w = _DECIDE
+    out = []
+    for job, emp in w["items"][lo:hi]:
+        found = gather_evidence(w["cc"], w["country"], job, emp, w["sponsors"])
+        out.append((found, decide(job, found, w["policy"])))
+    return out
+
+
+def decide_all(cc, country, items, sponsors, policy):
+    """[(evidence, decision)] for each (job, employer), in order. The US list (tens of thousands of jobs) is split
+    across the machine's cores: for the US this step reads only, changing no job and nothing shared, so the answer is
+    the same as one by one (other countries rename employers as they go, and stay one by one). Saves about 5 minutes."""
+    if cc != "us" or DECIDE_WORKERS < 2 or len(items) < 2000:
+        out = []
+        for job, emp in items:
+            found = gather_evidence(cc, country, job, emp, sponsors)
+            out.append((found, decide(job, found, policy)))
+        return out
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    _DECIDE.update(cc=cc, country=country, items=items, sponsors=sponsors, policy=policy)
+    step = -(-len(items) // (DECIDE_WORKERS * 4))
+    starts = list(range(0, len(items), step))
+    try:
+        with ProcessPoolExecutor(DECIDE_WORKERS, mp_context=multiprocessing.get_context("fork")) as pool:
+            parts = list(pool.map(_decide_part, starts, [lo + step for lo in starts]))
+    finally:
+        _DECIDE.clear()
+    return [x for part in parts for x in part]
 
 
 def gather_evidence(cc, country, job, emp, sponsors):
@@ -621,12 +674,9 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     jobs_only, dropped = dedupe([j for j, _ in jobs])
     print(f"[{cc}] copies of the same job removed: {dict(Counter(why for *_, why in dropped))}", flush=True)
     keep = {id(j) for j in jobs_only}
-    results = []
-    for job, emp in jobs:
-        if id(job) not in keep:
-            continue
-        found = gather_evidence(cc, country, job, emp, sponsors)
-        results.append((job, found, decide(job, found, policy)))
+    kept_jobs = [(job, emp) for job, emp in jobs if id(job) in keep]
+    results = [(job, found, decision) for (job, _emp), (found, decision)
+               in zip(kept_jobs, decide_all(cc, country, kept_jobs, sponsors, policy), strict=True)]
     # doctors never mix into the nurse jobs: they have their own gate and files
     doctor_results = [r for r in results if doctors.is_doctor(r[0].role)]
     results = [r for r in results if not doctors.is_doctor(r[0].role)]

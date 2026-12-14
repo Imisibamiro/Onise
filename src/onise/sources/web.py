@@ -158,6 +158,14 @@ def http(url, data=None, headers=None, timeout=30, retries=2):
             _answered(url, False)
             return text
         except Exception as err:
+            if getattr(err, "code", None) == 429 and \
+                    ((getattr(err, "headers", None) or {}).get("cf-mitigated") or "").lower() == "challenge":
+                # Cloudflare's bot challenge (every Workday board since 4 Dec 2026): a bot check, not "slow down".
+                # Waiting it out cost the US run about 8 minutes; leave the site alone for the rest of the run
+                site = _key(url)[0]
+                with _pace_lock:
+                    challenged.setdefault(site, 0)
+                raise SourceError(f"{site} answered with a bot check: left alone for the rest of this run") from err
             if getattr(err, "code", None) == 429:   # the next _pace waits out the pause
                 after = (getattr(err, "headers", None) or {}).get("Retry-After") or ""
                 _answered(url, True, int(after) if after.isdigit() else 0)
