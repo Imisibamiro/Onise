@@ -69,7 +69,7 @@ def _iso(v) -> str:
 def lib(emp, _queries):
     """Raw postings from one board, in the shape every reader returns."""
     from onise.sources.snapshot import title_pattern
-    wanted = re.compile(title_pattern())
+    wanted = re.compile(title_pattern(emp.get("country") or ""))
     s = _scraper(emp["lib"], emp["board"])
     try:
         listed = s.fetch()

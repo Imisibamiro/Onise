@@ -29,6 +29,7 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime
 
+from onise import doctors
 from onise.common import norm_name
 from onise.identity import posting_key, workday_key
 from onise.paths import CACHE, CONFIG, load_json
@@ -73,11 +74,12 @@ def connect():
     return con
 
 
-def title_pattern() -> str:
-    """Titles worth a look: any word or phrase one of our roles is known by (the role check decides afterwards)."""
+def title_pattern(cc: str = "") -> str:
+    """Titles worth a look: any word or phrase one of our roles is known by (the role check decides afterwards).
+    Australia also looks at doctors' titles (onise/doctors.py)."""
     roles = json.loads((CONFIG / "roles.json").read_text())["roles"]
     words = {t for r in roles if r.get("include", True) for t in r["us"] + r.get("licence_titles", [])} | \
-        {"nurse", "nursing", "midwife", "carer"}
+        {"nurse", "nursing", "midwife", "carer"} | (set(doctors.TITLE_WORDS) if cc.lower() == "au" else set())
     return "(^|[^a-z])(" + "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)) + ")([^a-z]|$)"
 
 
@@ -93,7 +95,7 @@ def _iso(v) -> str:
 
 def _checked_hash(cc: str) -> str:
     """Changes when a person checks more names or the titles we look for change, so the day's rows are read again."""
-    return hashlib.sha1(json.dumps([names(cc), title_pattern()], sort_keys=True).encode()).hexdigest()[:12]
+    return hashlib.sha1(json.dumps([names(cc), title_pattern(cc)], sort_keys=True).encode()).hexdigest()[:12]
 
 
 def rows(cc: str, wanted=None, boards=(), con=None, source: str = ALL, generated: str | None = None) -> tuple[list[dict], str]:
@@ -110,7 +112,7 @@ def rows(cc: str, wanted=None, boards=(), con=None, source: str = ALL, generated
             return saved["rows"], generated
     con = con or connect()
     where = (f"country_iso = '{ISO[cc]}' AND NOT coalesce(is_stale, false) "
-             f"AND regexp_matches(lower(title), '{_sql(title_pattern())}')")
+             f"AND regexp_matches(lower(title), '{_sql(title_pattern(cc))}')")
     if cc == "us" and wanted is not None:
         names = sorted({c for (c,) in con.execute(f"SELECT DISTINCT company FROM '{source}' WHERE {where}").fetchall()
                         if c and wanted(c)})

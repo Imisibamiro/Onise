@@ -1,8 +1,8 @@
 {
- "version": "au-2026-12-06.1",
+ "version": "au-2026-12-14.1",
  "country": "AU",
  "country_name": "Australia",
- "about": "Australia: there is no public list of approved sponsors, so a public labour agreement is the licence evidence. Bump the version on change.",
+ "about": "Australia: there is no public list of approved sponsors, so a public labour agreement is the licence evidence. Bump the version on change. Doctors (family Doctor, onise/doctors.py) have their own rule: only the ad itself offering sponsorship counts (owner, 2026-12-14); a labour agreement or employer page never does.",
  "max_age_days": 120,
  "max_age_via": ["snapshot", "search"],
  "open_check": {"board": 3, "inbox": 3, "snapshot": 3, "workday": 16, "search": 5, "search_keep_days": 14},
@@ -13,5 +13,6 @@
  },
  "min_count": {},
  "other_staff_families": [],
- "employer_page_max_age_days": 45
+ "employer_page_max_age_days": 45,
+ "counts_as_by_family": {"Doctor": {"ad_offer": "ad_offer"}}
 }

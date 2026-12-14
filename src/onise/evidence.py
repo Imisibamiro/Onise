@@ -19,12 +19,16 @@ def _s(n, word):
     return f"{n:,} {word}{'' if n == 1 else 's'}"
 
 
-def from_ad(text: str, title: str, country: str, url: str = "", checked: str = "") -> list[Evidence]:
-    stance, said = read_sponsorship(text, title, country)
+def from_ad(text: str, title: str, country: str, url: str = "", checked: str = "", doctor: bool = False) -> list[Evidence]:
+    """doctor: an Australian doctor's ad, read under the doctors' rule (sponsorship.OFFER_DOCTOR_AU)."""
+    stance, said = read_sponsorship(text, title, country, doctor=doctor)
     if stance == "refuses":
         return [Evidence("ad_refusal", f'The ad says: "{said}"', "ad", quote=said, url=url, checked=checked)]
     if stance == "offers":
         return [Evidence("ad_offer", f'The ad says: "{said}"', "ad", quote=said, url=url, checked=checked)]
+    if stance == "welcomes" and doctor:
+        return [Evidence("note", f'The ad welcomes doctors from abroad but doesn\'t offer sponsorship: "{said}"', "ad", quote=said,
+                         url=url, checked=checked)]
     if stance == "welcomes":
         return [Evidence("note", f'The ad welcomes overseas nurses but doesn\'t mention a visa: "{said}"', "ad", quote=said, url=url,
                          checked=checked)]

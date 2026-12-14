@@ -236,7 +236,8 @@ def wa_jobs(emp, _queries):
     from onise.sources.snapshot import title_pattern
     rules, delay, _maps = _robots(WA)
     set_gap(WA, max(float(delay or 0), float(emp.get("gap", 5))))
-    wanted = re.compile(title_pattern())
+    from onise import doctors
+    wanted = re.compile(title_pattern())   # nurses' titles; doctors' titles are checked one by one (doctors.match)
     try:
         sitemap = http(WA + "/sitemap.xml")
     except Exception as err:  # noqa: BLE001
@@ -247,8 +248,9 @@ def wa_jobs(emp, _queries):
         path = urllib.parse.urlsplit(url).path
         if not path.startswith("/jobs/") or not robots_allows(path, rules):
             continue
-        if not wanted.search(path.rsplit("/", 1)[-1].replace("-", " ").lower()):
-            continue   # the address starts with the title: only our roles' ads are opened
+        slug = path.rsplit("/", 1)[-1].replace("-", " ").lower()
+        if not wanted.search(slug) and not doctors.match(slug):
+            continue   # the address starts with the title: only our roles' ads (nurses and doctors) are opened
         if len(out) >= WA_MAX:
             break
         try:

@@ -385,6 +385,84 @@
    }
   },
   {
+   "name": "Australia doctor ad offers Skills in Demand sponsorship",
+   "country": "AU",
+   "title": "Senior Registrar - Anaesthetics",
+   "text": "Join our anaesthetics department in a tertiary hospital. Skills in Demand (482) visa sponsorship is available for the successful candidate.",
+   "expect": {
+    "listed": true,
+    "basis": "ad_offer",
+    "label": "Ad offers sponsorship",
+    "family": "Doctor"
+   }
+  },
+  {
+   "name": "Australia doctor ad only welcomes IMGs (AMC, Area of Need, labour agreement don't count)",
+   "country": "AU",
+   "title": "Career Medical Officer - Emergency",
+   "text": "International medical graduates with an AMC certificate are welcome to apply. This position has Area of Need status. We hold a labour agreement with the Department of Home Affairs.",
+   "expect": {
+    "listed": false,
+    "rule": "no_basis",
+    "family": "Doctor"
+   }
+  },
+  {
+   "name": "Australia doctor: a labour agreement on record and an employer page don't count",
+   "country": "AU",
+   "title": "Resident Medical Officer (PGY2+)",
+   "text": "Rotations across medicine, surgery and emergency.",
+   "employer_page": {
+    "url": "https://example.org/international",
+    "quote": "We support visa sponsorship nominations (subclass 482) for overseas-trained doctors.",
+    "checked": "2026-11-20"
+   },
+   "extra_evidence": [
+    {
+     "kind": "licence",
+     "summary": "Has a labour agreement with the Department of Home Affairs",
+     "source": "Department of Home Affairs labour agreements"
+    }
+   ],
+   "expect": {
+    "listed": false,
+    "rule": "no_basis",
+    "family": "Doctor"
+   }
+  },
+  {
+   "name": "Australia doctor ad that offers and also refuses: the refusal wins",
+   "country": "AU",
+   "title": "Staff Specialist Psychiatrist",
+   "text": "Visa sponsorship is available for the right candidate. Applicants must have full Australian working rights, as we are unable to offer 482 visa sponsorship for this position.",
+   "expect": {
+    "listed": false,
+    "rule": "ad_refuses",
+    "family": "Doctor"
+   }
+  },
+  {
+   "name": "Australia Clinical Nurse Consultant is a nurse, not a doctor",
+   "country": "AU",
+   "title": "Clinical Nurse Consultant - Diabetes",
+   "text": "482 visa sponsorship is available for suitable candidates.",
+   "expect": {
+    "listed": true,
+    "basis": "ad_offer",
+    "family": "Nursing"
+   }
+  },
+  {
+   "name": "Australia intern (PGY1) is not a doctor job we list",
+   "country": "AU",
+   "title": "2027 Intern (PGY1)",
+   "text": "482 visa sponsorship is available.",
+   "expect": {
+    "listed": false,
+    "rule": "not_our_role"
+   }
+  },
+  {
    "name": "US nurse practitioner, H-1Bs for other staff count",
    "country": "US",
    "title": "Nurse Practitioner",

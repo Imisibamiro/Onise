@@ -49,6 +49,38 @@ OFFER_LOCAL = {
                      r"skills in demand (visa|sponsor)|labour agreement|\bdama\b", re.I),
 }
 
+# Australian doctors (owner's rule, 2026-12-14): only the ad itself offering sponsorship counts, e.g. "482 / Skills in
+# Demand visa sponsorship available", "we will sponsor a 186", "sponsorship is available". Not an offer: "IMGs welcome",
+# "AMC eligible", "Area of Need" on its own, "we hold a labour agreement" or "DAMA", or a 482 visa named without an
+# offer ("482 visa holders welcome to apply").
+_AU_VISA = r"(\b(482|186|187|494)\b|skills in demand|\btss\b|temporary skill shortage|employer[- ]sponsored|employer nomination)"
+OFFER_DOCTOR_AU = re.compile(_OFFER_ANY + r"|(sponsor\w*|offer\w*|provid\w*|support\w*|assist\w*)[^.\n]{0,40}" + _AU_VISA +
+                             r"|" + _AU_VISA + r"[^.\n]{0,30}(visa )?(sponsorship|sponsor\w*)|"
+                             # "Visa sponsorship and relocation assistance are available", "we may be able to offer assistance
+                             # with visa sponsorship"
+                             r"\bsponsorship\b[^.\n]{0,40}\b(is|are|will be|may be|can be) (available|offered|provided)\b|"
+                             r"\b(offer|provide)\w*\b[^.\n]{0,40}\b(visa |immigration )?sponsorship\b", re.I)
+# A list item that is only "Visa sponsorship" (or "482 visa sponsorship", "Visa sponsorship and relocation support") counts
+# as an offer when it sits under a heading about what the job offers ("What's on Offer for You?", "Benefits")
+OFFER_ITEM = re.compile(r"^[^a-z0-9]*((482|186|494|skills in demand|full|visa|immigration|and|or|/|\(|\)|\s)+)?sponsorship\b"
+                        r"[^.\n]{0,60}$", re.I)
+OFFER_HEADING = re.compile(r"what('s| is)? on offer|we offer|on offer|benefits|the package|package includes|why (join|work)|"
+                           r"what you('ll| will) (get|receive)|in return|perks|we provide|what we provide", re.I)
+NOT_AN_ITEM = re.compile(r"\brequir\w*|\bmust\b|\bno\b|\bnot\b|\bwithout\b|\bunable\b", re.I)
+
+
+def _offer_item(text):
+    """The first list item offering sponsorship under a heading about what the job offers, or ""."""
+    lines = [ln.strip() for ln in (text or "").split("\n") if ln.strip()]
+    for i, ln in enumerate(lines):
+        if OFFER_ITEM.search(ln) and not NOT_AN_ITEM.search(ln) and any(OFFER_HEADING.search(h) for h in lines[max(0, i - 12):i]):
+            return _clean(ln)
+    return ""
+WELCOME_DOCTOR_AU = re.compile(r"\bimgs?\b|international(ly)? (medical graduates?|trained|qualified)|overseas[- ](trained|qualified)|"
+                               r"\bsimgs?\b|\bamc\b|area of need|labour agreement|\bdama\b|specialist pathway|competent authority|"
+                               r"expedited (specialist )?pathway|(open to|welcome)[^.\n]{0,40}(overseas|international)", re.I)
+
+
 # Refusals in any country: "the Trust is unable to offer Skilled Worker visa sponsorship for this post", "ellenor is not
 # currently offering sponsorship", "NO Certificate of sponsorship available", "This role does not meet the eligibility
 # criteria for a Skilled Worker visa", "not suitable for applicants who are required to undertake the OSCE"
@@ -135,9 +167,15 @@ def _refuses(cc, sentence):
     return bool(rules.NEG.search(sentence) or NEG_LOCAL[cc].search(sentence)) and not HEDGE.search(sentence)
 
 
-def read_sponsorship(text, title="", country="US"):
+def read_sponsorship(text, title="", country="US", doctor=False):
+    """doctor: an Australian doctor's ad, read under the doctors' rule (OFFER_DOCTOR_AU); refusals are the same."""
     cc = country.lower()
-    rights = next((_clean(s) for s in _sentences(f"{title or ''}\n{text or ''}") if _needs_rights(s)), "")
+    doctor = doctor and cc == "au"
+    offer, welcome = (OFFER_DOCTOR_AU, WELCOME_DOCTOR_AU) if doctor else (OFFER_LOCAL.get(cc), POS.get(cc))
+    # (a doctor's ad that asks for work rights and offers sponsorship in the same sentence doesn't refuse: "unrestricted
+    # right to work in Australia (visa sponsorship available for suitable SIMG candidates)")
+    rights = next((_clean(s) for s in _sentences(f"{title or ''}\n{text or ''}") if _needs_rights(s)
+                   and not (doctor and cc == "au" and OFFER_DOCTOR_AU.search(s) and not NOT_AN_OFFER.search(s))), "")
     if cc == "us":
         stance, said = rules.read_sponsorship(text, title)
         if stance != "refuses" and rights:
@@ -159,10 +197,12 @@ def read_sponsorship(text, title="", country="US"):
             continue  # a heading or a list item, not a statement
         if cc == "ca" and LMIA_POSTING.search(s):
             return "offers", _clean(s)
-        if OFFER_LOCAL[cc].search(s) and not NOT_AN_OFFER.search(s) and not HEDGE.search(s):
+        if offer.search(s) and not NOT_AN_OFFER.search(s) and not HEDGE.search(s):
             return "offers", _clean(s)
-        if not welcomes and POS[cc].search(s):
+        if not welcomes and welcome.search(s):
             welcomes = _clean(s)
+    if doctor and (item := _offer_item(text)):
+        return "offers", item
     if welcomes:
         return "welcomes", welcomes
     return ("unclear", "") if rules.MENTIONS_SPONSOR.search(f"{title}\n{text}") else ("none", "")

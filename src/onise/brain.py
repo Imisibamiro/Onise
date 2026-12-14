@@ -86,7 +86,9 @@ def _label(basis, job):
 
 def usable(ev: Evidence, job: Job, policy: dict, today: date):
     """(basis, None) when this evidence can support listing the job, else (None, why not) or (None, None) to ignore."""
-    basis = policy["counts_as"].get(ev.kind)
+    # a family with its own rule (Australian doctors: only the ad's own offer counts) replaces the country's list
+    counts = policy.get("counts_as_by_family", {}).get((job.role or {}).get("family"), policy["counts_as"])
+    basis = counts.get(ev.kind)
     if not basis:
         return None, None  # notes, and kinds this country doesn't use
     if ev.kind == "ad_offer" and not quote_is_in(ev.quote, job.title, job.text):

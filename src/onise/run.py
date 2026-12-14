@@ -39,6 +39,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from datetime import date, datetime, timezone
 
+from onise import doctors
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.countries import LOCAL_EMPLOYER, Country, licence_is_here, town_case
@@ -388,7 +389,7 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
                location=loc, city=city, region=region, role=role, posted=p.get("posted", "") or "", in_country=in_country,
                text=text, src=src,
                facts=contacts(text, cc, book.get(emp.get("name") or p.get("company", "")) if book else None)
-               | {"band": band(p["title"], text, cc), "closes": closing(text, p.get("posted", ""))}
+               | {"band": None if doctors.is_doctor(role) else band(p["title"], text, cc), "closes": closing(text, p.get("posted", ""))}
                | ({"licence": nurse_licence(text, cc)} if (role or {}).get("needs_licence") else {}), board=emp.get("board", ""),
                confirmed=p.get("confirmed") or date.today().isoformat(), via=p.get("via", "board"), found=p.get("found", ""))
 
@@ -397,7 +398,8 @@ LICENCE_ELSEWHERE = set()   # UK jobs whose same-named register entry is in anot
 
 
 def gather_evidence(cc, country, job, emp, sponsors):
-    found = ev.from_ad(job.text, job.title, job.country, url=job.url, checked=date.today().isoformat())
+    found = ev.from_ad(job.text, job.title, job.country, url=job.url, checked=date.today().isoformat(),
+                       doctor=doctors.is_doctor(job.role))
     if not job.role:
         return found
     if cc == "us":
@@ -477,6 +479,7 @@ def job_out(job, found, d, first_seen, repeats=()):
             "employer": job.employer, "url": job.url,
             "location": job.location, "city": job.city, "region": job.region,
             "role": (job.role or {}).get("label", ""), "family": (job.role or {}).get("family", ""),
+            **({"grade": job.role["grade"]} if doctors.is_doctor(job.role) else {}),
             "posted": job.posted, "src": job.src, "basis": d.basis, "label": d.label, "reason": d.reason,
             "evidence": [{k: v for k, v in asdict(e).items() if v not in ("", 0)} | {"id": e.id, "used": e.id in ids}
                          for e in found],
@@ -502,6 +505,8 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     out_dir = DATA / "out" / cc
     prev_run = load_json(out_dir / "run.json") or {}
     prev_jobs = {j["id"]: j for j in (load_json(out_dir / "jobs.json") or {}).get("jobs", [])}
+    # Australian doctors are written to their own file (write_doctors); both lists give first-seen days and carried jobs
+    prev_all = prev_jobs | {j["id"]: j for j in (load_json(out_dir / "doctors.json") or {}).get("jobs", [])}
     store = AdStore(cc)
     sponsors = places = None
     if cc == "us":
@@ -552,14 +557,14 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
         jobs.append((build(cc, country, jid, p, role, emp, src, places, book), emp))
 
     for job, _emp in jobs:
-        job.first_seen = (prev_jobs.get(job.id) or {}).get("first_seen", "")
+        job.first_seen = (prev_all.get(job.id) or {}).get("first_seen", "")
 
     # keep last good: a board that failed this run keeps its previously listed jobs, and a job-search ad the searches
     # didn't show today is kept for a while (see brain.not_seen); each keeps the day it was last seen open
     seen = {j.id for j, _ in jobs}
     failed = {name for name, h in health.items() if not h["ok"]}
     carried, searched = 0, []
-    for old in prev_jobs.values():
+    for old in prev_all.values():
         from_search = old.get("src") == "search"
         if old["id"] in seen or (not from_search and (old.get("board") or old["employer"]) not in failed):
             continue
@@ -572,7 +577,8 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
                   location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,
                   posted=old.get("posted", ""), text=text, src=old.get("src", "employer"),
                   facts=contacts(text, cc, book.get(old["employer"]))
-                  | {"band": band(old["title"], text, cc), "closes": closing(text, old.get("posted", ""))}
+                  | {"band": None if doctors.is_doctor(role) else band(old["title"], text, cc),
+                     "closes": closing(text, old.get("posted", ""))}
                   | ({"licence": nurse_licence(text, cc)} if (role or {}).get("needs_licence") else {}),
                   board=old.get("board", ""), confirmed=old.get("confirmed") or old.get("last_seen", "")[:10],
                   first_seen=old.get("first_seen", ""),
@@ -621,6 +627,11 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
             continue
         found = gather_evidence(cc, country, job, emp, sponsors)
         results.append((job, found, decide(job, found, policy)))
+    # doctors never mix into the nurse jobs: they have their own gate and files
+    doctor_results = [r for r in results if doctors.is_doctor(r[0].role)]
+    results = [r for r in results if not doctors.is_doctor(r[0].role)]
+    if doctor_results or (out_dir / "doctors.json").exists():
+        write_doctors(cc, out_dir, doctor_results, policy, prev_all, accept)
 
     counts = {name: h["jobs"] for name, h in health.items()}
     gate = check(results, prev_run.get("gate", {}).get("stats"), counts, policy.get("gate"), accept, policy)
@@ -757,6 +768,59 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     (out_dir / "blocked.json").unlink(missing_ok=True)
     if places:
         places.save()
+    return 0
+
+
+def write_doctors(cc, out_dir, results, policy, prev_all, accept=False):
+    """Australian doctors' jobs (onise/doctors.py), judged by the same brain under the doctors' rule (policy
+    "counts_as_by_family"), checked by the same gate against their own last run, and written to their own files:
+      doctors.json          the listed doctor jobs (each with its grade)
+      doctor_ads/<id>.json  their ad texts (private results repository only)
+      doctor_decisions.csv  every doctor job seen, listed or not, with the rule and reason (the owner's table)
+      doctors_run.json      counts and the gate result
+    If their gate blocks, the last good doctors.json stays and the reasons go to doctors_blocked.json; the nurse
+    run goes on either way."""
+    prev_run = load_json(out_dir / "doctors_run.json") or {}
+    gate = check(results, prev_run.get("gate", {}).get("stats"), None, policy.get("gate"), accept, policy)
+    summary = {"country": cc.upper(), "family": doctors.FAMILY, "generated_at": now(), "policy": policy["version"],
+               "accepted_by_hand": accept,
+               "gate": {"passed": gate.passed, "problems": gate.problems[:50], "warnings": gate.warnings, "stats": gate.stats}}
+    # counts and rule names only: the run log is public
+    print(f"[{cc}] doctors: listed {gate.stats['listed']:,} of {gate.stats['jobs_seen']:,}; "
+          f"by grade: {dict(Counter(j.role['grade'] for j, _f, d in results if d.listed))}"
+          f"\n  doctors not listed: {gate.stats['not_listed']}"
+          f"\n  doctors gate: {'PASSED' if gate.passed else 'BLOCKED'}; rules broken: {dict(Counter(p[0] for p in gate.problems))}; "
+          f"run checks: {len(gate.warnings)}", flush=True)
+    if not gate.passed:
+        save_json(out_dir / "doctors_blocked.json", summary)
+        return 1
+    shown, more = group_repeats(results)
+    listed = [job_out(j, f, d, min((s for s in ((prev_all.get(x.id) or {}).get("first_seen") for x in (j, *more.get(j.id, ())))
+                                           if s), default=None), more.get(j.id, ()))
+              for j, f, d in shown if d.listed]
+    save_json(out_dir / "doctors.json", {"country": cc.upper(), "family": doctors.FAMILY, "generated_at": now(),
+                                          "policy": policy["version"], "jobs": listed})
+    ads = out_dir / "doctor_ads"
+    ads.mkdir(parents=True, exist_ok=True)
+    listed_ids = {j["id"] for j in listed}
+    for old in ads.glob("*.json"):
+        if old.stem not in listed_ids:
+            old.unlink()
+    for j, _f, _d in shown:
+        if j.id in listed_ids and j.text:
+            save_json(ads / f"{j.id}.json", {"id": j.id, "description": j.text})
+    with open(out_dir / "doctor_decisions.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["listed", "grade", "label", "rule", "reason", "employer", "title", "location", "region", "source", "url",
+                    "evidence", "ignored evidence", "id"])
+        repeat_of = {r.id: k for k, rs in more.items() for r in rs}
+        for j, found, d in sorted(results, key=lambda r: (not r[2].listed, r[2].rule, r[0].employer)):
+            yes = f"yes, as another opening of {repeat_of[j.id]}" if j.id in repeat_of else "yes"
+            w.writerow([yes if d.listed else "no", j.role.get("grade", ""), d.label, d.rule, d.reason, j.employer, j.title,
+                        j.location, j.region, j.src, j.url, " | ".join(e.summary for e in found if e.id in d.evidence_ids),
+                        " | ".join(d.problems), j.id])
+    save_json(out_dir / "doctors_run.json", summary | {"repeats_grouped": len(repeat_of)})
+    (out_dir / "doctors_blocked.json").unlink(missing_ok=True)
     return 0
 
 
