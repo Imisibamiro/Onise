@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from onise import doctors
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.record import Evidence, Job
@@ -17,11 +18,12 @@ ROLES = Roles()
 
 
 def build(c):
-    role = ROLES.match(c["title"])
+    # Australia: a doctor's title gets the doctor role first, as Country("au").match does
+    role = (doctors.match(c["title"]) if c["country"] == "AU" else None) or ROLES.match(c["title"])
     job = Job(id=c["name"], country=c["country"], title=c["title"], employer="", url=c.get("url", "https://example.org/job"),
               role=role, posted=c.get("posted", "2026-11-25"), in_country=c.get("in_country", True), text=c["text"],
               via=c.get("via", "board"))
-    found = ev.from_ad(job.text, job.title, job.country)
+    found = ev.from_ad(job.text, job.title, job.country, doctor=doctors.is_doctor(role))
     if role and "us_counts" in c:
         found += ev.us_records(c["us_counts"], role)
     found += ev.uk_licence(c.get("uk_register")) + ev.ca_lmia(c.get("ca_lmia"))
@@ -40,6 +42,8 @@ def test_decision(c):
     for key in ("basis", "label", "rule"):
         if key in want:
             assert getattr(d, key) == want[key], d
+    if "family" in want:
+        assert (job.role or {}).get("family") == want["family"], job.role
     if "problems" in want:
         assert len(d.problems) == want["problems"], d.problems
     if d.listed:

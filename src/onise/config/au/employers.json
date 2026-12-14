@@ -81,7 +81,13 @@
    "gap": 1,
    "queries": [
     "nurse",
-    "midwife"
+    "midwife",
+    "medical officer",
+    "registrar",
+    "specialist",
+    "psychiatrist",
+    "fellow",
+    "doctor"
    ],
    "note": "The Queensland government's job board (smartjobs.qld.gov.au), where Queensland Health posts its ads. Each ad's organisation (\"..., Queensland Health\") is matched on Queensland Health's pattern; other organisations get no basis from it."
   },

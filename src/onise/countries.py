@@ -8,6 +8,7 @@ Everything else (the ad reader, evidence, the brain, the gate) is shared. Countr
 import html
 import re
 
+from onise import doctors
 from onise.paths import CONFIG, load_json
 from onise.registers import ca_lmia, uk_register
 from onise.roles import Roles
@@ -184,6 +185,10 @@ class Country:
     def match(self, title, region=""):
         if self.cc == "us":
             return self.roles.match(title)
+        if self.cc == "au":   # Australian doctors (onise/doctors.py): their own family, judged and written apart
+            doctor = doctors.match(title)
+            if doctor:
+                return doctor
         t = title.lower()
         if NOT_NURSING.search(t) or EXCLUDE_TITLE.search(t):
             return None

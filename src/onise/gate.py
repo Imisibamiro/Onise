@@ -23,6 +23,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date
 
+from onise import doctors
 from onise.brain import not_seen
 from onise.facts import closing
 from onise.identity import posting_key, same_ad
@@ -113,7 +114,7 @@ def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]], poli
     for job, evidence, d in results:
         if not d.listed:
             continue
-        stance, said = read_sponsorship(job.text, job.title, job.country)
+        stance, said = read_sponsorship(job.text, job.title, job.country, doctor=doctors.is_doctor(job.role))
         if stance == "refuses":
             problems.append(("ad refuses sponsorship", job.id, said))
         for e in evidence:
