@@ -1041,33 +1041,6 @@
    ]
   },
   {
-   "name": "Accredo (Cigna)",
-   "kind": "Private company",
-   "ats": "workday",
-   "tenant": "cigna",
-   "wd": "wd5",
-   "site": "cignacareers",
-   "match": [
-    "CIGNA",
-    "EVERNORTH",
-    "ACCREDO"
-   ],
-   "capExempt": false,
-   "nurseProgram": false,
-   "queries": [
-    "registered nurse",
-    "nurse",
-    "infusion",
-    "dialysis",
-    "case manager",
-    "travel",
-    "immuniz",
-    "vaccin",
-    "infection prevention"
-   ],
-   "color": null
-  },
-  {
    "name": "Elevance Health",
    "kind": "Private company",
    "ats": "careers_site",
