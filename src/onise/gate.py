@@ -11,7 +11,9 @@ It re-checks the finished run independently of the brain, so a bug there can't p
   Run checks against the last published run (a big change blocks unless accepted by hand):
     - the number of listed jobs can't fall by more than max_drop
     - the share of each basis can't move by more than max_shift
-    - a source that returned jobs last time can't return none (reported, never silently treated as "no jobs")
+    - a source that returned jobs last time can't return none (reported, never silently treated as "no jobs");
+      a small source (under min(small_source_jobs, small_source_share of last run's listed jobs)) is noted in
+      stats["small_sources_gone"] instead of blocking, so one small employer can't hold back a whole country
     - at most max_unseen_share of listed jobs from boards read in full every day last seen open over 2 days ago
       (Workday boards are read in full about weekly, and job-search ads have their own limit)
 If the gate fails, nothing is published and the site keeps the last good data.
@@ -30,7 +32,8 @@ from onise.identity import posting_key, same_ad
 from onise.record import Decision, Evidence, Job, quote_is_in
 from onise.sponsorship import read_sponsorship
 
-DEFAULTS = {"max_drop": 0.25, "max_shift": 0.10, "max_unseen_share": 0.15}
+DEFAULTS = {"max_drop": 0.25, "max_shift": 0.10, "max_unseen_share": 0.15,
+            "small_source_jobs": 500, "small_source_share": 0.05}
 UNSEEN_DAYS = 2
 
 
@@ -190,6 +193,10 @@ def check(results: list[tuple[Job, list[Evidence], Decision]], previous: dict | 
                     # it failed today, but its jobs from a read in the last few days were carried forward: noted, not
                     # blocked; once its last good read is older than that, it blocks again
                     stats.setdefault("failed_sources_kept", {})[src] = seen
+                elif n < min(lim["small_source_jobs"], lim["small_source_share"] * before):
+                    # a small employer went to zero (owner, 2026-12-18: Accredo's 49 jobs held back the whole US
+                    # list): noted, not blocked; the max_drop check still catches many small sources failing at once
+                    stats.setdefault("small_sources_gone", {})[src] = n
                 else:
                     warnings.append(f"source {src} returned no jobs (it returned {n:,} last time)")
     passed = not problems and (accept or not warnings)

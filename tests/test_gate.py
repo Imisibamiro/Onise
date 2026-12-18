@@ -88,3 +88,13 @@ def test_a_failed_board_whose_last_good_read_is_old_still_blocks():
         j.board, j.confirmed = "Demo Jobs", "2026-11-28"
     r = check(run(kept), prev, source_counts={"Demo Jobs": 0}, today=TODAY)
     assert not r.passed and any("Demo Jobs returned no jobs" in w for w in r.warnings)
+
+
+def test_a_small_source_gone_is_noted_not_blocked():
+    # threshold = min(small_source_jobs, small_source_share * last listed) = min(500, 1.0 * 2) = 2
+    prev = {"listed": 2, "by_basis": {"licensed": 2}, "sources": {"Demo Jobs": 2, "Tiny Clinic": 1}}
+    results = run([job(1), job(2, title="Theatre Nurse")])
+    r = check(results, prev, {"Demo Jobs": 2, "Tiny Clinic": 0}, limits={"small_source_share": 1.0}, today=TODAY)
+    assert r.passed and r.stats["small_sources_gone"] == {"Tiny Clinic": 1}
+    r = check(results, prev, {"Demo Jobs": 0, "Tiny Clinic": 2}, limits={"small_source_share": 1.0}, today=TODAY)
+    assert not r.passed and any("Demo Jobs returned no jobs" in w for w in r.warnings)
