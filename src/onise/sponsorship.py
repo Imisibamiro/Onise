@@ -33,7 +33,7 @@ POS = {
 # issue a CoS where these are met") is not an offer.
 _OFFER_ANY = (r"(visa |immigration )?sponsorship (is |may be |will be |can be )?(available|offered|provided|considered)|"
               r"\b(will|can|may) (be able to )?(sponsor|offer sponsorship|provide sponsorship)|"
-              r"\b(eligible|considered) for (visa |skilled worker |ukvi |immigration )?sponsorship|sponsorship opportunit|"
+              r"\b(eligible|eligibility|considered) for (an? )?((employer[- ]nominated|employer[- ]sponsored|skilled worker|visa|ukvi|immigration) )*sponsorship|sponsorship opportunit|"
               # "Visa sponsorship and relocation assistance available for the right candidates" (Calvary), "Sponsorship
               # and relocation package available" (BaptistCare): sponsorship and another benefit, then "available"
               r"\bsponsorship( and| &| plus|,)[^.\n]{0,35}?\b(is |are |will be |may be |can be )?(available|offered|provided)\b|"
@@ -55,7 +55,9 @@ OFFER_LOCAL = {
                      r"\b(we|the trust|the board|the organisation) (can |will |may )?(offer|provide|issue)[^.\n]{0,30}"
                      r"(sponsorship|certificate of sponsorship|\bcos\b)", re.I),
     "ca": re.compile(_OFFER_ANY + r"|\blmia\b[^.\n]{0,25}(approved|available|support|supported|provided)|"
-                     r"(support|assist\w*|help|sponsor\w*|obtain\w*|appl\w* for|process\w*)[^.\n]{0,30}(work permit|\blmia\b)", re.I),
+                     r"(support|assist\w*|help|sponsor\w*|obtain\w*|appl\w* for|process\w*)[^.\n]{0,30}(work permit|\blmia\b)|"
+                     # "Shannex provides relocation support and immigration assistance for qualified candidates"
+                     r"\b(provid\w*|offer\w*)\b[^.\n]{0,50}immigration (support|assistance)", re.I),
     "au": re.compile(_OFFER_ANY + r"|\b(482|186|494)\b[^.\n]{0,25}(visa|sponsor)|visa[^.\n]{0,25}\b(482|186|494)\b|"
                      r"skills in demand (visa|sponsor)|labour agreement|\bdama\b", re.I),
 }

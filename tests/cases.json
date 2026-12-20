@@ -425,6 +425,26 @@
    "country": "AU",
    "text": "Visa sponsorship is not available for this position.",
    "expect": "refuses"
+  },
+  {
+   "country": "CA",
+   "text": "Shannex provides relocation support and immigration assistance for qualified candidates who meet program requirements.",
+   "expect": "offers"
+  },
+  {
+   "country": "AU",
+   "text": "Suitably qualified candidates eligible for employer-nominated sponsorship (ANZSCO 252411)",
+   "expect": "offers"
+  },
+  {
+   "country": "UK",
+   "text": "Potential eligibility for Skilled Worker Visa sponsorship (subject to meeting immigration criteria)",
+   "expect": "offers"
+  },
+  {
+   "country": "UK",
+   "text": "This role may not be eligible for sponsorship under the Skilled Worker route.",
+   "expect": "no offer"
   }
  ],
  "employer_filings": [
