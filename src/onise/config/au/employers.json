@@ -103,7 +103,6 @@
   {
    "name": "Careers.vic",
    "kind": "State job board",
-   "ats": "vic_careers",
    "multi": true,
    "careers": "https://www.careers.vic.gov.au",
    "gap": 1,
@@ -124,7 +123,8 @@
     "Albury Wodonga Health",
     "Monash Health"
    ],
-   "note": "The Victorian Government's job board (careers.vic.gov.au), where Victoria's public health services post their ads beside the other agencies. Read: the Medicine, nursing and midwifery occupation plus the search terms. Each ad's employer is its organisation line; employers in 'skip' are read from their own careers sites instead. Added 2026-12-20."
+   "note": "The Victorian Government's job board (careers.vic.gov.au), where Victoria's public health services post their ads beside the other agencies. Read: the Medicine, nursing and midwifery occupation plus the search terms. Each ad's employer is its organisation line; employers in 'skip' are read from their own careers sites instead. Added 2026-12-20.",
+   "off": "Not read since 2026-12-20: careers.vic.gov.au answers GitHub's servers with HTTP 403 (it reads fine from a home connection). The reader (ats vic_careers) is kept for a runner elsewhere; put \"ats\": \"vic_careers\" back to read it here."
   },
   {
    "name": "NT Government Jobs",

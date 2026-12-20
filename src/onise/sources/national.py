@@ -300,7 +300,7 @@ def qld_detail(url):
 
 def qld_smartjobs(emp, queries):
     set_gap("https://smartjobs.qld.gov.au/", float(emp.get("gap", 1)))
-    tally, seen, out = _Tally("Queensland SmartJobs result pages"), set(), []
+    tally, seen, out, cut_short = _Tally("Queensland SmartJobs result pages"), set(), [], []
     for q in emp.get("queries") or queries:
         pg = 0
         while pg < QLD_MAX:
@@ -309,6 +309,7 @@ def qld_smartjobs(emp, queries):
                 tally.ok()
             except Exception as err:  # noqa: BLE001
                 tally.failed(err)
+                cut_short.append(q)
                 break
             results = page.partition('class="search-results jobs">')[2].partition("</ol>")[0]
             rows = re.split(r"<li>\s*<h3>", results)[1:]   # one result each
@@ -337,6 +338,11 @@ def qld_smartjobs(emp, queries):
     tally.check()
     if not out:
         raise SourceError(f"Queensland SmartJobs: no ads ({tally.bad} failed requests)")
+    if cut_short:
+        # a search that stopped part way would drop every job after the failed page (222 listings on 20 Dec 2026):
+        # the board counts as failed instead, so it is asked once more and, failing that, its last good list is kept
+        raise SourceError(f"Queensland SmartJobs: {len(cut_short)} of the searches stopped part way "
+                          f"(last: {tally.last}); the list would be incomplete")
     return out
 
 

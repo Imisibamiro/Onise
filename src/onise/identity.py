@@ -39,8 +39,11 @@ def posting_key(url: str) -> str:
         return f"greenhouse:{query['gh_jid'][0]}"
     if "JobId" in query and path.lower().endswith("/job/jobdetail"):   # Jobtrain sites (NHS Scotland)
         return f"jobtrain:{host}:{query['JobId'][0]}"
-    if "in_jnCounter" in query and path.lower().endswith(".viewfullsingle"):   # Queensland SmartJobs
-        return f"smartjobs:{host}:{query['in_jnCounter'][0]}"
+    lower = {k.lower(): v for k, v in query.items()}   # job sites' copies (Indeed) may spell the names in lower case
+    if "in_jncounter" in lower and path.lower().endswith(".viewfullsingle"):   # Queensland SmartJobs
+        return f"smartjobs:{host}:{lower['in_jncounter'][0]}"
+    if "rtfid" in lower and host == "jobs.nt.gov.au":   # NT Government jobs: /Home/JobDetails?rtfId=<number>
+        return f"ntjobs:{lower['rtfid'][0]}"
     if "career_job_req_id" in query:
         return f"successfactors:{host}:{query['career_job_req_id'][0]}"
     for test, pattern, prefix, keep_host in _NUMBERED:

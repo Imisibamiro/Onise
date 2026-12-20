@@ -49,3 +49,9 @@ def test_a_nurse_or_midwife_title_is_a_nurses_job_and_a_midwife_only_title_is_no
     assert au.match("Clinical Nurse/Midwife - Remote Practice Program", "NT")
     assert au.match("Nurse or Midwife Educator", "NT")
     assert au.match("Registered Midwife", "NT") is None
+
+
+def test_each_nt_vacancy_is_its_own_posting():
+    from onise.identity import posting_key
+    a = posting_key("https://jobs.nt.gov.au/Home/JobDetails?rtfId=305334")
+    assert a == "ntjobs:305334" and a != posting_key("https://jobs.nt.gov.au/Home/JobDetails?rtfId=307665")

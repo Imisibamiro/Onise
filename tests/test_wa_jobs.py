@@ -152,3 +152,25 @@ def test_smartjobs_leaves_out_withdrawn_positions(monkeypatch):
     monkeypatch.setattr(national, "http", lambda url, **kw: results(rows, 2))
     monkeypatch.setattr(national, "set_gap", lambda *a: None)
     assert [j["title"] for j in national.qld_smartjobs({"queries": ["nurse"]}, [])] == ["Clinical Nurse"]
+
+
+def test_smartjobs_copies_spelt_in_lower_case_keep_their_posting_number():
+    low = "https://smartjobs.qld.gov.au/jobtools/jncustomsearch.viewFullSingle?in_organid=14904&in_jncounter=223225501&in_site=Indeed"
+    assert posting_key(low) == "smartjobs:smartjobs.qld.gov.au:223225501"
+    assert posting_key(low) != posting_key(low.replace("223225501", "223225531"))
+
+
+def test_a_smartjobs_search_that_stops_part_way_fails_the_board(monkeypatch):
+    first = results([ROW.format(id=i, title="Registered Nurse", org="Queensland Health") for i in range(20)], 40)
+
+    def http(url, **_kw):
+        if "in_pg=0" in url:
+            return first
+        raise TimeoutError("timed out")
+    monkeypatch.setattr(national, "http", http)
+    monkeypatch.setattr(national, "set_gap", lambda *a: None)
+    try:
+        national.qld_smartjobs({"queries": ["nurse"]}, [])
+        raise AssertionError("expected SourceError")
+    except web.SourceError as err:
+        assert "stopped part way" in str(err)
