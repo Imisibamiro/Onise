@@ -400,6 +400,11 @@
    "country": "UK",
    "text": "Applicants requiring sponsorship should note that relocation support is available to all staff.",
    "expect": "no offer"
+  },
+  {
+   "country": "AU",
+   "text": "Southern NSW Local Health District has the potential to support visa sponsorship for eligible applicants who meet the essential criteria for the role.",
+   "expect": "offers"
   }
  ],
  "employer_filings": [

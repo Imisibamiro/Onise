@@ -36,7 +36,10 @@ _OFFER_ANY = (r"(visa |immigration )?sponsorship (is |may be |will be |can be )?
               r"\b(eligible|considered) for (visa |skilled worker |ukvi |immigration )?sponsorship|sponsorship opportunit|"
               # "Visa sponsorship and relocation assistance available for the right candidates" (Calvary), "Sponsorship
               # and relocation package available" (BaptistCare): sponsorship and another benefit, then "available"
-              r"\bsponsorship( and| &| plus|,)[^.\n]{0,35}?\b(is |are |will be |may be |can be )?(available|offered|provided)\b")
+              r"\bsponsorship( and| &| plus|,)[^.\n]{0,35}?\b(is |are |will be |may be |can be )?(available|offered|provided)\b|"
+              # "Southern NSW Local Health District has the potential to support visa sponsorship for eligible applicants
+              # who meet the essential criteria for the role" (owner: counts as an offer, 2026-12-20)
+              r"\b(has|have) the potential to (support|offer|provide) (visa |immigration )?sponsorship\b")
 # A sentence with these is a condition or a caution, never an offer: "some roles may not be eligible for sponsorship",
 # "may no longer be eligible", "for certain roles, provided...", "applicants must initially have full working rights"
 NOT_AN_OFFER = re.compile(r"\bnot\b|\bno longer\b|\bunable\b|\bcannot\b|\bcertain (roles|posts)\b|"
