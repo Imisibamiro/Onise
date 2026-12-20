@@ -127,6 +127,15 @@
    "note": "The Victorian Government's job board (careers.vic.gov.au), where Victoria's public health services post their ads beside the other agencies. Read: the Medicine, nursing and midwifery occupation plus the search terms. Each ad's employer is its organisation line; employers in 'skip' are read from their own careers sites instead. Added 2026-12-20."
   },
   {
+   "name": "NT Government Jobs",
+   "kind": "State job board",
+   "ats": "nt_jobs",
+   "multi": true,
+   "careers": "https://jobs.nt.gov.au",
+   "gap": 1,
+   "note": "The Northern Territory government's job board (jobs.nt.gov.au), where NT Health posts its ads as the \"Department of Health\". One search returns every open vacancy; each ad's employer is its agency line. Added 2026-12-20."
+  },
+  {
    "name": "SA Health",
    "kind": "State health service",
    "ats": "careers_site",

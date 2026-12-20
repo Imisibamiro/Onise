@@ -501,6 +501,54 @@ def vic_careers(emp, queries):
     return out
 
 
+# ---- NT Government jobs (jobs.nt.gov.au): NT Health's ads ("Department of Health") beside the other agencies -------
+# One search (a JSON POST with an empty form) returns every open vacancy with its title, agency, places and closing
+# date; the ad page (plain HTML) holds the vacancy's details, objective and instructions.
+NT = "https://jobs.nt.gov.au"
+NT_FORM = {k: None for k in ("VacancyNumber", "Keyword", "SelectedAgencyList", "SelectedCategoryList",
+                             "SelectedLocationsList", "RemunerationRangeFrom", "RemunerationRangeTo",
+                             "SelectedVacanycyType", "DateAdvertisedAfter", "SalaryRangeFrom", "SalaryRangeTo",
+                             "JobAlertID", "JobAlertName", "EmailAlert")}
+
+
+def nt_detail(url):
+    page = http(url)
+    start = page.find(">Back to Job Search<")
+    end = page.find("<span>Attachments</span>", start)
+    if start < 0:
+        raise SourceError("no advert on the page")
+    if end > 0:
+        end = page.rfind('<div class="form-group"', start, end)
+    start = page.find("</a>", start) + len("</a>")
+    return clean_desc(strip_html(page[start:end if end > start else None])), "", url, "", "", "AU", ""
+
+
+def nt_jobs(emp, _queries):
+    set_gap(NT, float(emp.get("gap", 1)))
+    try:
+        res = json.loads(http(NT + "/Home/Search", data=NT_FORM, headers={"X-Requested-With": "XMLHttpRequest"}))
+    except Exception as err:  # noqa: BLE001
+        raise SourceError(f"NT Government jobs: search: {err.__class__.__name__}") from err
+    out = []
+    for v in res.get("data") or []:
+        if v.get("isCanceled") or not v.get("rtfId"):
+            continue
+        closes = ""
+        try:   # "21/12/2026"
+            closes = datetime.strptime(v.get("closingDate") or "", "%d/%m/%Y").date().isoformat()
+        except ValueError:
+            pass
+        places = [p.strip() for p in (v.get("locations") or "").split(",") if p.strip()]
+        url = f"{NT}/Home/JobDetails?rtfId={v['rtfId']}"
+        out.append({"key": f"nt:{v['rtfId']}", "title": re.sub(r"\s+", " ", v.get("jobTitle") or "").strip(),
+                    "company": (v.get("agency") or "").strip(), "loc": f"{places[0]}, NT" if places else "NT", "url": url,
+                    "posted": "", "closes": closes, "time_type": v.get("vacancyType") or "",
+                    "detail": lambda u=url: nt_detail(u)})
+    if not out:
+        raise SourceError("NT Government jobs: no vacancies in the answer")
+    return out
+
+
 # ---- Job Bank (Canada): search result pages, then each ad posted on Job Bank itself --------------------------------
 JOBBANK = "https://www.jobbank.gc.ca"
 JB_SEARCH = JOBBANK + "/jobsearch/jobsearch?searchstring={q}&sort=D&page={page}"

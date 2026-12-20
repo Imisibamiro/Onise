@@ -33,6 +33,7 @@ ALIASES = {
 }
 NOT_NURSING = re.compile(r"\b(dental|veterinary|vet|nursery|student|apprentice\w*|trainee|graduate programme|cadet|"
                          r"midwi\w*|doctor|physician|pharmacist|physio\w*|occupational therapist|paramedic)\b", re.I)
+NURSE_OR_MIDWIFE = re.compile(r"\bnurse\s*(/|\bor\b|\band\b|&)\s*midwi(fe|ves)\b", re.I)
 # Ontario and Manitoba call practical nurses RPNs; the western provinces use RPN for registered psychiatric nurses
 RPN_PSYCH = {"BC", "AB", "SK", "MB"}
 
@@ -189,6 +190,9 @@ class Country:
             doctor = doctors.match(title)
             if doctor:
                 return doctor
+        # a job for a nurse or a midwife is a nurse's job too: "Registered Nurse/Midwife", "Clinical Nurse/Midwife -
+        # Remote" (NT Health), "Nurse or Midwife Unit Manager"; a midwife-only title stays out
+        title = NURSE_OR_MIDWIFE.sub("Nurse", title)
         t = title.lower()
         if NOT_NURSING.search(t) or EXCLUDE_TITLE.search(t):
             return None

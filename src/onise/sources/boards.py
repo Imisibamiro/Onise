@@ -831,7 +831,7 @@ def _national(name):
 
 SOURCES.update({"nhs_jobs": _national("nhs_jobs"), "nhs_scotland": _national("nhs_scotland"),
                 "nhs_ni": _national("nhs_ni"), "wa_jobs": _national("wa_jobs"), "qld_smartjobs": _national("qld_smartjobs"),
-                "nsw_health": _national("nsw_health"), "vic_careers": _national("vic_careers"),
+                "nsw_health": _national("nsw_health"), "vic_careers": _national("vic_careers"), "nt_jobs": _national("nt_jobs"),
                 "jobbank": _national("jobbank")})
 
 

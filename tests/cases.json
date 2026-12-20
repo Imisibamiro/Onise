@@ -415,6 +415,16 @@
    "country": "AU",
    "text": "Sponsorship for temporary visas is not offered for this position.",
    "expect": "refuses"
+  },
+  {
+   "country": "AU",
+   "text": "Visa sponsorship is not guaranteed and depends on the needs of NT Health.",
+   "expect": "offers"
+  },
+  {
+   "country": "AU",
+   "text": "Visa sponsorship is not available for this position.",
+   "expect": "refuses"
   }
  ],
  "employer_filings": [
