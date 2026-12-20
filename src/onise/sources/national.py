@@ -606,7 +606,7 @@ def hnz_jobs(emp, _queries):
         town = (v.get("location") or "").strip()
         region = _hnz_region(v.get("region"), town)
         town = "" if HNZ_NOT_A_TOWN.search(town) else town
-        place = ", ".join(x for x in (town, (v.get("region") or "").strip()) if x and not HNZ_NOT_A_TOWN.search(x))
+        place = ", ".join(dict.fromkeys(x for x in (town, (v.get("region") or "").strip()) if x and not HNZ_NOT_A_TOWN.search(x)))
         out.append({"key": key, "title": re.sub(r"\s+", " ", html.unescape(v.get("positionTitle") or "")).strip(),
                     "company": re.sub(r"\s+", " ", html.unescape(v.get("agency") or "Health New Zealand")).strip(),
                     "loc": f"{place}, New Zealand" if place else "New Zealand", "region": region, "city": town,
