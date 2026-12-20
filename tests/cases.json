@@ -380,6 +380,26 @@
    "country": "AU",
    "text": "Must be an Australian citizen or permanent resident to apply.",
    "expect": "refuses"
+  },
+  {
+   "country": "AU",
+   "text": "Visa sponsorship and relocation assistance available for the right candidates",
+   "expect": "offers"
+  },
+  {
+   "country": "AU",
+   "text": "Sponsorship and relocation package available",
+   "expect": "offers"
+  },
+  {
+   "country": "AU",
+   "text": "Sponsorship and relocation support are not available for this role.",
+   "expect": "refuses"
+  },
+  {
+   "country": "UK",
+   "text": "Applicants requiring sponsorship should note that relocation support is available to all staff.",
+   "expect": "no offer"
   }
  ],
  "employer_filings": [

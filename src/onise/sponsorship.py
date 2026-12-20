@@ -33,7 +33,10 @@ POS = {
 # issue a CoS where these are met") is not an offer.
 _OFFER_ANY = (r"(visa |immigration )?sponsorship (is |may be |will be |can be )?(available|offered|provided|considered)|"
               r"\b(will|can|may) (be able to )?(sponsor|offer sponsorship|provide sponsorship)|"
-              r"\b(eligible|considered) for (visa |skilled worker |ukvi |immigration )?sponsorship|sponsorship opportunit")
+              r"\b(eligible|considered) for (visa |skilled worker |ukvi |immigration )?sponsorship|sponsorship opportunit|"
+              # "Visa sponsorship and relocation assistance available for the right candidates" (Calvary), "Sponsorship
+              # and relocation package available" (BaptistCare): sponsorship and another benefit, then "available"
+              r"\bsponsorship( and| &| plus|,)[^.\n]{0,35}?\b(is |are |will be |may be |can be )?(available|offered|provided)\b")
 # A sentence with these is a condition or a caution, never an offer: "some roles may not be eligible for sponsorship",
 # "may no longer be eligible", "for certain roles, provided...", "applicants must initially have full working rights"
 NOT_AN_OFFER = re.compile(r"\bnot\b|\bno longer\b|\bunable\b|\bcannot\b|\bcertain (roles|posts)\b|"

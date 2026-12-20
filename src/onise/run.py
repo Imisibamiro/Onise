@@ -488,6 +488,29 @@ def gather_evidence(cc, country, job, emp, sponsors):
     return found
 
 
+# A sentence that talks about a visa route, for the near-miss table: a blocked ad that says one of these may word an offer
+# in a way sponsorship.py doesn't read yet ("Visa sponsorship and relocation assistance available")
+VISA_TALK = re.compile(r"\bsponsor\w*|\bvisas?\b|\blmia\b|labou?r market impact|work permit|\b(482|186|494)\b|"
+                       r"skills in demand|certificate of sponsorship|immigration (support|assistance)", re.I)
+
+
+def write_near_misses(path, results):
+    """Blocked for no evidence, but the ad talks about a visa: one row per ad with the first such sentence, for a person
+    to read. Nothing here lists a job; a wording that is a real offer goes into sponsorship.py with a test case."""
+    rows = []
+    for j, _found, d in results:
+        if d.listed or d.rule != "no_basis" or not j.text:
+            continue
+        said = next((re.sub(r"\s+", " ", s).strip()[:300] for s in re.split(r"(?<=[.!?])\s+|\n+", j.text)
+                     if VISA_TALK.search(s)), "")
+        if said:
+            rows.append([j.employer, j.title, j.location, j.url, said])
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["employer", "title", "location", "url", "sentence"])
+        w.writerows(sorted(rows))
+
+
 def _name_words(name):
     n = re.sub(r"\([^)]*\)", " ", name.lower()).replace("&", " and ")
     words = re.sub(r"[^a-z0-9 ]+", " ", n).split()
@@ -733,6 +756,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
             listed_as = f"yes, as another opening of {shown_as[j.id]}" if j.id in shown_as else "yes"
             w.writerow([listed_as if d.listed else "no", d.label, d.rule, d.reason, j.employer, j.title, j.location, j.region, j.src,
                         j.url, " | ".join(e.summary for e in found if e.id in d.evidence_ids), " | ".join(d.problems), j.id])
+    write_near_misses(out_dir / "near_misses.csv", all_results)
     # the owner's new-employer table: every employer the open job data brings that we don't configure, with its jobs,
     # how many are listed and on what record, newest first-seen first. One-word labels need a checked name in
     # config/snapshot_employers.json before they can match any record.

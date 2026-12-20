@@ -44,6 +44,7 @@ ALIASES = {
     # checked by hand on 5 Dec 2026 against the register: the names these employers use in ads and the open job data
 "CYGNETHEALTH": "CYGNET HEALTH CARE",
     "CYGNET HEALTHCARE": "CYGNET HEALTH CARE",
+    "CYGNET HEALTH": "CYGNET HEALTH CARE",   # the open job data's label, checked 20 Dec 2026 (Cygnet Health Care Ltd, Kent, A rating)
     "FRESENIUSMEDICALCARE": "FRESENIUS MEDICAL CARE RENAL SERVICES",
     "FRESENIUS MEDICAL CARE": "FRESENIUS MEDICAL CARE RENAL SERVICES",
     "PRIORY": "PRIORY GROUP",
@@ -172,6 +173,7 @@ def lookup(company_name):
 
 # (job-ad name, expected register name or None)
 TESTS = [
+    ("Cygnet Health", "Cygnet Health Care Ltd"),
     ("Leeds Teaching Hospitals NHS Trust", "Leeds Teaching Hospitals NHS Trust"),
     ("The Leeds Teaching Hospitals NHS Trust", "Leeds Teaching Hospitals NHS Trust"),
     ("University Hospitals Birmingham NHS Foundation Trust", "University Hospitals Birmingham NHS Foundation Trust"),
