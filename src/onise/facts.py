@@ -298,7 +298,7 @@ _NURSE = {
     "au": r"\b(AHPRA|Ahpra|NMBA|Nursing and Midwifery Board|registered nurse|enrolled nurse|RN|EN)\b",
     "ie": r"\b(NMBI|Nursing and Midwifery Board|Register of Nurses|registered nurse|RGN|RPN|RCN|RNID|RM)\b",
     "ae": r"\b(DHA|DOH|MOHAP|HAAD|Prometric|Dataflow|registered nurse|RN)\b",
-    "nz": r"\b(Nursing Council|NCNZ|Annual Practising Certificate|APC|registered nurse|enrolled nurse|nurse practitioner|RN|EN)\b",
+    "nz": r"\b(Midwifery Council|registered midwife|Nursing Council|NCNZ|Annual Practising Certificate|APC|registered nurse|enrolled nurse|nurse practitioner|RN|EN)\b",
 }
 _LICENCE = re.compile(r"\b(licen[cs](e|ure|ed)|registration|registered with|registered as|PIN|in good standing)\b", re.I)
 _NEEDED = re.compile(r"\b(required?|requires|must|essential|mandatory|current|active|valid|unrestricted|unencumbered|"

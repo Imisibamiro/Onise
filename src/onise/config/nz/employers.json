@@ -11,11 +11,18 @@
    "gap": 1,
    "sponsorUrl": "https://www.healthnz.govt.nz/careers/international/international-candidates",
    "sponsorQuote": "Health New Zealand | Te Whatu Ora is an Accredited Employer with Immigration New Zealand. We are therefore able to employ migrants via the Accredited Employer Work Visa (AEWV) or the Straight to Residence Visa (STR).",
-   "sponsorFamilies": ["Nursing", "Advanced nursing", "Doctor"],
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing",
+    "Doctor"
+   ],
    "sponsorFound": "2026-12-20",
-   "sponsorNote": "Approved by the owner on 2026-12-20 for Health NZ nurse, midwife and doctor ads; ads asking for existing NZ work rights are still refused.",
+   "sponsorNote": "Approved by the owner on 2026-12-20 for Health NZ nurse, midwife and doctor ads; ads asking for existing NZ work rights are still refused. Enrolled nurses and midwives added by the owner on 2026-12-20 (midwives are the 'Nurse Midwife' role, in Advanced nursing).",
    "sponsorChecked": "2026-12-20",
-   "note": "Health NZ's national job board (PeopleScout jobtools, organisation 19739). One public JSON request lists every open job with its district (agency), region and closing date; each ad is a plain HTML page. Added 2026-12-20."
+   "note": "Health NZ's national job board (PeopleScout jobtools, organisation 19739). One public JSON request lists every open job with its district (agency), region and closing date; each ad is a plain HTML page. Added 2026-12-20.",
+   "sponsorRoles": [
+    "Nursing Associate"
+   ]
   }
  ]
 }

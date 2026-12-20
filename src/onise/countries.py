@@ -39,6 +39,11 @@ ALIASES = {
 }
 NOT_NURSING = re.compile(r"\b(dental|veterinary|vet|nursery|student|apprentice\w*|trainee|graduate programme|cadet|"
                          r"midwi\w*|doctor|physician|pharmacist|physio\w*|occupational therapist|paramedic)\b", re.I)
+# New Zealand (owner, 2026-12-20): midwives are listed too, as the nurse-midwife role shown as "Midwife"; a midwifery
+# assistant or support worker is not a midwife
+NZ_MIDWIFE = re.compile(r"\bmidwi(fe|ves|fery)\b", re.I)
+NZ_NOT_MIDWIFE = re.compile(r"\b(assistant|support|graduate programme|graduate program|new grad\w*|apprentice\w*|kaiāwhina|kaiawhina|student|trainee|cadet|administrator|"
+                            r"coordinator of bookings|receptionist)\b", re.I)
 NURSE_OR_MIDWIFE = re.compile(r"\bnurse\s*(/|\bor\b|\band\b|&)\s*midwi(fe|ves)\b", re.I)
 # Ontario and Manitoba call practical nurses RPNs; the western provinces use RPN for registered psychiatric nurses
 RPN_PSYCH = {"BC", "AB", "SK", "MB"}
@@ -63,7 +68,7 @@ LABELS = {
     "ae": {"Pediatric nurse": "Paediatric nurse", "Labor and delivery or maternity nurse": "Maternity nurse",
            "Perioperative (OR) nurse": "Operating theatre nurse", "Emergency (ER) nurse": "Emergency nurse",
            "Charge nurse or nurse manager": "Charge nurse or head nurse", "Licensed practical nurse": "Practical nurse"},
-    "nz": {"Licensed practical nurse": "Enrolled nurse", "Nursing assistant": "Health care assistant",
+    "nz": {"Nurse midwife": "Midwife", "Licensed practical nurse": "Enrolled nurse", "Nursing assistant": "Health care assistant",
            "Personal care aide or caregiver": "Health care assistant or caregiver", "Pediatric nurse": "Paediatric nurse",
            "Labor and delivery or maternity nurse": "Maternity nurse", "Long-term care nurse": "Aged care nurse",
            "Perioperative (OR) nurse": "Perioperative (theatre) nurse", "Psychiatric nurse": "Mental health nurse",
@@ -208,6 +213,9 @@ class Country:
             doctor = doctors.match(title, self.cc)
             if doctor:
                 return doctor
+        if self.cc == "nz" and NZ_MIDWIFE.search(title) and not NZ_NOT_MIDWIFE.search(title) \
+                and not NURSE_OR_MIDWIFE.search(title) and not EXCLUDE_TITLE.search(title.lower()):
+            return self.roles.all["Nurse Midwife"]
         # a job for a nurse or a midwife is a nurse's job too: "Registered Nurse/Midwife", "Clinical Nurse/Midwife -
         # Remote" (NT Health), "Nurse or Midwife Unit Manager"; a midwife-only title stays out
         title = NURSE_OR_MIDWIFE.sub("Nurse", title)

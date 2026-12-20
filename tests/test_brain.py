@@ -118,3 +118,20 @@ def test_hse_page_counts_for_nurses_not_doctors():
     assert decide(nurse, ev.from_ad(nurse.text, nurse.title, "IE") + page, policy).basis == "employer_says"
     doc = replace(nurse, title="Registrar in Paediatrics", role={"family": "Doctor", "label": "Registrar"})
     assert not decide(doc, page, policy).listed
+
+
+def test_nz_lists_midwives_and_enrolled_nurses_but_not_care_assistants():
+    from onise.countries import Country
+    from onise.run import gather_evidence
+    nz = Country("nz")
+    emp = next(e for e in json.loads((Path(__file__).parents[1] / "src/onise/config/nz/employers.json").read_text())["employers"]
+               if e.get("sponsorUrl"))
+    emp = {**emp, "sponsorChecked": date.today().isoformat()}
+    assert nz.label(nz.match("Registered Midwife, Birthing Suite")) == "Midwife"
+    assert nz.match("Midwifery Assistant") is None and Country("au").match("Midwife - Core") is None   # NZ only
+    for title, listed in (("Registered Midwife, Birthing Suite", True), ("Enrolled Nurse - Outpatients", True),
+                          ("Health Care Assistant - Medical", False)):
+        job = Job(id=title, country="NZ", title=title, employer="Health New Zealand", url="https://example.org/1",
+                  role=nz.match(title), in_country=True, text="Join our team at Waikato Hospital.")
+        d = decide(job, gather_evidence("nz", nz, job, emp, None), load_policy("nz"))
+        assert d.listed == listed, (title, d.reason)

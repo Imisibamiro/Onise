@@ -482,8 +482,10 @@ def gather_evidence(cc, country, job, emp, sponsors):
         found += ev.employer_refusal(emp["refuseUrl"], emp["refuseQuote"], emp["refuseChecked"])
     # The employer's own page counts only with a quote copied word for word and the date it was read
     # (only for the roles the page is about, when it names them: "Visa Sponsorship for Registered Nurses")
+    # ("sponsorRoles" adds single roles from another family: Health NZ's page covers enrolled nurses, not care assistants)
     families = emp.get("sponsorFamilies")
-    if families and (job.role or {}).get("family") not in families:
+    if families and (job.role or {}).get("family") not in families and \
+            (job.role or {}).get("uk") not in emp.get("sponsorRoles", []):
         return found
     # (and only for the part of the company the page is about, when the ad shows it: Bupa's page is about aged care,
     # so it counts only for ads that say "aged care" and "residents", not Bupa's clinics)
