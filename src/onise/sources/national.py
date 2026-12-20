@@ -373,7 +373,7 @@ def _nsw_rows(result):
         link = re.search(r'<a href="(https://jobs\.health\.nsw\.gov\.au/jobs/[^"]*?-(\d+))"[^>]*class="job_link[^"]*">(.*?)</a>', row, re.S)
         if not link:
             continue
-        def part(rx):
+        def part(rx, row=row):
             m = re.search(rx, row, re.S)
             return re.sub(r"\s+", " ", html.unescape(strip_html(m.group(1)))).strip() if m else ""
         place = part(r'<span class="location">(.*?)</span>')
