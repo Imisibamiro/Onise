@@ -4,6 +4,7 @@ Each posting carries its own employer in "company"; the board's config has "mult
 posting's employer on the register on its own (see run.collect_boards). Readers only collect, never decide.
 """
 import html
+import json
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -336,6 +337,95 @@ def qld_smartjobs(emp, queries):
     tally.check()
     if not out:
         raise SourceError(f"Queensland SmartJobs: no ads ({tally.bad} failed requests)")
+    return out
+
+
+# ---- NSW Health careers: every NSW public health service's ads (local health districts, NSW Ambulance, ...) ----------
+# The search page gives a search id and a token; the result pages (10 rows each) come from a POST that needs both and
+# the session cookie, so this reader keeps its own cookies. Each row gives the title, the health service, the place and
+# the category; the ad page (plain HTML, no cookie needed) holds the whole ad, its pay, type and closing date.
+NSW = "https://jobs.health.nsw.gov.au"
+NSW_RESULTS = NSW + "/ajax/content/job_results?JobSearch.id={sid}&page_index={pg}&site-name=default1309&include_site=true"
+NSW_MAX_PAGES = 400   # 10 rows a page; the site had 135 pages on 20 Dec 2026
+
+
+def _nsw_opener():
+    import http.cookiejar
+    import urllib.request
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
+def _nsw_open(opener, url, headers=None, post=False):
+    """(final address, body) through the reader's own cookie session, paced like every other request to the site."""
+    import urllib.request
+
+    from onise.sources.web import UA, _pace
+    _pace(url)
+    req = urllib.request.Request(url, data=b"" if post else None, headers={"User-Agent": UA, **(headers or {})})
+    with opener.open(req, timeout=30) as r:
+        return r.geturl(), r.read().decode("utf-8", "replace")
+
+
+def _nsw_rows(result):
+    """[(id, url, title, company, loc, category)] from one result page's HTML."""
+    out = []
+    for row in re.split(r'class="job_list_row', result)[1:]:
+        link = re.search(r'<a href="(https://jobs\.health\.nsw\.gov\.au/jobs/[^"]*?-(\d+))"[^>]*class="job_link[^"]*">(.*?)</a>', row, re.S)
+        if not link:
+            continue
+        def part(rx):
+            m = re.search(rx, row, re.S)
+            return re.sub(r"\s+", " ", html.unescape(strip_html(m.group(1)))).strip() if m else ""
+        place = part(r'<span class="location">(.*?)</span>')
+        # "Metford, The Maitland Hospital | Hunter and 1 additional location": the town, in NSW
+        town = re.split(r"\s*[|,]\s*", place)[0].strip()
+        out.append((link.group(2), link.group(1), html.unescape(strip_html(link.group(3))).strip(),
+                    part(r'<p class="jlr_company">(.*?)</p>'), f"{town}, NSW" if town else "NSW",
+                    part(r'<span class="category">(.*?)</span>')))
+    return out
+
+
+def nsw_detail(url):
+    page = http(url)
+    start = page.find('<div class="job_description"')
+    end = page.find('<div id="footer"', start)
+    if start < 0:
+        raise SourceError("no advert on the page")
+    return clean_desc(strip_html(page[start:end if end > start else None])), "", url, "", "", "AU", ""
+
+
+def nsw_health(emp, _queries):
+    set_gap(NSW, float(emp.get("gap", 1)))
+    opener = _nsw_opener()
+    tally, seen, out = _Tally("NSW Health result pages"), set(), []
+    try:
+        where, page = _nsw_open(opener, NSW + "/jobs/search")
+    except Exception as err:  # noqa: BLE001
+        raise SourceError(f"NSW Health: search page: {err.__class__.__name__}") from err
+    sid = re.search(r"/jobs/search/(\d+)", where)
+    token = re.search(r'id\s*=\s*"tsstoken"\s+value\s*=\s*"([^"]+)"', page)
+    if not sid or not token:
+        raise SourceError("NSW Health: no search id or token on the search page")
+    head = {"X-Requested-With": "XMLHttpRequest", "tss-token": token.group(1), "Referer": where,
+            "Accept": "application/json, text/javascript, */*; q=0.01"}
+    for pg in range(1, NSW_MAX_PAGES + 1):
+        try:
+            _u, body = _nsw_open(opener, NSW_RESULTS.format(sid=sid.group(1), pg=pg), head, post=True)
+            rows = _nsw_rows(json.loads(body).get("Result") or "")
+            tally.ok()
+        except Exception as err:  # noqa: BLE001
+            tally.failed(err)
+            break
+        new = [r for r in rows if r[0] not in seen]
+        if not new:
+            break   # past the last page
+        for jid, url, title, company, loc, category in new:
+            seen.add(jid)
+            out.append({"key": f"nsw:{jid}", "title": title, "company": company, "loc": loc, "url": url, "posted": "",
+                        "category": category, "detail": lambda u=url: nsw_detail(u)})
+    tally.check()
+    if not out:
+        raise SourceError(f"NSW Health: no ads ({tally.bad} failed requests)")
     return out
 
 

@@ -92,6 +92,15 @@
    "note": "The Queensland government's job board (smartjobs.qld.gov.au), where Queensland Health posts its ads. Each ad's organisation (\"..., Queensland Health\") is matched on Queensland Health's pattern; other organisations get no basis from it."
   },
   {
+   "name": "NSW Health Careers",
+   "kind": "State job board",
+   "ats": "nsw_health",
+   "multi": true,
+   "careers": "https://jobs.health.nsw.gov.au",
+   "gap": 1,
+   "note": "NSW Health's job board (jobs.health.nsw.gov.au), where every NSW local health district, NSW Ambulance and the other NSW Health services post their ads. Each ad's employer is its health service line, matched like any other employer; only an employer with its own checked sponsorship quote (e.g. Western NSW LHD) gets more than the ad's own words. Added 2026-12-20."
+  },
+  {
    "name": "SA Health",
    "kind": "State health service",
    "ats": "careers_site",
