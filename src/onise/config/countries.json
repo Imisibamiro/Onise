@@ -806,5 +806,149 @@
    "family": "Your partner and children can be included in your visa.",
    "aides": "Aged care workers can be sponsored through the aged care industry labour agreement."
   }
+ },
+ "nz": {
+  "site": {
+   "code": "nz",
+   "name": "New Zealand",
+   "the": "New Zealand",
+   "short": "New Zealand",
+   "path": "/nz/",
+   "locale": "en-NZ",
+   "currency": "NZD",
+   "sym": "NZ$",
+   "hours": 2080,
+   "regionWord": "region",
+   "regionsWord": "regions",
+   "allRegions": "All regions",
+   "regions": {
+    "NTL": "Northland",
+    "AUK": "Auckland",
+    "WKO": "Waikato",
+    "BOP": "Bay of Plenty",
+    "GIS": "Gisborne",
+    "HKB": "Hawke's Bay",
+    "TKI": "Taranaki",
+    "MWT": "Manawatū-Whanganui",
+    "WGN": "Wellington",
+    "TAS": "Tasman",
+    "NSN": "Nelson",
+    "MBH": "Marlborough",
+    "WTC": "West Coast",
+    "CAN": "Canterbury",
+    "OTA": "Otago",
+    "STL": "Southland"
+   }
+  },
+  "pipeline": {
+   "indeed_country": "new zealand",
+   "location": "New Zealand",
+   "terms": [
+    "!registered nurse visa sponsorship",
+    "!nurse accredited employer work visa",
+    "!overseas nurse",
+    "registered nurse",
+    "enrolled nurse",
+    "aged care registered nurse",
+    "mental health nurse",
+    "theatre nurse",
+    "ICU nurse"
+   ],
+   "feed_queries": [
+    "nurse",
+    "nursing"
+   ]
+  }
+ },
+ "ae": {
+  "site": {
+   "code": "ae",
+   "name": "United Arab Emirates",
+   "the": "the UAE",
+   "short": "UAE",
+   "path": "/ae/",
+   "locale": "en-AE",
+   "currency": "AED",
+   "sym": "AED ",
+   "hours": 2496,
+   "regionWord": "emirate",
+   "regionsWord": "emirates",
+   "allRegions": "All emirates",
+   "regions": {
+    "AZ": "Abu Dhabi",
+    "DU": "Dubai",
+    "SH": "Sharjah",
+    "AJ": "Ajman",
+    "UQ": "Umm Al Quwain",
+    "RK": "Ras Al Khaimah",
+    "FU": "Fujairah"
+   }
+  },
+  "pipeline": {
+   "feed_queries": [
+    "nurse",
+    "nursing",
+    "midwife",
+    "physician",
+    "doctor",
+    "consultant",
+    "specialist",
+    "registrar",
+    "resident",
+    "medical officer",
+    "general practitioner",
+    "surgeon"
+   ]
+  }
+ },
+ "ie": {
+  "site": {
+   "code": "ie",
+   "name": "Ireland",
+   "the": "Ireland",
+   "short": "Ireland",
+   "path": "/ie/",
+   "locale": "en-IE",
+   "currency": "EUR",
+   "sym": "€",
+   "hours": 1950,
+   "regionWord": "county",
+   "regionsWord": "counties",
+   "allRegions": "All counties",
+   "regions": {
+    "C": "Cork",
+    "CE": "Clare",
+    "CN": "Cavan",
+    "CW": "Carlow",
+    "D": "Dublin",
+    "DL": "Donegal",
+    "G": "Galway",
+    "KE": "Kildare",
+    "KK": "Kilkenny",
+    "KY": "Kerry",
+    "L": "Limerick",
+    "LD": "Longford",
+    "LH": "Louth",
+    "LM": "Leitrim",
+    "LS": "Laois",
+    "MH": "Meath",
+    "MN": "Monaghan",
+    "MO": "Mayo",
+    "OY": "Offaly",
+    "RN": "Roscommon",
+    "SO": "Sligo",
+    "T": "Tipperary",
+    "W": "Waterford",
+    "WH": "Westmeath",
+    "WW": "Wicklow",
+    "WX": "Wexford"
+   }
+  },
+  "pipeline": {
+   "feed_queries": [
+    "nurse",
+    "nursing"
+   ]
+  }
  }
 }

@@ -42,7 +42,7 @@ GRADES = [
                                r"\bbasic physician trainees?\b|\b(set|ptp|bpt|at)\s?-?\d\b"),
     ("fellow", "Fellow", r"\b(clinical |senior |provisional |medical |surgical )?fellows?\b"),
     ("junior", "Resident or hospital medical officer (RMO, HMO, PGY2+)",
-     r"\b(senior )?(resident|junior|hospital) medical officers?\b|\b(rmo|hmo|jmo|pho)s?\b|\bprincipal house officers?\b|"
+     r"\b(senior )?(resident|junior|hospital) medical officers?\b|\b(rmo|hmo|jmo|pho)s?\b|\b(principal )?house officers?\b|"
      r"\bpgy ?-?\s?([2-9]|\d{2})\+?|\bpost ?graduate year ([2-9]|two|three)\b|\b(resident|junior) doctors?\b"),
     ("gp", "General practitioner (GP)", r"\bgeneral practi(tioner|ce doctor)s?\b|\bgps?\b|\brural generalists?\b"),
     ("specialist", "Specialist or consultant", r"\b(senior )?staff specialists?\b|\bvisiting medical officers?\b|\bvmos?\b"),
@@ -94,8 +94,14 @@ def grade_of(title: str) -> tuple[str, str] | None:
     return None
 
 
-def match(title: str) -> dict | None:
-    """The doctor role for an Australian job title, or None when it isn't a doctor's job we list."""
+ROUTES = {"au": ["Skills in Demand (482) visa"], "nz": ["Accredited Employer Work Visa", "Straight to Residence Visa"],
+          "ae": ["Employer work permit and residence visa"],
+          "ie": ["Critical Skills Employment Permit"]}
+
+
+def match(title: str, cc: str = "au") -> dict | None:
+    """The doctor role for an Australian or New Zealand job title, or None when it isn't a doctor's job we list.
+    New Zealand uses the same grades: house officers (PGY2+) are junior doctors, and "SMO" a senior medical officer."""
     t = (title or "").strip()
     if not t or NOT_DOCTOR.search(t):
         return None
@@ -103,7 +109,7 @@ def match(title: str) -> dict | None:
     if not g:
         return None
     key, label = g
-    return {"uk": "Doctor", "family": FAMILY, "label": label, "grade": key, "routes": ["Skills in Demand (482) visa"]}
+    return {"uk": "Doctor", "family": FAMILY, "label": label, "grade": key, "routes": ROUTES.get(cc, ROUTES["au"])}
 
 
 def is_doctor(role: dict | None) -> bool:

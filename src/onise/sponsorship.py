@@ -26,6 +26,14 @@ POS = {
                      r"sponsorship opportunit|\biqrn\b|internationally qualified (registered )?nurses?|"
                      r"(overseas|international(ly)?)[- ](qualified |trained |educated )?nurses?|"
                      r"(open to|welcome)[^.\n]{0,30}(overseas|international)[^.\n]{0,20}(nurses?|applicants|candidates)", re.I),
+    "ie": re.compile(r"critical skills employment permit|employment permits? (is |are |will be )?(available|offered|provided|supported)|"
+                     r"(international|overseas|non-eea) (applicants|candidates|nurses) (are )?welcome", re.I),
+    "ae": re.compile(r"(visa )?sponsorship (is |will be )?(available|offered|provided)|(overseas|international) (applicants|candidates|recruitment)|"
+                     r"relocation (package|support|assistance|expenses)", re.I),
+    "nz": re.compile(r"accredited employer work visa|\baewv\b|straight to residence|green list|(visa )?sponsorship (is |may be |will be )?"
+                     r"(available|offered|provided|considered)|(will|can|may) sponsor|\biqns?\b|internationally qualified (registered )?nurses?|"
+                     r"(overseas|international(ly)?)[- ](qualified |trained |educated )?(nurses?|doctors?|applicants|candidates)|"
+                     r"(open to|welcome)[^.\n]{0,30}(overseas|international)[^.\n]{0,20}(nurses?|applicants|candidates)", re.I),
 }
 
 # A clear offer, sentence by sentence. A bare mention of a visa name ("Skilled Worker visa and Health and Care Worker
@@ -60,6 +68,18 @@ OFFER_LOCAL = {
                      r"\b(provid\w*|offer\w*)\b[^.\n]{0,50}immigration (support|assistance)", re.I),
     "au": re.compile(_OFFER_ANY + r"|\b(482|186|494)\b[^.\n]{0,25}(visa|sponsor)|visa[^.\n]{0,25}\b(482|186|494)\b|"
                      r"skills in demand (visa|sponsor)|labour agreement|\bdama\b", re.I),
+    # Ireland: "we will sponsor a Critical Skills Employment Permit", "employment permit support"
+    "ie": re.compile(_OFFER_ANY + r"|\b(sponsor|support|provide|arrange)s?\b[^.\n]{0,40}\b(critical skills|employment) permits?|"
+                     r"\b(critical skills|employment) permits?\b[^.\n]{0,30}\b(sponsored|supported|provided|available)\b", re.I),
+    # "Relocation expenses (nursing license, visa, flight, etc.)" (Cleveland Clinic Abu Dhabi's nursing page)
+    "ae": re.compile(_OFFER_ANY + r"|\brelocation (expenses|package|support|assistance)\s*\([^)]{0,40}\bvisa\b|\b(visa|flights?|air ?tickets?|relocation)\b[^.\n]{0,40}\b(provided|offered|covered|paid|included)\b|"
+                     r"\b(employer|company|we) (will )?(provide|sponsor|arrange|cover)s?\b[^.\n]{0,30}\b(visa|work permit|residence)", re.I),
+    # "Visa support available", "we can provide you support in gaining Accredited Employer Work Visa", "our Health
+    # Immigration Service provides free support for you and your family, including immigration and relocation advice"
+    "nz": re.compile(_OFFER_ANY + r"|\b(visa|immigration) (support|assistance|advice) (is |will be |can be )?(available|offered|provided)\b|"
+                     r"\b(support|assist\w*|help)\b[^.\n]{0,40}\b(accredited employer work visa|\baewv\b|straight to residence|"
+                     r"work visa|residence visa|visa application|immigration)|"
+                     r"\b(provid\w*|offer\w*)\b[^.\n]{0,50}\b(immigration|visa) (support|assistance|advice)", re.I),
 }
 
 # Australian doctors (owner's rule, 2026-12-14): only the ad itself offering sponsorship counts, e.g. "482 / Skills in
@@ -123,6 +143,21 @@ NEG_LOCAL = {
                      r"(not|unable to|cannot) (support|provide|offer)[^.\n]{0,15}(lmia|work permit)|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
     "au": re.compile(r"(australian )?citizens? (and|or) permanent residents? only|only (australian )?citizens? (and|or) permanent residents|"
                      r"must be an? (australian )?(citizen|permanent resident)|(not|unable to|cannot) (offer|provide)[^.\n]{0,15}(482|visa|sponsorship)|" + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
+    # Ireland: "applicants must have permission to work in Ireland", "a valid Stamp 4"
+    "ie": re.compile(r"(must|need to|should) (already )?(have|hold|possess) (a )?(valid |current )?(permission|right|entitlement|eligibility) to work in (ireland|the state)|"
+                     r"(no|not able to|unable to|cannot|will not) (offer |provide )?(visa |employment permit |work permit )?sponsorship|"
+                     r"\bmust (have|hold) (a )?(valid )?stamp ?4\b|eu/eea (citizens|nationals) only|"
+                     + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
+    # SEHA marks some posts "(UAE National)": open only to Emiratis
+    "ae": re.compile(r"\(uae nationals?( only)?\)|\buae nationals? only\b|\bemirati nationals? only\b|"
+                     r"(only|exclusively) for (uae|emirati) nationals|\bemiratis? only\b|open to (uae|emirati) nationals only|"
+                     + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
+    # "The successful candidate must be eligible to work in New Zealand or hold a valid NZ visa" is caught by the shared
+    # work-rights rule (NEEDS_RIGHTS); these are New Zealand's own ways of saying it
+    "nz": re.compile(r"(new zealand |nz )?citizens?,? (and|or) (permanent )?residents? only|only (new zealand |nz )?citizens? (and|or) residents|"
+                     r"must (be|hold) an? (new zealand |nz )?(citizen|resident)|(must|need to) (already )?hold an? (valid )?(new zealand |nz )?"
+                     r"(work |residence |resident )?visa|(not|unable to|cannot) (offer|provide)[^.\n]{0,15}(visa|sponsorship)|"
+                     + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
 }
 
 # Canada's Job Bank prints this on an ad when the employer has applied for, or been given, a Labour Market Impact
@@ -144,7 +179,9 @@ HEDGE = re.compile(r"\bmay not\b|\bmight not\b|\bsome (roles|posts|positions)\b|
 # sponsored or not ("proof of citizenship or immigration status ... to verify your lawful right to work", E-Verify,
 # I-9), nor a line that gives sponsorship as the other way in ("either already have the right to work ... or that the
 # post would be eligible to be sponsored").
-RIGHTS = (r"(right|eligib\w*|entitle\w*|authori[sz]\w*|permission|permitted|legally able)\s+(to\s+)?(live\s+and\s+)?work\b|"
+# "be eligible to work in Mental Health, with a current APC" is about the nurse's registration scope, not the right to work
+RIGHTS = (r"(right|eligib\w*|entitle\w*|authori[sz]\w*|permission|permitted|legally able)\s+(to\s+)?(live\s+and\s+)?work\b"
+          r"(?!\s+(in|within)\s+(mental health|addictions?|aged care|the (ward|unit|service|team)|this (role|area|service|unit|team))\b)|"
           r"\bwork(ing)?[- ]rights?\b|\bright-to-work\b")
 NEEDS_RIGHTS = re.compile(
     r"\b(must|required to|requirement to|need to|needs to|should|essential (that you|to)|contingent (up)?on|subject to)\b"

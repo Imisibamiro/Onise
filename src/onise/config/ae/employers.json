@@ -1,0 +1,43 @@
+{
+ "_about": "UAE hospital groups Onise reads. Every job here counts under the UAE law rule (policy ae.json); ads for UAE nationals only are refused. Aster's Oracle board is left out: all its UAE ads are from 2020-2024 (checked 2026-12-20).",
+ "employers": [
+  {
+   "name": "SEHA (PureHealth)",
+   "kind": "Public hospital group",
+   "ats": "oracle",
+   "host": "fa-eutv-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "careers": "https://fa-eutv-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+   "note": "Abu Dhabi Health Services. Added 2026-12-20."
+  },
+  {
+   "name": "NMC Healthcare",
+   "kind": "Private hospital group",
+   "ats": "oracle",
+   "host": "eiby.fa.em2.oraclecloud.com",
+   "site": "CX_1",
+   "careers": "https://eiby.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+   "note": "Added 2026-12-20."
+  },
+  {
+   "name": "Mediclinic Middle East",
+   "kind": "Private hospital group",
+   "ats": "careers_site",
+   "careers": "https://careers.mediclinic.com",
+   "only": "/MiddleEast/",
+   "note": "SuccessFactors career site shared with South Africa and Switzerland: only /MiddleEast/ job pages, from its sitemap; each page carries schema.org JobPosting. Added 2026-12-20."
+  },
+  {
+   "name": "Cleveland Clinic Abu Dhabi",
+   "kind": "Hospital",
+   "ats": "mcloud",
+   "mcloud": {
+    "api": "google",
+    "org": "companies/ed426cce-a5ac-48b0-ba13-35fa552c0bd9",
+    "filter": "&customAttributeFilter=primary_country%3D%22AE%22"
+   },
+   "careers": "https://jobs.clevelandclinic.org",
+   "note": "Cleveland Clinic's own job search, UAE jobs only (32 on 2026-12-20). Its nursing page offers 'Relocation expenses (nursing license, visa, flight, etc.)'. Added 2026-12-20."
+  }
+ ]
+}

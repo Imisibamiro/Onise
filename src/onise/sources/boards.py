@@ -40,6 +40,9 @@ COUNTRY_NAMES = {
     "UK": ("uk", "gb", "gbr", "united kingdom", "great britain", "england", "scotland", "wales", "northern ireland"),
     "CA": ("ca", "can", "canada"),
     "AU": ("au", "aus", "australia"),
+    "NZ": ("nz", "nzl", "new zealand", "aotearoa"),
+    "IE": ("ie", "irl", "ireland", "éire"),
+    "AE": ("ae", "are", "uae", "united arab emirates", "u.a.e."),
 }
 COUNTRY_WORDS = {cc: re.compile(r"\b(" + "|".join(re.escape(n) for n in names if len(n) > 2 or cc == "US") + r")\b", re.I)
                  for cc, names in COUNTRY_NAMES.items()}
@@ -799,6 +802,8 @@ def mcloud(emp, _queries):
         for j in batch:
             if j.get("primary_country") and not _in_country(j["primary_country"], emp):
                 continue
+            if not j.get("url"):
+                continue   # a few Cleveland Clinic Abu Dhabi jobs have no page of their own on the site
             ad = "\n\n".join(strip_html(j.get(k) or "") for k in ("description", "level") if j.get(k))
             loc = ", ".join(x for x in (j.get("primary_city"), j.get("primary_state")) if x)
             jobs[str(j["id"])] = {
@@ -831,7 +836,8 @@ def _national(name):
 
 SOURCES.update({"nhs_jobs": _national("nhs_jobs"), "nhs_scotland": _national("nhs_scotland"),
                 "nhs_ni": _national("nhs_ni"), "wa_jobs": _national("wa_jobs"), "qld_smartjobs": _national("qld_smartjobs"),
-                "nsw_health": _national("nsw_health"), "vic_careers": _national("vic_careers"), "nt_jobs": _national("nt_jobs"),
+                "nsw_health": _national("nsw_health"), "vic_careers": _national("vic_careers"), "nt_jobs": _national("nt_jobs"), "hnz_jobs": _national("hnz_jobs"),
+                "rezoomo": _national("rezoomo"),
                 "jobbank": _national("jobbank")})
 
 

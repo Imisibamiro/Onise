@@ -55,6 +55,15 @@ def phone_ok(number: str, country: str) -> bool:
     if c == "AU":
         d = "0" + d[2:] if d.startswith("61") else d
         return (d.startswith("0") and len(d) == 10) or (d[:4] in ("1300", "1800") and len(d) == 10) or (d.startswith("13") and len(d) == 6)
+    if c == "IE":   # 01 234 5678, 061 123 456, 087 123 4567
+        d = "0" + d[3:] if d.startswith("353") else d
+        return d.startswith("0") and 9 <= len(d) <= 10
+    if c == "AE":   # 04 123 4567, 050 123 4567, 800 123
+        d = "0" + d[3:] if d.startswith("971") else d
+        return (d.startswith("0") and len(d) in (9, 10)) or (d.startswith(("800", "600")) and 6 <= len(d) <= 10)
+    if c == "NZ":   # 09 123 4567, 021 123 4567, 0800 123 456
+        d = "0" + d[2:] if d.startswith("64") else d
+        return d.startswith("0") and 9 <= len(d) <= 11
     return False
 
 
@@ -287,6 +296,9 @@ _NURSE = {
           r"nursing licen[cs]e|nursing registration|college of nurses|CNO|BCCNM|OIIQ|CRNA|CLPNA|CRPNA|NSCN|NANB|CRNM|CLPNM|SRNA|CRNNL)\b",
     "uk": r"\b(NMC|Nursing and Midwifery Council|registered nurse|RGN|RMN|RNLD|RN)\b",
     "au": r"\b(AHPRA|Ahpra|NMBA|Nursing and Midwifery Board|registered nurse|enrolled nurse|RN|EN)\b",
+    "ie": r"\b(NMBI|Nursing and Midwifery Board|Register of Nurses|registered nurse|RGN|RPN|RCN|RNID|RM)\b",
+    "ae": r"\b(DHA|DOH|MOHAP|HAAD|Prometric|Dataflow|registered nurse|RN)\b",
+    "nz": r"\b(Nursing Council|NCNZ|Annual Practising Certificate|APC|registered nurse|enrolled nurse|nurse practitioner|RN|EN)\b",
 }
 _LICENCE = re.compile(r"\b(licen[cs](e|ure|ed)|registration|registered with|registered as|PIN|in good standing)\b", re.I)
 _NEEDED = re.compile(r"\b(required?|requires|must|essential|mandatory|current|active|valid|unrestricted|unencumbered|"

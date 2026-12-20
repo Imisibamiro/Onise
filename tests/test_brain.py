@@ -91,3 +91,30 @@ def test_an_employers_own_no_sponsorship_page_blocks_its_jobs_unless_the_ad_offe
     job.text = "Join our ward team. Visa sponsorship is available for this role."
     offer = ev.from_ad(job.text, job.title, "AU")
     assert decide(job, no + offer, policy).listed     # the ad's own offer is about this job: it wins
+
+
+def test_uae_law_lists_hospital_nurse_and_doctor_jobs_but_not_nationals_only_ads():
+    policy = load_policy("ae")
+    law = ev.country_law(policy["country_law"])
+    assert law and law[0].kind == "country_law" and "work permit" in law[0].quote
+    job = Job(id="1", country="AE", title="Registered Nurse - ICU", employer="Demo Hospital", url="https://example.org/1",
+              role={"family": "Nursing", "label": "ICU nurse"}, in_country=True, text="Join our ICU team in Abu Dhabi.")
+    d = decide(job, ev.from_ad(job.text, job.title, "AE") + law, policy)
+    assert (d.listed, d.basis) == (True, "visa_by_law")
+    job.title = job.text = "Registered Nurse - ICU (UAE National)"
+    d = decide(job, ev.from_ad(job.text, job.title, "AE") + law, policy)
+    assert (d.listed, d.rule) == (False, "ad_refuses")
+    assert ev.country_law(None) == [] and not load_policy("au").get("country_law")   # a Gulf-only rule
+
+
+def test_hse_page_counts_for_nurses_not_doctors():
+    policy = load_policy("ie")
+    page = ev.employer_page("https://careerhub.hse.ie/additional-document-non-eea-nationals/",
+                            "The Health Service Executive (HSE) is only in a position to sponsor you for an Employment "
+                            "Permit if the role you are applying for is on the Critical Skills Occupations List",
+                            date.today().isoformat())
+    nurse = Job(id="1", country="IE", title="Staff Nurse", employer="HSE", url="https://example.org/1",
+                role={"family": "Nursing", "label": "Registered Nurse"}, in_country=True, text="Staff nurse, medical ward.")
+    assert decide(nurse, ev.from_ad(nurse.text, nurse.title, "IE") + page, policy).basis == "employer_says"
+    doc = replace(nurse, title="Registrar in Paediatrics", role={"family": "Doctor", "label": "Registrar"})
+    assert not decide(doc, page, policy).listed

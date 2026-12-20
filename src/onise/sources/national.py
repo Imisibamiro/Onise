@@ -555,6 +555,140 @@ def nt_jobs(emp, _queries):
     return out
 
 
+# ---- Health New Zealand (jobs.tewhatuora.govt.nz): PeopleScout "jobtools", organisation 19739 -----------------------
+# One public JSON request (the board's own search page uses it) lists every open job with its title, district (agency),
+# region, town, posted and closing dates and link; each ad is a plain HTML page whose ad sits in "jobDesc".
+HNZ = "https://jobs.tewhatuora.govt.nz"
+HNZ_LIST = (HNZ + "/jobtools/jn_search_xml.pr_get_jobad_search_filters?in_filter_search=Y&in_organid=19739"
+            "&in_orderby=originaldate%20desc&in_jobDate=All&in_exact_phrase_match=Y&in_maxrows=5000")
+# the board's region names -> ISO 3166-2:NZ codes (countries.json); "Nelson - Marlborough" is one Health NZ district
+HNZ_REGIONS = {"northland": "NTL", "auckland": "AUK", "waikato": "WKO", "bay of plenty": "BOP", "lakes": "BOP",
+               "gisborne": "GIS", "tairawhiti": "GIS", "hawkes bay": "HKB", "hawke's bay": "HKB", "taranaki": "TKI",
+               "manawatu - whanganui": "MWT", "manawatu-whanganui": "MWT", "whanganui": "MWT", "midcentral": "MWT",
+               "wellington": "WGN", "wairarapa": "WGN", "tasman": "TAS", "nelson": "NSN", "marlborough": "MBH",
+               "west coast": "WTC", "canterbury": "CAN", "south canterbury": "CAN", "otago": "OTA", "southland": "STL"}
+HNZ_MARLBOROUGH = re.compile(r"\b(blenheim|marlborough|picton|wairau)\b", re.I)
+HNZ_NOT_A_TOWN = re.compile(r"all locations|work from where you are|various|multiple|aotearoa|new zealand", re.I)
+
+
+def _hnz_region(region, town):
+    r = (region or "").strip().lower().replace("\u0101", "a")
+    if r == "nelson - marlborough":
+        return "MBH" if HNZ_MARLBOROUGH.search(town or "") else "NSN"
+    return HNZ_REGIONS.get(r, "")
+
+
+def hnz_detail(url):
+    page = http(url)
+    start = page.find('class="col-lg-9 jobDesc"')
+    if start < 0:
+        raise SourceError("no advert on the page")
+    end = page.find('class="col-lg-3 jobDetails"', start)
+    body = page[page.find(">", start) + 1:page.rfind("<", start, end) if end > 0 else None]
+    return clean_desc(strip_html(body)), "", url, "", "", "NZ", ""
+
+
+def hnz_jobs(emp, _queries):
+    set_gap(HNZ, float(emp.get("gap", 1)))
+    try:
+        res = json.loads(http(HNZ_LIST))
+        rows = res["RASP"]["JOBS"][0]["jobs"]
+    except Exception as err:  # noqa: BLE001
+        raise SourceError(f"Health NZ jobs: list: {err.__class__.__name__}") from err
+    out = []
+    for v in rows:
+        href = html.unescape(v.get("href") or "").split("&in_orderby")[0]
+        if not href:
+            continue
+        url = HNZ + (href if href.startswith("/") else "/jobtools/" + href)
+        m = re.search(r"in_jnCounter=(\d+)", href)
+        key = "hnz:" + (m.group(1) if m else href.rstrip("/").split("/")[-1])
+        town = (v.get("location") or "").strip()
+        region = _hnz_region(v.get("region"), town)
+        town = "" if HNZ_NOT_A_TOWN.search(town) else town
+        place = ", ".join(x for x in (town, (v.get("region") or "").strip()) if x and not HNZ_NOT_A_TOWN.search(x))
+        out.append({"key": key, "title": re.sub(r"\s+", " ", html.unescape(v.get("positionTitle") or "")).strip(),
+                    "company": re.sub(r"\s+", " ", html.unescape(v.get("agency") or "Health New Zealand")).strip(),
+                    "loc": f"{place}, New Zealand" if place else "New Zealand", "region": region, "city": town,
+                    "url": url, "posted": iso_date(v.get("dateposted")), "closes": iso_date(v.get("closedate")),
+                    "time_type": v.get("jobtype") or "", "detail": lambda u=url: hnz_detail(u)})
+    if not out:
+        raise SourceError("Health NZ jobs: no vacancies in the answer")
+    return out
+
+
+# ---- Rezoomo (Ireland): each health employer's public job list, whole ads included ----------------------------------
+# The HSE regions and most Irish voluntary hospitals post on Rezoomo. The company page's own request answers with every
+# public job and its whole ad, so no ad pages are fetched. "internal" jobs (open to staff only) are left out.
+RZ = "https://www.rezoomo.com"
+RZ_API = RZ + "/index.cfm?action=api.front.company.getCompanyJobsExternal"
+RZ_PAGE = 100
+IE_COUNTIES = {"carlow": "CW", "cavan": "CN", "clare": "CE", "cork": "C", "donegal": "DL", "dublin": "D", "galway": "G",
+               "kerry": "KY", "kildare": "KE", "kilkenny": "KK", "laois": "LS", "leitrim": "LM", "limerick": "L",
+               "longford": "LD", "louth": "LH", "mayo": "MO", "meath": "MH", "monaghan": "MN", "offaly": "OY",
+               "roscommon": "RN", "sligo": "SO", "tipperary": "T", "waterford": "W", "westmeath": "WH", "wexford": "WX",
+               "wicklow": "WW"}
+IE_TOWNS = {"tullamore": "OY", "portlaoise": "LS", "mullingar": "WH", "navan": "MH", "naas": "KE", "letterkenny": "DL",
+            "castlebar": "MO", "drogheda": "LH", "dundalk": "LH", "ennis": "CE", "nenagh": "T", "clonmel": "T",
+            "tralee": "KY", "killarney": "KY", "ballinasloe": "G", "tallaght": "D", "blanchardstown": "D",
+            "beaumont": "D", "kells": "MH", "cashel": "T", "bantry": "C", "mallow": "C", "athlone": "WH",
+            "newcastle west": "L", "birr": "OY", "ardee": "LH", "crumlin": "D", "temple street": "D", "swords": "D"}
+
+
+def _ie_county(place):
+    low = (place or "").lower()
+    for name, code in list(IE_COUNTIES.items()) + list(IE_TOWNS.items()):
+        if re.search(r"\b" + re.escape(name) + r"\b", low):
+            return code
+    return ""
+
+
+def _rz_date(value):
+    try:
+        return datetime.strptime((value or "").strip(), "%B, %d %Y %H:%M:%S").date().isoformat()
+    except ValueError:
+        return ""
+
+
+def rezoomo(emp, _queries):
+    """Every public job of each Rezoomo company in the config's "companies" ({company address: employer name})."""
+    set_gap(RZ, float(emp.get("gap", 1)))
+    out, tally = [], _Tally(f"Rezoomo {emp['name']}")
+    for slug, name in emp["companies"].items():
+        for page in range(1, 21):
+            form = urllib.parse.urlencode({"action": "api.front.company.getCompanyJobsExternal", "companyUrl": slug,
+                                           "callType": "init", "queryFilters": "{}", "queryParams": "{}",
+                                           "page": page, "perPage": RZ_PAGE}).encode()
+            try:
+                res = json.loads(http(RZ_API, data=form, headers={"Content-Type": "application/x-www-form-urlencoded"}))
+                rows = (res.get("data") or {}).get("jobs") or [] if res.get("success") else None
+                if rows is None:
+                    raise SourceError(f"answer for {slug} was not a success")
+                tally.ok()
+            except Exception as err:  # noqa: BLE001
+                tally.failed(err)
+                break
+            for v in rows:
+                if "public" not in (v.get("scope") or []) or not v.get("isPublished", True) or not v.get("id"):
+                    continue
+                url = f"{RZ}/job/{v['id']}/"
+                place = re.sub(r"(^|,\s*)Ireland\s*$", "", (v.get("location") or "").strip()).strip(", ")
+                text = clean_desc(v.get("description") or "")
+                closes = _rz_date(v.get("expireDate")) if v.get("showClosingDate") else ""
+                out.append({"key": f"rz:{v['id']}", "title": re.sub(r"\s+", " ", html.unescape(v.get("name") or "")).strip(),
+                            "company": name, "loc": f"{place}, Ireland" if place else "Ireland",
+                            "region": _ie_county(place), "city": (v.get("loc") or place.split(",")[0]).strip(),
+                            "url": url, "posted": _rz_date(v.get("postDate")), "closes": closes,
+                            "time_type": ", ".join(v.get("type") or []),
+                            "detail": (lambda t=text, u=url: (t, "", u, "", "", "IE", ""))})
+            if len(rows) < RZ_PAGE:
+                break
+    tally.check()
+    if not out:
+        raise SourceError(f"Rezoomo {emp['name']}: no public jobs")
+    return out
+
+
 # ---- Job Bank (Canada): search result pages, then each ad posted on Job Bank itself --------------------------------
 JOBBANK = "https://www.jobbank.gc.ca"
 JB_SEARCH = JOBBANK + "/jobsearch/jobsearch?searchstring={q}&sort=D&page={page}"

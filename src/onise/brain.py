@@ -39,6 +39,7 @@ BASES = (
     ("sponsored_role", "Has sponsored nurses"),
     ("licensed", "Licensed to sponsor"),
     ("employer_says", "Employer says it sponsors"),
+    ("visa_by_law", "Employer arranges the visa by law"),
     ("other_staff", "Sponsors other staff, no nurse record"),
 )
 NURSE_FAMILIES = ("Nursing", "Advanced nursing")
@@ -93,6 +94,8 @@ def usable(ev: Evidence, job: Job, policy: dict, today: date):
         return None, None  # notes, and kinds this country doesn't use
     if ev.kind == "ad_offer" and not quote_is_in(ev.quote, job.title, job.text):
         return None, "the quoted words aren't in the ad"
+    if ev.kind == "country_law" and not (ev.url and ev.quote and ev.checked):
+        return None, "the law's words, link or date checked are missing"
     if ev.kind == "employer_page":
         if not ev.url or not VISA_WORDS.search(ev.quote or ""):
             return None, "the employer page doesn't mention visas or sponsorship"

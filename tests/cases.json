@@ -445,6 +445,46 @@
    "country": "UK",
    "text": "This role may not be eligible for sponsorship under the Skilled Worker route.",
    "expect": "no offer"
+  },
+  {
+   "country": "NZ",
+   "text": "Visa support available for the right candidate.",
+   "expect": "offers"
+  },
+  {
+   "country": "NZ",
+   "text": "We are an Accredited Employer and can provide you support in gaining an Accredited Employer Work Visa.",
+   "expect": "offers"
+  },
+  {
+   "country": "NZ",
+   "text": "The successful candidate must be eligible to work in New Zealand or hold a valid NZ visa.",
+   "expect": "refuses"
+  },
+  {
+   "country": "NZ",
+   "text": "You must hold an appropriate registration and be eligible to work in Mental Health, with a current APC.",
+   "expect": "no offer"
+  },
+  {
+   "country": "AE",
+   "text": "Specialist Internal Medicine (UAE National)",
+   "expect": "refuses"
+  },
+  {
+   "country": "AE",
+   "text": "Relocation expenses (nursing license, visa, flight, etc.) are covered.",
+   "expect": "offers"
+  },
+  {
+   "country": "IE",
+   "text": "The HSE will sponsor a Critical Skills Employment Permit for the successful candidate.",
+   "expect": "offers"
+  },
+  {
+   "country": "IE",
+   "text": "Applicants must have permission to work in Ireland.",
+   "expect": "refuses"
   }
  ],
  "employer_filings": [

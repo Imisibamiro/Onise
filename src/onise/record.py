@@ -20,6 +20,8 @@ EVIDENCE_KINDS = (
     "role_record",         # public records: the employer has sponsored this occupation
     "licence",             # on a government register of employers licensed to sponsor
     "employer_page",       # the employer's own web page says it sponsors (quote, link, date checked)
+    "country_law",         # the country's own law makes the employer obtain every foreign hire's work permit and visa
+                           # (UAE: owner, 2026-12-20); quote, link and date checked, from the policy file
     "other_staff_record",  # public records: the employer has sponsored other, non-nurse staff
     "note",                # context shown to members, never a reason to list (e.g. "may be exempt from the H-1B lottery")
 )

@@ -1,0 +1,38 @@
+{
+ "version": "ae-2026-12-20.1",
+ "country": "AE",
+ "country_name": "the United Arab Emirates",
+ "about": "UAE (owner, 2026-12-20, chose 'any hospital job'): Gulf employers obtain every foreign hire's work permit and residence visa, so a hospital job open to non-nationals counts (basis visa_by_law), for nurses and doctors. Ads for UAE nationals only are refused by their own words. A Gulf-only rule: never copy it to other countries. Bump the version on change.",
+ "max_age_days": 120,
+ "max_age_via": [
+  "snapshot",
+  "search"
+ ],
+ "open_check": {
+  "board": 3,
+  "inbox": 3,
+  "snapshot": 3,
+  "workday": 16,
+  "search": 5,
+  "search_keep_days": 14
+ },
+ "counts_as": {
+  "ad_offer": "ad_offer",
+  "employer_page": "employer_says",
+  "country_law": "visa_by_law"
+ },
+ "min_count": {},
+ "other_staff_families": [],
+ "employer_page_max_age_days": 45,
+ "country_law": {
+  "name": "UAE Labour Law (Federal Decree-Law No. 33 of 2021), Article 6",
+  "url": "https://faolex.fao.org/docs/pdf/uae217212E.pdf",
+  "quote": "It is not permissible to undertake work in the UAE and the employer may not recruit or employ any worker, except after obtaining a work permit from the Ministry",
+  "checked": "2026-12-20",
+  "families": [
+   "Nursing",
+   "Advanced nursing",
+   "Doctor"
+  ]
+ }
+}

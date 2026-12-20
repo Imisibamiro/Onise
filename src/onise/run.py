@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 import hashlib
 import html
 import json
@@ -450,6 +451,11 @@ def decide_all(cc, country, items, sponsors, policy):
     return [x for part in parts for x in part]
 
 
+@functools.lru_cache(maxsize=None)
+def _country_law(cc):
+    return load_policy(cc).get("country_law")
+
+
 def gather_evidence(cc, country, job, emp, sponsors):
     found = ev.from_ad(job.text, job.title, job.country, url=job.url, checked=date.today().isoformat(),
                        doctor=doctors.is_doctor(job.role))
@@ -465,6 +471,11 @@ def gather_evidence(cc, country, job, emp, sponsors):
             entry = None  # a practice or care home with the same name elsewhere holds that licence, not this one
             LICENCE_ELSEWHERE.add(job.id)
         found += ev.uk_licence(entry) if cc == "uk" else ev.ca_lmia(entry)
+    # The UAE (owner, 2026-12-20): the law makes the employer get every foreign hire's work permit and visa, so a
+    # hospital job there counts for the roles the policy names; an ad for nationals only is refused by its own words
+    law = _country_law(cc)
+    if law and (job.role or {}).get("family") in law.get("families", []):
+        found += ev.country_law(law)
     # The employer's own page saying it doesn't sponsor (owner-approved, quoted word for word) goes on every one of its
     # jobs: the brain blocks them unless the ad itself offers sponsorship
     if emp.get("refuseUrl") and emp.get("refuseQuote") and emp.get("refuseChecked"):
@@ -918,7 +929,7 @@ def _review_table(out_dir, results, prev_jobs):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="One daily run for one country.")
-    ap.add_argument("country", choices=["us", "uk", "ca", "au"])
+    ap.add_argument("country", choices=["us", "uk", "ca", "au", "nz", "ae", "ie"])
     ap.add_argument("--accept", action="store_true", help="publish even if the run checks flag a big change")
     ap.add_argument("--no-search", action="store_true", help="skip Indeed")
     ap.add_argument("--searches", type=int, default=8)

@@ -1,0 +1,16 @@
+{
+ "version": "nz-2026-12-20.1",
+ "country": "NZ",
+ "country_name": "New Zealand",
+ "about": "New Zealand: no public list of sponsors. An ad that offers a visa counts, and so does the employer's own page saying it employs migrants on work or residence visas (owner, 2026-12-20: Health NZ's international-candidates page counts for its nurse, midwife and doctor ads, like the NHS exception). Ads that ask for existing NZ work rights are refused as everywhere. Doctors follow the same rule here (unlike Australia). Bump the version on change.",
+ "max_age_days": 120,
+ "max_age_via": ["snapshot", "search"],
+ "open_check": {"board": 3, "inbox": 3, "snapshot": 3, "workday": 16, "search": 5, "search_keep_days": 14},
+ "counts_as": {
+  "ad_offer": "ad_offer",
+  "employer_page": "employer_says"
+ },
+ "min_count": {},
+ "other_staff_families": [],
+ "employer_page_max_age_days": 45
+}

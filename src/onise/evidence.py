@@ -122,6 +122,15 @@ def employer_page(url: str, quote: str, checked: str) -> list[Evidence]:
                      checked=checked)]
 
 
+def country_law(law: dict | None) -> list[Evidence]:
+    """The country's law making the employer get every foreign hire's work permit (policy "country_law": name, url,
+    quote copied word for word, checked). Only countries whose policy has it (the UAE)."""
+    if not law or not law.get("url") or not law.get("quote"):
+        return []
+    return [Evidence("country_law", f'{law["name"]}: "{law["quote"]}"', law["name"], quote=law["quote"], url=law["url"],
+                     checked=law.get("checked", ""))]
+
+
 def employer_refusal(url: str, quote: str, checked: str) -> list[Evidence]:
     """The employer's own page saying it doesn't sponsor (approved by the owner). The quote is copied word for word."""
     if not url:

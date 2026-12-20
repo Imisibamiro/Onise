@@ -1,0 +1,31 @@
+{
+ "version": "ie-2026-12-20.1",
+ "country": "IE",
+ "country_name": "Ireland",
+ "about": "Ireland: no public list of sponsors. An ad that offers a permit or sponsorship counts; so does the HSE's own page saying it sponsors Employment Permits for roles on the Critical Skills Occupations List (owner, 2026-12-20), for HSE nurse jobs only (nurses are on that list). Voluntary hospitals (Mater, St James's, Coombe...) are other employers: their ads must offer it. Doctors: only the ad's own offer. Ads asking for existing permission to work or a Stamp are refused. Bump the version on change.",
+ "max_age_days": 120,
+ "max_age_via": [
+  "snapshot",
+  "search"
+ ],
+ "open_check": {
+  "board": 3,
+  "inbox": 3,
+  "snapshot": 3,
+  "workday": 16,
+  "search": 5,
+  "search_keep_days": 14
+ },
+ "counts_as": {
+  "ad_offer": "ad_offer",
+  "employer_page": "employer_says"
+ },
+ "min_count": {},
+ "other_staff_families": [],
+ "employer_page_max_age_days": 45,
+ "counts_as_by_family": {
+  "Doctor": {
+   "ad_offer": "ad_offer"
+  }
+ }
+}

@@ -38,7 +38,7 @@ from onise.sources.web import clean_desc
 ALL = "https://storage.stapply.ai/jobs/v1/all.parquet"
 MANIFEST = "https://storage.stapply.ai/jobs/v1/manifest.json"
 BOARD = "Open job data"
-ISO = {"us": "US", "uk": "GB", "ca": "CA", "au": "AU"}
+ISO = {"us": "US", "uk": "GB", "ca": "CA", "au": "AU", "nz": "NZ", "ae": "AE", "ie": "IE"}
 COLS = ["url", "title", "company", "ats_type", "location", "region", "posted_at", "fetched_at", "application_deadline",
         "employment_type"]
 SPONSOR_WORDS = r"sponsor|visa|h-?1b|green card|eb-?3|immigra|work permit|lmia|skilled worker|subclass 482"
@@ -80,7 +80,7 @@ def title_pattern(cc: str = "") -> str:
     Australia also looks at doctors' titles (onise/doctors.py)."""
     roles = json.loads((CONFIG / "roles.json").read_text())["roles"]
     words = {t for r in roles if r.get("include", True) for t in r["us"] + r.get("licence_titles", [])} | \
-        {"nurse", "nursing", "midwife", "carer"} | (set(doctors.TITLE_WORDS) if cc.lower() == "au" else set())
+        {"nurse", "nursing", "midwife", "carer"} | (set(doctors.TITLE_WORDS) if cc.lower() in ("au", "nz", "ae", "ie") else set())
     # longest first, then a-z: the same text in every run, so the day's rows are found in the cache (sorted by length
     # alone, equal lengths came out in a different order each run and every run read the copy again: ~10 minutes)
     return "(^|[^a-z])(" + "|".join(re.escape(w) for w in sorted(words, key=lambda w: (-len(w), w))) + ")([^a-z]|$)"

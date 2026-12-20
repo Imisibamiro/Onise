@@ -30,6 +30,12 @@ ALIASES = {
            (r"\binfirmi[eè]re?s?( clinicienne)?\b", "Registered Nurse")],
     "au": [(r"\benrolled nurse\b|^en\b|\ben\s*[-–]", "Nursing Associate"),
            (r"\b(assistant in nursing|\bain\b|personal care (worker|assistant)|aged care worker|care worker|support worker)\b", "Personal Care Aide")],
+    "ie": [(r"\b(health care assistant|healthcare assistant|\bhca\b|care assistant|multi.?task attendant|support worker)\b",
+            "Healthcare Assistant")],
+    "nz": [(r"\bregistered\s*(nurses?\s*)?(/|\bor\b|\band\b|&)\s*enrolled nurses?\b", "Registered Nurse"),
+           (r"\benrolled nurse\b|^en\b|\ben\s*[-–]", "Nursing Associate"),
+           (r"\b(health care assistant|healthcare assistant|\bhca\b|caregiver|care giver|support worker|kaiāwhina|kaiawhina)\b",
+            "Personal Care Aide")],
 }
 NOT_NURSING = re.compile(r"\b(dental|veterinary|vet|nursery|student|apprentice\w*|trainee|graduate programme|cadet|"
                          r"midwi\w*|doctor|physician|pharmacist|physio\w*|occupational therapist|paramedic)\b", re.I)
@@ -50,6 +56,18 @@ LABELS = {
            "Labor and delivery or maternity nurse": "Maternity nurse", "Long-term care nurse": "Aged care nurse",
            "Perioperative (OR) nurse": "Perioperative (theatre) nurse", "Psychiatric nurse": "Mental health nurse",
            "Emergency (ER) nurse": "Emergency nurse", "Charge nurse or nurse manager": "Nurse unit manager or team leader"},
+    "ie": {"Perioperative (OR) nurse": "Theatre nurse", "Emergency (ER) nurse": "Emergency department nurse",
+           "Pediatric nurse": "Children's nurse", "Labor and delivery or maternity nurse": "Midwife or maternity nurse",
+           "Psychiatric nurse": "Psychiatric nurse (RPN)", "Charge nurse or nurse manager": "Clinical nurse manager",
+           "Long-term care nurse": "Nursing home nurse", "ICU nurse": "Critical care (ICU) nurse"},
+    "ae": {"Pediatric nurse": "Paediatric nurse", "Labor and delivery or maternity nurse": "Maternity nurse",
+           "Perioperative (OR) nurse": "Operating theatre nurse", "Emergency (ER) nurse": "Emergency nurse",
+           "Charge nurse or nurse manager": "Charge nurse or head nurse", "Licensed practical nurse": "Practical nurse"},
+    "nz": {"Licensed practical nurse": "Enrolled nurse", "Nursing assistant": "Health care assistant",
+           "Personal care aide or caregiver": "Health care assistant or caregiver", "Pediatric nurse": "Paediatric nurse",
+           "Labor and delivery or maternity nurse": "Maternity nurse", "Long-term care nurse": "Aged care nurse",
+           "Perioperative (OR) nurse": "Perioperative (theatre) nurse", "Psychiatric nurse": "Mental health nurse",
+           "Emergency (ER) nurse": "Emergency nurse", "Charge nurse or nurse manager": "Charge nurse manager"},
 }
 
 # Indeed often names the employer only as "NHS" or "NHS Scotland"; the ad text names the trust or health board
@@ -186,8 +204,8 @@ class Country:
     def match(self, title, region=""):
         if self.cc == "us":
             return self.roles.match(title)
-        if self.cc == "au":   # Australian doctors (onise/doctors.py): their own family, judged and written apart
-            doctor = doctors.match(title)
+        if self.cc in ("au", "nz", "ae", "ie"):   # doctors (onise/doctors.py): their own family, judged and written apart
+            doctor = doctors.match(title, self.cc)
             if doctor:
                 return doctor
         # a job for a nurse or a midwife is a nurse's job too: "Registered Nurse/Midwife", "Clinical Nurse/Midwife -
