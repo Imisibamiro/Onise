@@ -101,6 +101,32 @@
    "note": "NSW Health's job board (jobs.health.nsw.gov.au), where every NSW local health district, NSW Ambulance and the other NSW Health services post their ads. Each ad's employer is its health service line, matched like any other employer; only an employer with its own checked sponsorship quote (e.g. Western NSW LHD) gets more than the ad's own words. Added 2026-12-20."
   },
   {
+   "name": "Careers.vic",
+   "kind": "State job board",
+   "ats": "vic_careers",
+   "multi": true,
+   "careers": "https://www.careers.vic.gov.au",
+   "gap": 1,
+   "queries": [
+    "nurse",
+    "midwife",
+    "medical officer",
+    "registrar",
+    "psychiatrist",
+    "specialist"
+   ],
+   "skip": [
+    "Bayside Health",
+    "Alfred Health",
+    "Barwon Health",
+    "Grampians Health",
+    "Western Health",
+    "Albury Wodonga Health",
+    "Monash Health"
+   ],
+   "note": "The Victorian Government's job board (careers.vic.gov.au), where Victoria's public health services post their ads beside the other agencies. Read: the Medicine, nursing and midwifery occupation plus the search terms. Each ad's employer is its organisation line; employers in 'skip' are read from their own careers sites instead. Added 2026-12-20."
+  },
+  {
    "name": "SA Health",
    "kind": "State health service",
    "ats": "careers_site",

@@ -405,6 +405,16 @@
    "country": "AU",
    "text": "Southern NSW Local Health District has the potential to support visa sponsorship for eligible applicants who meet the essential criteria for the role.",
    "expect": "offers"
+  },
+  {
+   "country": "AU",
+   "text": "Sponsorship for temporary and permanent visa's offered.",
+   "expect": "offers"
+  },
+  {
+   "country": "AU",
+   "text": "Sponsorship for temporary visas is not offered for this position.",
+   "expect": "refuses"
   }
  ],
  "employer_filings": [

@@ -429,6 +429,78 @@ def nsw_health(emp, _queries):
     return out
 
 
+# ---- Careers.vic (Victorian Government): every Victorian public health service's ads beside the other agencies' ----
+# Result pages by plain link, 15 rows each, for the "Medicine, nursing and midwifery" occupation and each search term;
+# each row gives the title, the organisation, the work type, the region and the closing date. The ad page holds an
+# overview (work type, salary, grade, location) and the ad.
+VIC = "https://www.careers.vic.gov.au"
+VIC_LISTS = ["occupation%5B0%5D=6307"]   # Medicine, nursing and midwifery; the search terms are added after it
+VIC_MAX_PAGES = 60   # per list; 15 rows a page
+
+
+def _vic_rows(page):
+    """[(slug, title, organisation, {label: value})] from one result page."""
+    out = []
+    for part in page.split('class="rpl-text-link rpl-u-focusable-inline" href="/job/')[1:]:
+        slug = part.split('"', 1)[0]
+        lines = [x.strip() for x in html.unescape(re.sub(r"<[^>]+>", "\n", part[:6000])).split("\n") if x.strip()][1:]
+        if len(lines) < 2:
+            continue
+        fields = {lines[i].rstrip(":"): lines[i + 1] for i in range(2, len(lines) - 1) if lines[i].endswith(":")}
+        out.append((slug, lines[0], lines[1], fields))
+    return out
+
+
+def vic_detail(url):
+    page = http(url)
+    start = page.find("<h2>Overview</h2>")
+    desc = page.find("field--name-description", start)
+    if start < 0 or desc < 0:
+        raise SourceError("no advert on the page")
+    end = page.find("</rpl-page-component>", desc)
+    text = clean_desc(strip_html(page[start:end if end > 0 else None]))
+    closes = re.search(r"<h4[^>]*>\s*(Applications close [^<]+?)\s*</h4>", page)
+    if closes:   # the site's own line beside the Apply button: "Applications close Thursday 7 January 2027 at 11.59pm"
+        text = f"{html.unescape(closes.group(1)).strip()}\n\n{text}"
+    return text, "", url, "", "", "AU", ""
+
+
+def vic_careers(emp, queries):
+    set_gap(VIC, float(emp.get("gap", 1)))
+    tally, seen, out = _Tally("Careers.vic result pages"), set(), []
+    skip = {n.lower() for n in emp.get("skip") or []}
+    lists = VIC_LISTS + [f"keywords={urllib.parse.quote_plus(q)}" for q in emp.get("queries") or queries]
+    for what in lists:
+        for pg in range(VIC_MAX_PAGES):
+            try:
+                rows = _vic_rows(http(f"{VIC}/jobs?{what}&page={pg}"))
+                tally.ok()
+            except Exception as err:  # noqa: BLE001
+                tally.failed(err)
+                break
+            new = [r for r in rows if r[0] not in seen]
+            if not new:
+                break   # past the last page
+            for slug, title, org, fields in new:
+                seen.add(slug)
+                if org.lower() in skip:
+                    continue   # an employer whose own careers site we read: its ads come from there
+                url = f"{VIC}/job/{slug}"
+                closes = ""
+                try:   # "Sunday 10 January 2027"
+                    closes = datetime.strptime(fields.get("Applications close", ""), "%A %d %B %Y").date().isoformat()
+                except ValueError:
+                    pass
+                region = fields.get("Location", "")
+                out.append({"key": f"vic:{slug.rsplit('-', 1)[-1]}", "title": title, "company": org,
+                            "loc": f"{region}, VIC" if region else "VIC", "url": url, "posted": "", "closes": closes,
+                            "time_type": fields.get("Work Type", ""), "detail": lambda u=url: vic_detail(u)})
+    tally.check()
+    if not out:
+        raise SourceError(f"Careers.vic: no ads ({tally.bad} failed requests)")
+    return out
+
+
 # ---- Job Bank (Canada): search result pages, then each ad posted on Job Bank itself --------------------------------
 JOBBANK = "https://www.jobbank.gc.ca"
 JB_SEARCH = JOBBANK + "/jobsearch/jobsearch?searchstring={q}&sort=D&page={page}"
