@@ -473,8 +473,10 @@ def gather_evidence(cc, country, job, emp, sponsors):
         found += ev.uk_licence(entry) if cc == "uk" else ev.ca_lmia(entry)
     # The UAE (owner, 2026-12-20): the law makes the employer get every foreign hire's work permit and visa, so a
     # hospital job there counts for the roles the policy names; an ad for nationals only is refused by its own words
+    # (only for the hospitals in the country's own list, owner 2026-12-21: the open job data and job searches also carry
+    # recruitment agencies and non-health employers, which the rule doesn't cover; their ads still count if they offer it)
     law = _country_law(cc)
-    if law and (job.role or {}).get("family") in law.get("families", []):
+    if law and (job.role or {}).get("family") in law.get("families", []) and (emp.get("ats") or emp.get("configured")):
         found += ev.country_law(law)
     # The employer's own page saying it doesn't sponsor (owner-approved, quoted word for word) goes on every one of its
     # jobs: the brain blocks them unless the ad itself offers sponsorship
