@@ -39,7 +39,7 @@ BASES = (
     ("sponsored_role", "Has sponsored nurses"),
     ("licensed", "Licensed to sponsor"),
     ("employer_says", "Employer says it sponsors"),
-    ("visa_by_law", "Employer arranges the visa by law"),
+    ("visa_by_law", "Open to non-nationals"),
     ("other_staff", "Sponsors other staff, no nurse record"),
 )
 NURSE_FAMILIES = ("Nursing", "Advanced nursing")

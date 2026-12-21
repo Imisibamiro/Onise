@@ -1,5 +1,5 @@
 name: daily
-# One run per country, every 3 hours (owner, 2026-12-11). GitHub's own schedule started this hours late, so there is
+# One run per country, every 3 hours (owner, 2026-12-11; New Zealand and the UAE from 2026-12-21, Ireland held back). GitHub's own schedule started this hours late, so there is
 # none here: a Cloudflare Worker cron starts it with "run workflow" at 01:17, 04:17, ... 22:17 UTC (the 16:17 run
 # catches the open job data published about 14:30). Only the 04:17 run reads the PageUp boards (pageup: false on the
 # others), so the AWS-WAF boards are visited once a day as before.
@@ -20,7 +20,7 @@ on:
       countries:
         description: "Which countries to run, as a JSON list"
         type: string
-        default: '["us", "uk", "ca", "au"]'
+        default: '["us", "uk", "ca", "au", "nz", "ae"]'
       pageup:
         description: "PageUp (Australia): read the boards in this run (the Worker reads them once a day)"
         type: boolean
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        country: ${{ fromJSON(inputs.countries || '["us", "uk", "ca", "au"]') }}
+        country: ${{ fromJSON(inputs.countries || '["us", "uk", "ca", "au", "nz", "ae"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     env:
@@ -198,10 +198,11 @@ jobs:
           cp work/data/out/$CC/inbox_runners.csv work/data/out/$CC/employer_refusals.csv "results/data/onise/$CC/" 2>/dev/null || true
           # the listed jobs' ad texts (this private repository only: the public run log never shows them)
           rm -rf "results/data/onise/$CC/ads" && cp -r "work/data/out/$CC/ads" "results/data/onise/$CC/ads" 2>/dev/null || true
-          # Australia's doctors: their own list, never mixed into the nurse jobs (nurse-jobs builds /au/doctors/ from it)
-          if [ "$CC" = au ] && [ -f work/data/out/au/doctors.json ]; then
-            cp work/data/out/au/doctors.json work/data/out/au/doctor_decisions.csv work/data/out/au/doctors_run.json results/data/onise/au/
-            rm -rf results/data/onise/au/doctor_ads && cp -r work/data/out/au/doctor_ads results/data/onise/au/doctor_ads 2>/dev/null || true
+          # Doctors (Australia, New Zealand, the UAE): their own list, never mixed into the nurse jobs (nurse-jobs builds
+          # /<cc>/doctors/ from it)
+          if [ -f "work/data/out/$CC/doctors.json" ] && { [ "$CC" = au ] || [ "$CC" = nz ] || [ "$CC" = ae ]; }; then
+            cp work/data/out/$CC/doctors.json work/data/out/$CC/doctor_decisions.csv work/data/out/$CC/doctors_run.json "results/data/onise/$CC/"
+            rm -rf "results/data/onise/$CC/doctor_ads" && cp -r "work/data/out/$CC/doctor_ads" "results/data/onise/$CC/doctor_ads" 2>/dev/null || true
           fi
           if [ "$CC" = us ]; then cp work/data/support_sponsors.json work/data/support_phones.json "results/data/onise/us/" 2>/dev/null || true; fi
           cd results
