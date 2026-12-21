@@ -1,5 +1,5 @@
 {
- "_about": "UAE hospital groups Onise reads. Every job here counts under the UAE law rule (policy ae.json); ads for UAE nationals only are refused. Aster's Oracle board is left out: all its UAE ads are from 2020-2024 (checked 2026-12-20).",
+ "_about": "UAE hospital groups Onise reads. Every job here counts under the UAE law rule (policy ae.json); ads for UAE nationals only are refused. Aster's old Oracle board (hcdt.fa.us2, CX_1) is left out: its ads are mostly 2020-2025 and in India (checked 2026-12-21); Aster's current board is listed below.",
  "employers": [
   {
    "name": "SEHA (PureHealth)",
@@ -38,6 +38,60 @@
    },
    "careers": "https://jobs.clevelandclinic.org",
    "note": "Cleveland Clinic's own job search, UAE jobs only (32 on 2026-12-20). Its nursing page offers 'Relocation expenses (nursing license, visa, flight, etc.)'. Added 2026-12-20."
+  },
+  {
+   "name": "Sheikh Shakhbout Medical City (SSMC)",
+   "kind": "Hospital",
+   "ats": "oracle",
+   "host": "fa-eutv-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1001",
+   "careers": "https://fa-eutv-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001",
+   "note": "Abu Dhabi. Same Oracle host as SEHA, own site 'SSMC' (199 jobs, none shared with SEHA CX_1, checked 2026-12-21). Added 2026-12-21."
+  },
+  {
+   "name": "Aster DM Healthcare",
+   "kind": "Private hospital group",
+   "ats": "oracle",
+   "host": "hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com",
+   "site": "CX",
+   "careers": "https://hcdtgccprod-iayeqy.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX",
+   "note": "Aster and Medcare hospitals and clinics. Board also lists Qatar, Oman, Saudi and India jobs; only UAE jobs are kept. Added 2026-12-21."
+  },
+  {
+   "name": "American Hospital Dubai",
+   "kind": "Hospital",
+   "ats": "oracle",
+   "host": "fa-epvs-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1",
+   "careers": "https://fa-epvs-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1",
+   "note": "Site 'American Hospital'; all ads in the UAE, posted 2026 (checked 2026-12-21). Added 2026-12-21."
+  },
+  {
+   "name": "King's College Hospital London, Dubai",
+   "kind": "Hospital",
+   "ats": "oracle",
+   "host": "effb.fa.em3.oraclecloud.com",
+   "site": "KingsCareerPortal",
+   "careers": "https://effb.fa.em3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/KingsCareerPortal",
+   "note": "All ads in Dubai. Some ads are for Emirati nationals only and are refused by the UAE rule. Added 2026-12-21."
+  },
+  {
+   "name": "Sheikh Khalifa Medical City Ajman (SKMCA)",
+   "kind": "Hospital",
+   "ats": "oracle",
+   "host": "fa-exqb-saasfaprod1.fa.ocs.oraclecloud.com",
+   "site": "CX_1003",
+   "careers": "https://fa-exqb-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1003",
+   "note": "Ajman. Site 'SKMCA'. Added 2026-12-21."
+  },
+  {
+   "name": "Specialized Rehabilitation Hospital",
+   "kind": "Hospital",
+   "ats": "oracle",
+   "host": "eftr.fa.em2.oraclecloud.com",
+   "site": "CX",
+   "careers": "https://eftr.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX",
+   "note": "Abu Dhabi. Site 'Specialized Rehabilitation Hospital'; all ads in the UAE (checked 2026-12-21). Added 2026-12-21."
   }
  ]
 }

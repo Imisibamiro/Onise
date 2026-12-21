@@ -23,6 +23,33 @@
    "sponsorRoles": [
     "Nursing Associate"
    ]
+  },
+  {
+   "name": "Bupa New Zealand",
+   "kind": "Aged care",
+   "ats": "careers_site",
+   "careers": "https://careers.bupa.co.nz",
+   "sitemaps": [
+    "https://careers.bupa.co.nz/sitemap.xml"
+   ],
+   "sponsorUrl": "https://careers.bupa.co.nz/moving-to-nz",
+   "sponsorQuote": "Bupa is an accredited employer with Immigration New Zealand. This means we can support your 'Accredited Employer Work Visa'.",
+   "sponsorFamilies": [
+    "Nursing",
+    "Advanced nursing"
+   ],
+   "sponsorFound": "2026-12-21",
+   "sponsorChecked": "2026-12-21",
+   "sponsorNote": "Employer's own page says it hires from overseas on work visas: counts under the NZ rule; owner said add it on 2026-12-21. Ads asking for existing NZ work rights are still refused.",
+   "note": "Bupa's TalentBrew careers site; robots.txt blocks /search-jobs/, so jobs are read from the sitemap (job pages carry JobPosting). Added 2026-12-21."
+  },
+  {
+   "name": "Summerset",
+   "kind": "Aged care",
+   "ats": "smartrecruiters",
+   "token": "Summerset1",
+   "careers": "https://www.careers.summerset.co.nz",
+   "note": "SmartRecruiters company Summerset1 (also lists a few Australia jobs; only NZ jobs are kept). Its page https://www.careers.summerset.co.nz/moving-to-nz offers support packages to overseas nurses but never says it supports a visa, so it is not used as proof (checked 2026-12-21): only ads that offer sponsorship themselves are listed. Added 2026-12-21."
   }
  ]
 }
