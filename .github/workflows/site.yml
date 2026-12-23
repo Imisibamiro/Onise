@@ -1,0 +1,49 @@
+name: site
+# After the general jobs run: gives the site that shows its lists the new ones. The site's code and rules are private, so they come from
+# the site's own private storage. This repository is public and so are its logs: they show counts only. Never use actions/cache or
+# upload-artifact in this file. A test of the general run (a push) doesn't start it, and if a list looks wrong the site keeps the old one.
+on:
+  workflow_run:
+    workflows: [general]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      again:
+        description: "Also when the site already has these lists"
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ENDPOINT_URL: ${{ secrets.GENERAL_STORE_URL }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - name: Fetch the site's code
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SITE_STORE_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SITE_STORE_SECRET }}
+        run: |
+          aws s3 cp "s3://${{ secrets.SITE_STORE_NAME }}/code/step.tar.gz" step.tar.gz --only-show-errors
+          tar xzf step.tar.gz
+      - name: Update the site's list
+        env:
+          LISTS_KEY: ${{ secrets.GENERAL_STORE_KEY }}
+          LISTS_SECRET: ${{ secrets.GENERAL_STORE_SECRET }}
+          LISTS_NAME: ${{ secrets.GENERAL_STORE_NAME }}
+          SITE_KEY: ${{ secrets.SITE_STORE_KEY }}
+          SITE_SECRET: ${{ secrets.SITE_STORE_SECRET }}
+          SITE_NAME: ${{ secrets.SITE_STORE_NAME }}
+          AGAIN: ${{ inputs.again }}
+        run: bash site/scripts/step.sh
