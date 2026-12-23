@@ -33,6 +33,11 @@ ignore = ["E501"]
 # carried over from the first pipeline as they were; tidy when next changed
 "src/onise/registers/*" = ["E731", "E741", "B023", "B034"]
 "src/onise/places.py" = ["E731", "E741", "B023"]
+# the country rules, copied as they were checked
+"src/onise/general/world/names.py" = ["E701", "E702", "E741", "B007", "I"]
+"src/onise/general/world/gb_ie_nl.py" = ["E701", "E702", "E741", "B007", "I"]
+"src/onise/general/world/ca_au_nz.py" = ["E701", "E702", "E741", "B007", "I"]
+"src/onise/general/world/de_dk_se.py" = ["E701", "E702", "E741", "B007", "I"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,13 @@
+{
+ "about": "Settings for the nine other countries. look_up_by: the day a visa rule in the code may change; the run says so once it has passed. source is the official list behind a job shown for its employer.",
+ "max_age_days": 120,
+ "gb": {"look_up_by": "2027-04-01", "look_up": "Skilled Worker pay rates", "source": "UK register of licensed sponsors (Home Office)"},
+ "ie": {"look_up_by": "2027-03-01", "look_up": "employment permit minimum pay", "source": "Employment permits issued to companies (Department of Enterprise, Tourism and Employment)"},
+ "nl": {"look_up_by": "2028-01-01", "look_up": "highly skilled migrant pay", "source": "Public register of recognised sponsors (IND)"},
+ "ca": {"look_up_by": "2027-07-01", "look_up": "high-wage threshold by province, and a new quarter of the employer list", "source": "Positive LMIA employers list (Employment and Social Development Canada)"},
+ "au": {"look_up_by": "2027-07-01", "look_up": "Skills in Demand visa pay floor, and whether an official sponsor register is out", "source": ""},
+ "nz": {"look_up_by": "", "look_up": "", "source": ""},
+ "de": {"look_up_by": "", "look_up": "", "source": ""},
+ "dk": {"look_up_by": "", "look_up": "", "source": ""},
+ "se": {"look_up_by": "", "look_up": "", "source": ""}
+}

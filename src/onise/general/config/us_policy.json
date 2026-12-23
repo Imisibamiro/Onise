@@ -1,0 +1,8 @@
+{
+ "about": "Settings for the general US run. paused: states whose public universities and agencies have stopped new H-1B filings; their jobs wait in 'maybe' until a person checks the pause has ended and removes the line (the run warns once the date passes).",
+ "max_age_days": 120,
+ "open_check_days": 21,
+ "undated_systems_left_out": ["pageup", "peopleadmin", "brassring", "jobvite"],
+ "paused": {"Texas": "2027-05-31", "Florida": "2027-01-05"},
+ "period": "October 2025 to September 2026"
+}

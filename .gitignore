@@ -6,3 +6,8 @@ __pycache__/
 .env
 cache/
 out/
+
+# the general run: the paid list and its private inputs
+data/general/
+*.parquet
+*.npz

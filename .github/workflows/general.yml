@@ -1,0 +1,87 @@
+name: general
+# The general jobs run: ten countries, split into shards. It shares nothing with the nurse run (daily.yml).
+# Started by "run workflow" only; there is no schedule here. A push to the branch general-jobs is a test: it does the same
+# work but saves into test/ in the storage, never over the lists in general/.
+# This repository is public, so the list and the private inputs live in private storage (Cloudflare R2) and pass from job
+# to job through it. Never use actions/cache or upload-artifact in this file: anyone can open those. Logs show counts only.
+on:
+  push:
+    branches: [general-jobs]
+  workflow_dispatch:
+    inputs:
+      refresh_lists:
+        description: "Fetch the official employer lists first (once a week)"
+        type: boolean
+        default: false
+      allow_drop:
+        description: "Countries whose list may fall by more than a quarter, e.g. ca nz"
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: general
+  cancel-in-progress: false
+env:
+  ONISE_DATA: ${{ github.workspace }}/work/data
+  ONISE_CACHE: ${{ github.workspace }}/work/cache
+  AWS_ACCESS_KEY_ID: ${{ secrets.GENERAL_STORE_KEY }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.GENERAL_STORE_SECRET }}
+  AWS_ENDPOINT_URL: ${{ secrets.GENERAL_STORE_URL }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  STORE: s3://${{ secrets.GENERAL_STORE_NAME }}
+  OUT: ${{ github.event_name == 'workflow_dispatch' && 'general' || 'test' }}
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --extra run
+      - run: uv run pytest -q tests_general
+      - name: Can the storage be read
+        run: |
+          aws --version
+          n=$(aws s3 ls "$STORE/general/" --recursive | wc -l)
+          echo "files in the storage: $n"
+          [ "$n" -gt 50 ]
+      - name: Refresh the official employer lists
+        if: inputs.refresh_lists
+        run: |
+          aws s3 sync "$STORE/general" work/data/general --exclude "*/bucket/*" --only-show-errors
+          uv run python -m onise.general.world.lists
+          aws s3 sync work/data/general "$STORE/general" --exclude "*" --include "*/official.csv" --include "*/official.json" --only-show-errors
+  shard:
+    needs: ready
+    strategy:
+      matrix:
+        k: [1, 2, 3, 4, 5, 6, 7, 8]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --extra run
+      - run: aws s3 sync "$STORE/general" work/data/general --exclude "*/bucket/*" --only-show-errors
+      - run: uv run python -m onise.general.shard ${{ matrix.k }} 8
+      - run: aws s3 cp "work/data/general/shards/${{ matrix.k }}of8.json.gz" "$STORE/$OUT-shards/" --only-show-errors
+  finish:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --extra run
+      - run: |
+          aws s3 sync "$STORE/general" work/data/general --only-show-errors
+          aws s3 sync "$STORE/$OUT-shards" work/data/general/shards --only-show-errors
+      - env:
+          ALLOW_DROP: ${{ inputs.allow_drop }}
+        run: uv run python -m onise.general.shard finish 8 $ALLOW_DROP
+      - name: Keep the lists that were written, even if one country was refused
+        if: always()
+        run: aws s3 sync work/data/general "$STORE/$OUT" --exclude "shards/*" --only-show-errors
