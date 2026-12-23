@@ -182,6 +182,9 @@ def read(title: str, text: str, location: str = "") -> Reading:
     r.wording = [_cut(s, 260) for s in said_of_it]
     sentences = [s.strip() for s in _sentences(plain) if w.KEY.search(s) or "work permit" in s.lower()][:60]
     stance, quote = read_sponsorship(plain, title, "us")
+    if w.TITLE_REFUSES.search(title):
+        r.no, r.quote = "the title says no", _cut(title)
+        return r
     said, answer = box(one_line)
     r.offer, offered = _offer(sentences, plain, title)
     if said == "no":

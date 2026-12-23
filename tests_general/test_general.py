@@ -204,6 +204,25 @@ def test_not_a_refusal(line):
     assert not adtext.read("Civil Engineer", BODY + "\n" + line + "\n" + BODY).no
 
 
+@pytest.mark.parametrize("title", [
+    "Software Engineer (does not qualify for immigration support)",
+    "Senior Software Engineer | US Citizens & Green Card Holders Only",
+    "Director, Cloud Architecture (U.S. Citizen) [I.C.]",
+    "Civil Engineer - No Visa Sponsorship",
+])
+def test_a_title_that_refuses(title):
+    r = adtext.read(title, BODY + "\nVisa sponsorship is available for this position.\n" + BODY)
+    assert r.no and r.quote == title and not r.offer
+
+
+@pytest.mark.parametrize("title", [
+    "Applied Scientist, Sponsored Products", "Business Immigration Attorney", "Visa Pay Product Manager",
+    "Team Lead, Sponsorships and Activations", "Civil Engineer (Visa Sponsorship Available)", "Citizen Services Product Manager",
+])
+def test_a_title_that_does_not_refuse(title):
+    assert not adtext.read(title, BODY).no
+
+
 def test_an_ad_that_says_both_is_a_refusal():
     r = adtext.read("Civil Engineer", BODY + "\nWe sponsor visas.\nWe are not able to sponsor visas for this role.\n" + BODY)
     assert r.no and not r.offer

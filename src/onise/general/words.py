@@ -10,6 +10,10 @@ TAG = re.compile(r"<!--.*?-->|</?[a-z!?][^<>]*>", re.I | re.S)
 
 # ---- job titles
 
+# a title that refuses by itself: "Engineer (does not qualify for immigration support)", "Engineer | US Citizens & Green Card Holders Only", "Director (U.S. Citizen)"
+TITLE_REFUSES = re.compile(r"\b(no|not|without|unable to)\b[^|]{0,30}\b(immigration|visa|h-?1b|work permit)s? (support|sponsorship|assistance)|\bno (visa |h-?1b )?sponsorship\b"
+                           r"|(u\.?s\.?a?|united states) citizens?\b[^|]{0,40}\bonly\b|\(\s*(u\.?s\.?a?|united states) citizen(s|ship)?( only| required)?\s*\)", re.I)
+
 # never a sponsored job, or an ad that already says who it is for
 BLOCKED = re.compile(r"\b(interns?|internships?|co-?ops?|student (worker|assistant|employee)|graduate assistant|substitutes?|volunteers?|apprentices?|adjunct|part[- ]?time|prn|per diem|seasonal|temporary|temp|talent (pool|community|network)|pooled?|future opportunit\w*|general application|expression of interest|0?\.\d+ ?fte|usc|w2|c2c|gc|clearance|cleared|ts/sci|secret|hourly)\b", re.I)
 
