@@ -155,6 +155,55 @@ def test_not_an_offer(line):
     assert not adtext.read("Civil Engineer", BODY + "\n" + line + "\n" + BODY).offer
 
 
+# 23 December 2026: ads on the list that refuse. A "<" of the ad's own was read as web code, and took the refusal after it along
+@pytest.mark.parametrize("text", [
+    "Travel: <5% Location: Springfield This position does not support immigration sponsorship. Contact us at <jobs@example.com>",
+    "< 2 years' experience preferred. We are unable to provide sponsorship or take over sponsorship of an employment visa at this time. <jobs@example.com>",
+    "Some travel (<25%) is required. We do not anticipate providing sponsorship for employment visa status (e.g., H-1B or TN status). <https://example.com/help>",
+    "<p>Travel &lt;5%</p><p>We are unable to sponsor visas for this role.</p><p>Apply now</p>",
+])
+def test_a_less_than_sign_hides_nothing(text):
+    r = adtext.read("Civil Engineer", BODY + "\n" + text + "\n" + BODY)
+    assert r.no and "sponsor" in r.quote and not r.offer
+
+
+def test_web_code_still_goes():
+    text = '<!-- a > b --><p class="x">Pay <b>$90,000</b></p><br/>Visa sponsorship is available for this position.<a href="https://example.com">Apply</a>'
+    assert adtext.flat(text) == "Pay $90,000 Visa sponsorship is available for this position. Apply"
+    assert adtext.flat("Travel <5% and > 3 years") == "Travel <5% and > 3 years"
+    assert adtext.read("Civil Engineer", BODY + text + BODY).offer
+
+
+@pytest.mark.parametrize("line", [
+    "Current legal authorization to work in the United States on a full-time basis without the need for immediate or future employer sponsorship",
+    "- Full-time role, does not open for a sponsorship.",
+    "This role is not currently open to visa sponsorship.",
+    "The college currently declines to sponsor foreign international candidates.",
+    "Applicants requiring sponsorship are not being considered at this time.",
+    "Eligibility to work in the United States is required as the company will not pursue visa sponsorship for these positions.",
+    "• Professional Engineer registration. • US Citizen • 10+ years of relevant experience.",
+    "US Citizenship; ability to obtain and maintain a Government Common Access Card",
+    "Minimum Qualifications: " + "able to handle many duties, not limited to these, and " * 12 + "the company will not pursue visa sponsorship for these positions.",
+])
+def test_refusals_in_other_words(line):
+    assert adtext.read("Civil Engineer", BODY + "\n" + line + "\n" + BODY).no
+
+
+@pytest.mark.parametrize("line", [
+    "We hold current industry registrations without the need for a new sponsor firm.",
+    "You will run events without the need for outside help, and work with our executive sponsor.",
+    "This role is not open for internal transfers. Our sponsors fund the lab.",
+    "The office is not open for visitors on days with sponsored events.",
+    "The University reserves the right to decline sponsorship where government-imposed fees render it impracticable.",
+    "Limited immigration sponsorship may be available.",
+    "Candidates who don't need sponsorship are just as welcome.",
+    "We do not pursue every lead, and a senior sponsor will guide your work.",
+    "Citizenship; community; care: these are our values.",
+])
+def test_not_a_refusal(line):
+    assert not adtext.read("Civil Engineer", BODY + "\n" + line + "\n" + BODY).no
+
+
 def test_an_ad_that_says_both_is_a_refusal():
     r = adtext.read("Civil Engineer", BODY + "\nWe sponsor visas.\nWe are not able to sponsor visas for this role.\n" + BODY)
     assert r.no and not r.offer

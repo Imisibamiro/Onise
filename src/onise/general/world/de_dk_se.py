@@ -12,12 +12,13 @@ import re
 
 from onise.general import care
 from onise.general.world.base import Verdict
+from onise.general.words import TAG
 from onise.general.world.names import core, excluded
 
 I=re.I
 def text(d):
     s=re.sub(r'<(br|/p|/li|/h\d|/div|/ul)[^>]*>','\n',html.unescape(d or ''),flags=re.I)
-    s=re.sub(r'<[^>]+>',' ',s); return re.sub(r'[ \t\xa0]+',' ',html.unescape(s))
+    s=TAG.sub(' ',s); return re.sub(r'[ \t\xa0]+',' ',html.unescape(s))
 HEALTH2=re.compile(r"\w*(arzt|ärzt\w*|pflege\w*|pflegefach\w*|therapeut\w*|apotheke\w*)|\b(medizinische\w* fachangestellte\w*|mfa|zfa|heilerziehung\w*|hebamme|rettungssanitäter|notfallsanitäter|radiolog\w*|anästhesie\w*|sygeplej\w*|sjuksk\w*|tandlæge|tandläkare|läkare|læge|vårdbiträde|undersköterska|psycholog\w*)\b",I)
 JUNK2=re.compile(r"\b(ausbildung|azubi\w*|auszubildende\w*|duales? studium|dual(e|er|en)? stud\w*|praktikum|praktikant\w*|aushilf\w*|befristet\w*|ferienjob|abschlussarbeit|masterarbeit|bachelorarbeit|thesis|werkstudent\w*|working student|student (job|worker|assistant)|initiativbewerbung|unsolicited|scholarships?|stipendi\w*|fellowship|talent (network|pool)|studiejob|studentermedhjælper|studentjobb?|sommarjobb|timanställ\w*|elev|lærling)\b",I)
 AGENCY2=re.compile(r"persona service|4eign|globemee|karriere initiative|personal service|hello jobs|^hello$|ferchau|akkodis|lich weltweit|ultra group|trekki|\bclera\b|personaldienst|personalservice|personalvermitt|zeitarbeit|arbeitnehmerüberlassung|personalberatung|bemanning|rekrytering|rekruttering",I)

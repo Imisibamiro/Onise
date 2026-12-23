@@ -18,6 +18,7 @@ import re
 from onise.common import norm_name
 from onise.general import care
 from onise.general.world.base import Verdict, quote
+from onise.general.words import TAG
 from onise.general.world.names import aliases, core, excluded, fieldof, key
 
 I=re.I
@@ -90,7 +91,7 @@ F+=[(n,re.compile(t,I),re.compile(o)) for n,t,o in [
 ]]
 def text(d):
     t=html.unescape(html.unescape(d or ''))
-    t=re.sub(r'(?i)</?(p|br|li|div|h\d|ul|ol|tr)\b[^>]*>','\n',t); t=re.sub(r'<[^>]+>',' ',t)
+    t=re.sub(r'(?i)</?(p|br|li|div|h\d|ul|ol|tr)\b[^>]*>','\n',t); t=TAG.sub(' ',t)
     t=t.replace('\\n','\n').replace('**','').replace('\xa0',' ').replace('’',"'")
     return re.sub(r'[ \t]+',' ',t)
 def sents(t): return [s.strip() for s in re.split(r'\n|(?<=[.!?;])\s+(?=[A-Z0-9•\-*(À-Ö])',t) if s.strip()]
