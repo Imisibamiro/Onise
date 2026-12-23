@@ -16,7 +16,7 @@ import json
 import re
 
 from onise.common import norm_name
-from onise.general import care
+from onise.general import care, whose
 from onise.general.world.base import Verdict, quote
 from onise.general.words import TAG
 from onise.general.world.names import aliases, core, excluded, fieldof, key
@@ -265,6 +265,7 @@ def sort(x, d, read=None):
     if d is None:
         return Verdict('maybe', 'approved to hire from abroad, but not for this type of job') if x['official'] else Verdict('', 'not on an official list, and no offer in the ad')
     t,ref,rights,off=judge(d)
+    off=[s for s in off if not whose.others(s, x['title'])]
     if ref:
         return Verdict('no', 'says no, or needs existing work rights', ref[0][:200])
     if rights and not off:
