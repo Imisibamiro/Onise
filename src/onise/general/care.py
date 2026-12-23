@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import re
 
+from onise.general import words
+
 ANY = re.I
 _ONE = r"(physical|occupational|speech|respiratory|hand)"
 # (field, the titles, the US occupation codes the filings use for them, likeliest first)
@@ -79,3 +81,9 @@ def part_time(one_line: str, offer: str = "") -> bool:
         if (PART.search(t) or re.search(r"\b[1-3]([-–]| to )?[1-3]? days? (per|a) week", t, ANY)) and not re.search(r"\bfull\b|\bFT\b", t, ANY):
             return True
     return False
+
+
+def nursing(title: str) -> bool:
+    """Nurses and other care staff by their short names. "NP" by itself doesn't count in another worker's title."""
+    m = {x[0] for x in words.HEALTH_SHORT.finditer(title)}
+    return bool(m) and not (all(words.NP_ALONE.fullmatch(x) for x in m) and words.NOT_NURSING.search(title))

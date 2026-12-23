@@ -34,7 +34,7 @@ class Proof:
 
 
 def health_title(title: str) -> bool:
-    return bool((words.HEALTH.search(title) and (words.CARE.search(title) or not words.LAB_OR_DATA.search(title)))
+    return bool(care.nursing(title) or (words.HEALTH.search(title) and (words.CARE.search(title) or not words.LAB_OR_DATA.search(title)))
                 or words.VET.search(title) or words.BEHAVIOUR.search(title) or words.MEDICAL_TEACHING.search(title))
 
 

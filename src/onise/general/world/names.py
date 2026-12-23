@@ -97,7 +97,7 @@ def excluded(title,company,ats,emp=''):
     if ats=='teaching_vacancies': return 'teaching vacancies'
     if care.kind(t):       # dentists and therapists: the two health jobs this list takes
         if care.cover(t): return 'intern, part-time or temporary'
-    elif HEALTHX.search(t): return 'health or care'
+    elif HEALTHX.search(t) or care.nursing(t): return 'health or care'
     if ats in AGENCY_ATS or STAFF.search(company or ''): return 'staffing agency'
     if JUNK.search(t) or re.search(r'part[- _]?time|intern|temporary|seasonal|contract|casual',emp or '',I): return 'intern, part-time or temporary'
     if FLOOR.search(t): return 'hourly shop-floor'
