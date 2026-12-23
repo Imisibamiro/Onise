@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import re
 
+from onise.general import care
 from onise.general.world.base import Verdict
 from onise.general.world.names import core, excluded
 
@@ -27,7 +28,7 @@ def excl(t,co,ats,emp):
     if AGENCY2.search(co or ''): return 'staffing agency'
     x=excluded(t,co,ats,emp)
     if x: return x
-    if HEALTH2.search(t): return 'health or care'
+    if HEALTH2.search(t) and not care.kind(t): return 'health or care'
     if JUNK2.search(t): return 'intern, part-time or temporary'
     if FLOOR2.search(t): return 'hourly shop-floor'
     return ''

@@ -120,6 +120,18 @@ def list_ads(cc: str, day: str) -> Path:
     return out
 
 
+def _close_together(rows: list[int], gap: int = 16_384) -> list[tuple[int, int]]:
+    """Row numbers as (first, last) stretches. The big file is stored in blocks of 16,384 rows and only the blocks asked
+    for are downloaded, so a few texts scattered through it are best asked for stretch by stretch."""
+    out: list[tuple[int, int]] = []
+    for r in rows:
+        if out and r - out[-1][1] <= gap:
+            out[-1] = (out[-1][0], r)
+        else:
+            out.append((r, r))
+    return out
+
+
 def _part(job):
     """One slice of the copy: the texts wanted, and (unless only those are asked for) the ads with sponsorship wording."""
     source, cc, first, last, want, oldest, out, only = job
@@ -131,9 +143,13 @@ def _part(job):
     con.execute(f"CREATE TABLE w AS SELECT row FROM '{want}' WHERE row BETWEEN {first} AND {last}")
     tmp = out.with_suffix(".part")
     wording = "" if only else "OR " + _wording(cc, oldest)
-    con.execute(f"""COPY (SELECT row, url, description AS text FROM {_jobs(source)}
-        WHERE row BETWEEN {first} AND {last} AND {_where(cc)} AND NOT coalesce(is_stale, false)
-          AND (row IN (SELECT row FROM w) {wording})) TO '{tmp}' (FORMAT parquet, COMPRESSION zstd)""")
+    con.execute("CREATE TABLE t (row BIGINT, url VARCHAR, text VARCHAR)")
+    con.execute("SET parquet_metadata_cache = true")
+    for a, b in _close_together([r for (r,) in con.execute("SELECT row FROM w ORDER BY 1").fetchall()]) if only else [(first, last)]:
+        con.execute(f"""INSERT INTO t SELECT row, url, description FROM {_jobs(source)}
+            WHERE row BETWEEN {a} AND {b} AND {_where(cc)} AND NOT coalesce(is_stale, false)
+              AND (row IN (SELECT row FROM w) {wording})""")
+    con.execute(f"COPY t TO '{tmp}' (FORMAT parquet, COMPRESSION zstd)")
     tmp.rename(out)
     return str(out)
 
@@ -154,7 +170,9 @@ def read_texts(cc: str, day: str, wanted, oldest: str, parts: int = 48, workers:
         files += [str(p) for p in sorted(d.glob("more_*.parquet"))]
         more = [r for (r,) in con.execute(f"SELECT row FROM w EXCEPT SELECT row FROM read_parquet({files!r}) ORDER BY 1").fetchall()]
         if more:
-            n = len(list(d.glob("more_*.parquet")))
+            # after the highest number in use, not the count: a download that was cut off leaves a gap, and a number already
+            # taken would be skipped as done
+            n = 1 + max((int(p.stem.split("_")[1]) for p in d.glob("more_*.parquet")), default=-1)
             missing = d / f"missing_{n}.parquet"
             con.execute("CREATE TABLE m AS SELECT unnest(?::BIGINT[]) AS row", [more])
             con.execute(f"COPY m TO '{missing}' (FORMAT parquet)")

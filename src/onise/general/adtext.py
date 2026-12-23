@@ -11,6 +11,7 @@ import html
 import re
 from dataclasses import dataclass, field
 
+from onise.general import care
 from onise.general import words as w
 from onise.sponsorship import _sentences, read_sponsorship
 
@@ -33,6 +34,11 @@ NOT_THEIRS = re.compile(r"\b(hospitals|clients|employers|companies|customers) (w
                         r"|based on (the )?(business )?needs?\b", re.I)
 # "Yes ____ No__X__": both answers are printed, and one may be ticked
 BOTH_ANSWERS = re.compile(r"\s*([_☐□☑☒✓✗\[\]()/|]+\s*|or\s+)+no(?![a-z])([\s_\[(]*[x☑☒✓])?", re.I)
+
+# an offer that names the jobs it is for: "Visa Sponsorship Available (Nursing and Lab roles)"
+FOR_JOBS = re.compile(r"(?:\((?:only |for )*|\b(?:available|offered|provided|sponsorship|visas?)(?: only)? for (?:[^.()\n]{0,40} for )?)([^.()\n]{2,60}?) (?:roles?|positions?|jobs|staff|only)\b", re.I)
+ANY_JOB = set("""this these the that all any our your most many some and or of a an both such following listed open current qualified eligible certain
+select technical professional clinical licensed full part time salaried exempt permanent hard to fill skilled specialty exceptional right candidate candidates applicant applicants people individuals employees hires new other several various""".split())
 
 # "Project only hire: No Visa Sponsorship Available: Yes": that "No" answers the question before
 LAST_ANSWER = re.compile(r"\bno(?=\s+((visa|work|domestic|international|h-?1b)\s+)?sponsorship( available)?\s*[:?]\s*yes\b)", re.I)
@@ -86,23 +92,47 @@ def box(one_line: str) -> tuple[str, str]:
     return "", ""
 
 
-def _offer(sentences: list[str], plain: str) -> tuple[str, str]:
+def for_other_jobs(sentence: str, title: str) -> bool:
+    """True when the offer names the jobs it is for, and this title is none of them."""
+    mine = {x[:5] for x in re.findall(r"[a-z]{2,}", title.lower())}
+    for m in FOR_JOBS.finditer(sentence):
+        named = {x[:5] for x in re.findall(r"[a-z]{2,}", m[1].lower()) if x not in ANY_JOB}
+        if named and not named & mine:
+            return True
+    return False
+
+
+def shown_words(s: str, start: int, end: int, most: int = 260) -> str:
+    """The sentence as it is shown: whole when it is short, else the part around the offer, cut between words."""
+    if len(s) <= most:
+        return _cut(s, most)
+    first = 0 if start <= 60 else s.rfind(" ", 0, start - 40) + 1
+    # a list run together ("Profit share • Visa sponsorship available • Open to ..."): start at the item itself
+    items = [m.end() for m in re.finditer(r"[•|·)]\s+", s[:start + 1]) if m.end() >= first]
+    first = max([first, *items])
+    last = len(s) if len(s) <= end + 90 else s.rfind(" ", 0, end + 90)
+    after = re.search(r"\s+[•|·]", s[end:last])
+    last = end + after.start() if after else last
+    return ("… " if first and not items else "") + _cut(s[first:last], 400) + (" …" if last < len(s) and not after else "")
+
+
+def _offer(sentences: list[str], plain: str, title: str = "") -> tuple[str, str]:
     """(a clear offer, the first sentence that offers anything). Hedged offers, and a label with nothing after it, don't count."""
     first = ""
     for s in sentences:
         m = w.OFFERS.search(s)
-        if not m or w.OFFERS_NOT.search(s) or NOT_THEIRS.search(s):
+        if not m or w.OFFERS_NOT.search(s) or NOT_THEIRS.search(s) or for_other_jobs(s, title):
             continue
         if BARE.fullmatch(s):
             q = _bare(s, plain)
-            if q:
+            if q and "sponsor" in q.lower():       # "Visa assistance" in a list of benefits is too vague
                 return q, s
             continue
         first = first or s
         q = _cut(s[max(0, m.start() - 60):m.end() + 90], 400)
         blank = re.search(r"(sponsorship|visa|h-?1b|support|assistance)[^.?:]{0,30}[:?]\W*$", q, re.I)
         if not w.OFFERS_SOFT.search(q) and not blank:
-            return q, first
+            return shown_words(s, m.start(), m.end()), first
     return "", first
 
 
@@ -146,7 +176,7 @@ def read(title: str, text: str, location: str = "") -> Reading:
     sentences = [s.strip() for s in _sentences(plain) if w.KEY.search(s) or "work permit" in s.lower()][:60]
     stance, quote = read_sponsorship(plain, title, "us")
     said, answer = box(one_line)
-    r.offer, offered = _offer(sentences, plain)
+    r.offer, offered = _offer(sentences, plain, title)
     if said == "no":
         r.offer, r.no, r.quote = "", "the ad's sponsorship box says no", answer
         return r
@@ -175,6 +205,8 @@ def read(title: str, text: str, location: str = "") -> Reading:
         r.leave = "paperwork ad for an existing worker"
     elif w.BRANCH.search(title):
         r.leave = "bank branch or shop-floor job"
+    elif care.kind(title):
+        r.leave = "temporary, part-time or intern" if care.cover(title) or care.part_time(one_line, r.offer) else ""
     elif w.TEMPORARY.search(title) or w.TEMPORARY_MORE.search(title) \
             or re.search(r"(lecturer|instructor|faculty|teaching).*\bpool\b|\bpool\b.*(lecturer|instructor|faculty|teaching)", title, re.I):
         r.leave = "temporary, part-time or intern"

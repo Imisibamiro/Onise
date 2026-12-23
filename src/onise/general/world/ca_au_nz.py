@@ -16,6 +16,7 @@ import json
 import re
 
 from onise.common import norm_name
+from onise.general import care
 from onise.general.world.base import Verdict, quote
 from onise.general.world.names import aliases, core, excluded, fieldof, key
 
@@ -51,7 +52,10 @@ F=[(n,re.compile(t,I),re.compile(o)) for n,t,o in [
 ('trades',r"(automotive|diesel|heavy.?duty|truck|aircraft|heavy equipment) (service )?(technician|mechanic)",r"72401|72404|72410|72411"),('trades',r"carpenter|cabinet ?maker",r"72310|72311"),('trades',r"plumber|pipefitter",r"72300|72301"),
 ('driving',r"truck driver|class 1 driver|long haul",r"73300"),('chef',r"\b(sous |head |executive )?chef\b",r"62200|63200"),
 ]]
+CARE_NOC={'29-1123':'31202','29-1122':'31203','29-1127':'31112','29-1126':'32103'}     # every dentist is 31110
 def family(t):
+    k,codes=care.look(t)
+    if k: return k,re.compile('|'.join(CARE_NOC.get(c,'31110') for c in codes))
     for n,rx,o in F:
         if rx.search(t): return n,o
     return None,None
@@ -64,7 +68,7 @@ def drop(title,company,ats,emp):
     if STAFF_B.search(company or ""): return "staffing agency"
     r=excluded(title,company,ats,emp or '')
     if r: return r
-    if EXTRA_H.search(title or ''): return 'health or care'
+    if EXTRA_H.search(title or '') and not care.kind(title): return 'health or care'
     if EXTRA_X.search(title or ''): return 'intern, part-time or temporary'
     return ''
 F+=[(n,re.compile(t,I),re.compile(o)) for n,t,o in [
@@ -118,7 +122,8 @@ def judge(d):
         if OFFER.search(s) and not s.endswith('?'): off.append(s)
     # answer boxes split across lines
     if re.search(r'sponsorship[^\n?:]{0,60}[?:]\s*\n?\s*no\b',t,I): ref.append('sponsorship answer box: No')
-    if re.search(r'sponsorship[^\n?:]{0,60}[?:]\s*\n?\s*yes\b',t,I) and not ref: off.append('sponsorship answer box: Yes')
+    box=re.search(r'[^\n.?:]{0,60}sponsorship[^\n?:]{0,60}[?:]\s*\n?\s*yes\b',t,I)
+    if box and not ref: off.append(re.sub(r'\s+',' ',box[0]).strip())
     return t,ref,rights,off
 PLACE={
 'CA':r"canada|\b(ontario|quebec|québec|british columbia|alberta|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland|prince edward|yukon|nunavut|northwest territories)\b|\b(ON|QC|BC|AB|MB|SK|NS|NB|NL|PE|NT|YT|NU)\b|toronto|montr[ée]al|vancouver|calgary|ottawa|edmonton|winnipeg|mississauga|halifax|waterloo|kitchener|victoria|markham|brampton|laval|longueuil|burnaby|richmond hill|saskatoon|regina|hamilton|\bCAN\b|\bca$",
@@ -158,7 +163,7 @@ def judge(d):
 
 # from reading what the first full runs queued (23 December 2026): refusals the rules missed, and "maybe" said politely, which is no offer
 NOSP6=re.compile(r"\bno (LMIA|labour market impact assessment)|(does|do|did) not (possess|hold|provide|offer|have)[^.]{0,30}(LMIA|labour market impact)|not able to (assist|help|support)[^.]{0,50}(work permit|visa|immigration)",I)
-POLITE=re.compile(r"not (automatic|guaranteed)|(support|sponsorship|assistance|visa|permit)s?\b[^.]{0,40}\bmay be (available|offered|considered|provided|possible)|case[- ]by[- ]case|on an individual basis|where possible|possibility of|\bmay (support|consider|offer|sponsor)|for US[- ]based roles|San Francisco|(HR|human resources|people|employee) (duties|operations)",I)
+POLITE=re.compile(r"not (automatic|guaranteed)|(support|sponsorship|assistance|visa|permit)s?\b[^.]{0,40}\bmay ?be (available|offered|considered|provided|possible)|case[- ]by[- ]case|on an individual basis|where possible|possibility of|\bmay (support|consider|offer|sponsor)|for US[- ]based roles|San Francisco|(HR|human resources|people|employee) (duties|operations)",I)
 _j6=judge
 def judge(d):
     t,ref,rights,off=_j6(d)

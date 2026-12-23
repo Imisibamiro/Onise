@@ -26,8 +26,9 @@ uv run pytest
 
 ## The general jobs run
 
-`src/onise/general/` is a second, separate run for every kind of job except health. It has its own command, rules and
-output. Nothing in the nurse run imports it, and it writes nothing the nurse run reads.
+`src/onise/general/` is a second, separate run for every kind of job. Health jobs stay out of it, apart from
+dentists and therapists (`care.py` says which). It has its own command, rules and output. Nothing in the nurse run
+imports it, and it writes nothing the nurse run reads.
 
 ```
 python -m onise.general.filings FOLDER   # once a quarter: the Labor Department spreadsheets -> one small table
@@ -44,11 +45,12 @@ Each ad ends up in one group:
 | maybe | the employer has filings, but none that prove this type of job (or its state has paused new H-1B hiring) | no |
 | no | the ad refuses sponsorship, or takes only citizens or green card holders | never |
 
-Health jobs are left to the nurse run. Staffing firms, temporary work, paperwork ads, jobs outside the country, repeats,
+Other health jobs are left to the nurse run. Staffing firms, temporary work, paperwork ads, jobs outside the country, repeats,
 closed jobs and ads older than 120 days are left out and counted in `summary.json`.
 
 - `employers.json` (private folder): which filing names belong to which name in an ad, checked by hand. A new name matches
-  only when it is exactly the same; anything else goes on `names_to_check.json.gz` for a person.
+  only when it is exactly the same; anything else goes on `names_to_check.json.gz` for a person. A link can also say `"not_for": ["therapy"]`:
+  the filings then don't count for that field, for a group whose other company does that hiring.
 - `config/us_policy.json`: ages, open checks, and the states whose public universities have paused H-1B hiring.
 - `words.py`: every wording rule. Change one only with a test for the ad that made you change it.
 - The private folder (`ONISE_DATA/general/us/`) holds the list (`bucket/`), the filings table, the title model, the
@@ -91,5 +93,5 @@ python -m onise.general.shard finish 8   # the 8 put together: repeats out, each
 
 The result is the same as the two whole runs above. `.github/workflows/general.yml` does this on eight machines at once.
 This repository is public, so shard files and private inputs pass through private storage only, never a GitHub artifact or
-cache. A push to the branch
-`general-jobs` runs it as a test and saves into `test/` instead. A missing shard, or shards that read different copies of the job data, stop the last step and change nothing.
+cache. A push to the branch `general-jobs` runs it as a test and saves into `test/` instead. A missing shard, or shards that
+read different copies of the job data, stop the last step and change nothing.

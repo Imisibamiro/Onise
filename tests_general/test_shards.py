@@ -1,6 +1,7 @@
 """The run split into shards: the slices together hold what the whole copy holds, and a day is only put together whole."""
 import gzip
 import json
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -69,3 +70,30 @@ def test_a_day_is_not_put_together_from_part_of_it(tmp_path, monkeypatch):
     write(2, "2026-12-23T14:30")
     with pytest.raises(SystemExit, match="different copies"):
         shard.finish(2)
+
+
+def test_texts_newly_wanted_are_fetched_on_their_own(copy, monkeypatch):
+    monkeypatch.setattr(source, "_wording", lambda cc, oldest: "false")
+    monkeypatch.setattr(source, "ProcessPoolExecutor", ThreadPoolExecutor)      # so that the line above reaches the workers
+    ads = {u: r for r, u in connect().execute(f"SELECT row, url FROM '{source.list_ads('us', DAY)}'").fetchall()}
+    rows = sorted(ads.values())
+    texts = lambda files: {r: t for f in files for r, t in connect().execute(f"SELECT row, text FROM '{f}'").fetchall()}   # noqa: E731
+    first = texts(source.read_texts("us", DAY, rows[:1], OLDEST, parts=2, workers=1))
+    later = texts(source.read_texts("us", DAY, [rows[0], rows[2], rows[-1]], OLDEST, parts=2, workers=2))
+    assert set(first) == {rows[0]} and set(later) == {rows[0], rows[2], rows[-1]} and all(later.values())
+
+
+def test_a_download_that_was_cut_off_hides_nothing(copy, monkeypatch):
+    monkeypatch.setattr(source, "_wording", lambda cc, oldest: "false")
+    monkeypatch.setattr(source, "ProcessPoolExecutor", ThreadPoolExecutor)
+    rows = sorted(r for (r,) in connect().execute(f"SELECT row FROM '{source.list_ads('us', DAY)}'").fetchall())
+    source.read_texts("us", DAY, rows[:1], OLDEST, parts=1, workers=1)
+    source.read_texts("us", DAY, rows[:4], OLDEST, parts=1, workers=3)
+    (source.folder("us", DAY) / "more_0.parquet").unlink()
+    files = source.read_texts("us", DAY, rows, OLDEST, parts=1, workers=2)
+    assert {r for r, in connect().execute(f"SELECT row FROM read_parquet({files!r})").fetchall()} == set(rows)
+
+
+def test_rows_far_apart_are_asked_for_in_stretches():
+    assert source._close_together([5, 9, 20_000, 20_004, 90_000], gap=100) == [(5, 9), (20_000, 20_004), (90_000, 90_000)]
+    assert source._close_together([]) == []

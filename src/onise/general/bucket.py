@@ -18,6 +18,7 @@ from onise.common import STATES, norm_name
 from onise.general import adtext, words
 from onise.general.employers import Employer
 from onise.general.match import HEALTH, Proof, health_title, shown_field
+from onise.general.titles import norm_title
 
 GROUPS = ("yes", "likely", "maybe", "no")
 SHOWN = ("yes", "likely")
@@ -88,7 +89,8 @@ def sort_ad(ad: Ad, e: Employer, proof: Proof, reading: adtext.Reading | None, p
     """The group for one ad. `reading` is None when its text was not read (no proof and no sponsorship wording);
     `doubt` is why the filings may be another company's (Employers.doubt)."""
     offer = reading.offer if reading else ""
-    if proof.why_not == "health" or shown_field(proof) == "health" or (offer and (health_title(ad.title) or proof.health > HEALTH)):
+    if not proof.care and (proof.why_not == "health" or shown_field(proof) == "health"
+                           or (offer and (health_title(ad.title) or proof.health > HEALTH))):
         return Sorted("health", "health job")
     if adtext.abroad(ad.location):
         return Sorted(why="outside the US")
@@ -99,7 +101,7 @@ def sort_ad(ad: Ad, e: Employer, proof: Proof, reading: adtext.Reading | None, p
     if reading and reading.leave:
         return Sorted(why=reading.leave)
     if offer:
-        if proof.hourly > HOURLY_OFFER and not proof.kind:
+        if proof.hourly > HOURLY_OFFER and not proof.kind and not proof.care:
             return Sorted(why="hourly work")
         return Sorted("yes", "the ad offers sponsorship", offer)
     if proof.why_not in ("blocked", "hourly"):
@@ -136,7 +138,7 @@ def shown_row(cc: str, ad: Ad, e: Employer, name: str, proof: Proof, s: Sorted, 
         "kind": proof.kind, "words": PROOF_WORDS[proof.kind].format(n=proof.count), "filings": proof.count,
         "occupation": proof.occupation, "source": "US Department of Labor", "period": policy["period"]}
     if s.group == "likely" and e.how != "exact":
-        evidence["filed_as"] = [k.title() for k in e.filed_as[:3]]
+        evidence["filed_as"] = [k.title() for k in e.filers(proof.kind, proof.occupation, norm_title(ad.title)) or e.filed_as[:3]]
     return {"id": job_id(ad.url), "country": cc, "for": "general", "sponsorship": s.group,
             "job": re.sub(r"\s+", " ", ad.title).strip(), "employer": name, "location": ad.location,
             "field": shown_field(proof), "posted": ad.posted, "first_seen": first_seen, "open": open_,

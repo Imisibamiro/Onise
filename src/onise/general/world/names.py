@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from onise.common import norm_name
+from onise.general import care
 
 I=re.I
 NO=re.compile(r"\b(assistants?|apprentic\w*|trainees?|interns?|internships?|placements?|technicians?|volunt\w*|supply|cover|tutors?|swim\w*|dance|yoga|pilates|gym\w*|fitness|music|instructors?|driv\w*|administrators?|coordinators?|co-ordinators?|sales|recruit\w*|support engineer|field|service engineer|maintenance|gas|smart meter|shift|multi.?skilled|install\w*|lift|hvac|refrigeration|heating|plumb\w*|boiler|cable|fibre|telecoms?|wind turbine|vehicle|workshop|mobile engineer|on.?call|cleaning|clerk|payable|receivable|payroll|bookkeep\w*|credit control\w*|teaching students?|student|initial teacher|teacher training|exam\w*|mentor|ambassador|estimator|buyer|planner|graduate scheme|summer)\b",I)
@@ -55,7 +56,10 @@ R+=[(f,c,re.compile(p,I)) for f,c,p in [
 HEALTH=re.compile(r"\b(nurs\w*|midwi\w*|doctor|consultant (in|psychiatr\w*|physician)|psychiatr\w*|psycholog\w*|therap\w*|pharmac(ist|y)|radiograph\w*|clinical (scientist|lead|fellow)|biomedical scientist|paramedic|dentist|dental|gp|physician|surgeon|medical (doctor|officer|physicist)|optometrist|care (assistant|worker|home)|support worker)\b",I)
 SITE=re.compile(r"\b(site reliab|sre\b|application|salesforce|servicenow|developer relations|event security|physical security|legal|counsel|solicitor|business change|research participants?|participants?)",I)
 FIX=[(re.compile(r'site reliab|\\bsre\\b',I),('tech','2134')),(re.compile(r'(application|servicenow|platform|technology|domain|integration|product|business|crm|erp|identity|azure|digital|soc-?ip|ai|ml|devops) architect',I),('tech','2133')),(re.compile(r'\bparalegal',I),('law','2419')),(re.compile(r'\b(legal counsel|general counsel|counsel|solicitor|lawyer)\b',I),('law','2412'))]
+CARE_CODES={'29-1123':'2221','29-1122':'2222','29-1127':'2223','29-1126':'2229'}     # US occupation code -> the UK's; every dentist is 2253
 def cls(t):
+    k,codes=care.look(t)
+    if k: return k,CARE_CODES.get(codes[0],'2253')
     if NO.search(re.sub(r'assistant (professor|head)','',t,flags=I)) or HEALTH.search(t) or re.search(r'secretary|participant|developer relations|event security|physical security|test analyst intern',t,I): return None
     for rx,v in FIX:
         if rx.search(t): return v
@@ -79,7 +83,7 @@ def aliases(n):
     m=re.match(r"(.*?)\((.{4,})\)\s*$",n)
     if m: out.append(m[1])
     return out
-STAFF=re.compile(r"staffing|recruit|talent (partners|solutions|group)|\btalent\b|randstad|adecco|manpower|kforce|insight global|robert half|\bhays\b|michael page|pagegroup|page group|reed\b|experis|actalent|aerotek|brunel|yacht|teksystems|collabera|consultancy services|apex systems|outsourc|resourcing|personnel|placement|executive search|\bsearch\b|headhunt|agency|employment (service|solution)|workforce|hire\b|careers? (group|agency)|nearshore|deel\b|\bEOR\b|referrals? only|jack & jill|crossover|mercor|turing\b|toptal|proxify|lemon\.io|micro1|braintrust|canonical_none",I)
+STAFF=re.compile(r"staffing|physiomatch|mediix|personalb[üu]ro|recruit|talent (partners|solutions|group)|\btalent\b|randstad|adecco|manpower|kforce|insight global|robert half|\bhays\b|michael page|pagegroup|page group|reed\b|experis|actalent|aerotek|brunel|yacht|teksystems|collabera|consultancy services|apex systems|outsourc|resourcing|personnel|placement|executive search|\bsearch\b|headhunt|agency|employment (service|solution)|workforce|hire\b|careers? (group|agency)|nearshore|deel\b|\bEOR\b|referrals? only|jack & jill|crossover|mercor|turing\b|toptal|proxify|lemon\.io|micro1|braintrust|canonical_none",I)
 AGENCY_ATS={'manatal','recruiterflow','zoho_recruit','teaching_vacancies','crelate','loxo','jobadder','bullhorn','recruitcrm','vincere','firefish'}
 HEALTHX=re.compile(HEALTH.pattern+r"|\b(health ?care (assistant|worker)|caregiver|carer|clinic\w*|medical (assistant|laboratory|secretary|technologist|technician)|veterinary nurse|physio\w*|sonographer|hygienist|phlebotom\w*|audiolog\w*|dietitian|dietician|occupational health|kinesi\w*|chiropract\w*|optician|pharmacy|verpleeg\w*|verzorgende|krankenpfleg\w*|pflege\w*|sjuksköterska|sygeplejerske|medical director|social work(er)?|social care|early years|nursery (practitioner|nurse|manager|assistant)|arzt|ärztin)\b",I)
 JUNK=re.compile(r"\b(intern|interns|internship|co-?op|stagiair\w*|werkstudent\w*|praktik\w*|apprentic\w*|apprenti\w*|adjunct|part[- ]?time|temporary|temp|seasonal|casual|(contract|contractor)(?!s? (manager|management|admin|specialist|lawyer|counsel|analyst))|freelance|hourly|talent (pool|community)|speculative|spontaneous|open application|general application|expression of interest|fixed[- ]term|ftc|volunteer|student|summer|bijbaan|teilzeit|minijob|aushilfe|deltid)\b",I)
@@ -91,7 +95,9 @@ def fieldof(t):
 def excluded(title,company,ats,emp=''):
     t=title or ''
     if ats=='teaching_vacancies': return 'teaching vacancies'
-    if HEALTHX.search(t): return 'health or care'
+    if care.kind(t):       # dentists and therapists: the two health jobs this list takes
+        if care.cover(t): return 'intern, part-time or temporary'
+    elif HEALTHX.search(t): return 'health or care'
     if ats in AGENCY_ATS or STAFF.search(company or ''): return 'staffing agency'
     if JUNK.search(t) or re.search(r'part[- _]?time|intern|temporary|seasonal|contract|casual',emp or '',I): return 'intern, part-time or temporary'
     if FLOOR.search(t): return 'hourly shop-floor'
@@ -104,7 +110,7 @@ HEALTH_MORE=re.compile(r"\b(veterinarians?|veterinary (surgeon|nurse|specialist|
 
 def also_out(title):
     """More reasons to leave a job out by its title, in every country."""
-    return 'health or care' if HEALTH_MORE.search(title) else 'intern, part-time or temporary' if SHORT.search(title) else ''
+    return 'health or care' if HEALTH_MORE.search(title) and not care.kind(title) else 'intern, part-time or temporary' if SHORT.search(title) else ''
 
 
 # an employer's name as a person would write it: the hiring system's own labels taken off
@@ -134,6 +140,7 @@ FIELD_NAMES={'factory and trades':'trades and manual','transport':'trades and ma
 
 def shown_field(title, field, model_field='', sure=0.0):
     """The field printed with a job: the title model's when it is sure (it reads English titles), else the keyword rules'."""
+    if care.kind(title): return care.kind(title)
     for f,rx in FIELD_MORE:
         if rx.search(title): return f
     if sure>=.5 and model_field not in ('','health','personal care'): return model_field

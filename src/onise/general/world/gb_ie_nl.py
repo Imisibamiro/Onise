@@ -307,6 +307,8 @@ def sort(x, t):
         if re.search(ELSE+r"|adelaide|melbourne|perth|brisbane|canberra|auckland|riyadh|doha",g,I) and not re.search(CITY[cc],g,I): return Verdict('', 'ad text places the job in another country')
     if offers:
         return Verdict('yes', 'the ad offers sponsorship', quote(offers[0]))
+    if x['field'] == 'dental':
+        return Verdict('maybe', 'most dentists here are self-employed, so only an offer counts')
     if not x['soc']:
         return Verdict('maybe', 'not a professional job title, or its text was not read')
     if len(t)<600:

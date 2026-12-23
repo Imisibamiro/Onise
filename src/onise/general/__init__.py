@@ -1,4 +1,6 @@
-"""The general jobs run: every kind of job except health, sorted by country and by how sure we are of sponsorship.
+"""The general jobs run: every kind of job, sorted by country and by how sure we are of sponsorship.
+
+Health jobs stay out, apart from dentists and therapists (care.py).
 
 It is separate from the nurse run (onise/run.py): its own command, its own rules, its own output, and nothing in the
 nurse run imports it. Steps, each its own module:

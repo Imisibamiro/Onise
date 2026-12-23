@@ -24,7 +24,7 @@ from dataclasses import asdict
 from datetime import date, timedelta
 from pathlib import Path
 
-from onise.general import bucket, model, source, titles
+from onise.general import bucket, care, model, source, titles
 from onise.general.world import ca_au_nz, de_dk_se, gb_ie_nl
 from onise.general.world.base import Verdict
 from onise.general.world.names import also_out, fieldof, shown_field, shown_name
@@ -112,6 +112,8 @@ def _sort(job) -> list[tuple[int, Verdict]]:
     for x, text in job:
         rules = RULES[x["cc"].lower()]
         v = rules.sort(x, text, x.get("read")) if rules is ca_au_nz else rules.sort(x, text)
+        if v.group in ("yes", "likely") and care.kind(x["title"]) and care.part_time(" ".join(gb_ie_nl.plain(text[:4000]).split()), v.offer):
+            v = Verdict("", "intern, part-time or temporary")
         out.append((x["row"], v))
     return out
 

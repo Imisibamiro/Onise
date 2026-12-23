@@ -170,7 +170,7 @@ WORDING = re.compile(r"sponsor|\bvisas?\b|authori[sz]ed to work|work authori[sz]
 WORDING_NOT = re.compile(r"equal (employment )?opportunit|regardless of|without regard|race, colou?r|protected|executive sponsor|sponsored (health|insurance|benefit|medical)|company[- ]sponsored|employer[- ]sponsored|sponsors? (and|of) (events|the)|citizenship status|e-verify", re.I)
 
 # a question or label with an answer: "Visa sponsorship: Yes"
-BOX = re.compile(r"((?:sponsorship|visa|h-?1b)[^.?:]{0,45}[?:])\s*[-–]?\s*(no\b|not\b|none\b|n/a\b|yes\b|unavailable|ineligible|available\b|eligible\b)([^.]{0,50})", re.I)
+BOX = re.compile(r"((?:sponsorship|\bvisas?\b|h-?1b)[^.?:]{0,45}[?:])\s*[-–]?\s*(no\b|not\b|none\b|n/a\b|yes\b|unavailable|ineligible|available\b|eligible\b)([^.]{0,50})", re.I)
 
 
 # ---- titles too general to match on their own

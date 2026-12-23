@@ -1,8 +1,8 @@
 """Which US filing names belong to the name on a job ad.
 
 "Citi" files as "Citibank N A"; "Apollo" in an ad may be any of six companies. The links in the private folder
-(us/employers.json) were checked by hand; they are kept out of this public code. A name that isn't there is matched only when it is exactly the filing name (after norm_name), never
-by a guess; a close-looking name goes on the review list instead (run.py writes it), for a person to add.
+(us/employers.json) were checked by hand; they are kept out of this public code. A name that isn't there is matched only
+when it is exactly the filing name (after norm_name), never by a guess; a close-looking name goes on the review list instead (run.py writes it), for a person to add.
 """
 from __future__ import annotations
 
@@ -29,11 +29,19 @@ class Employer:
     titles: Counter = field(default_factory=Counter)
     states: list = field(default_factory=list)  # the five states it files from most
     staffing: bool = False
+    not_for: list = field(default_factory=list)  # fields its filings say nothing about: another of its companies hires for them
+    parts: list = field(default_factory=list)    # (filing name, all its filings, by occupation, by title)
 
     @property
     def proven(self) -> dict:
         """Occupations with enough filings to count as proof."""
         return {s: n for s, n in self.occupations.items() if n >= ENOUGH}
+
+    def filers(self, kind: str, occupation: str, title: str, most: int = 3) -> list:
+        """The names behind a proof, most filings first: those that filed for that occupation or title, not just any of its names."""
+        def n(p):
+            return p[2].get(occupation, 0) if kind == "occupation" else p[3].get(title, 0) if kind == "title" else p[1]
+        return [p[0] for p in sorted(self.parts, key=lambda p: -n(p)) if n(p)][:most]
 
 
 class Employers:
@@ -60,6 +68,7 @@ class Employers:
         f, e = self.filings, Employer(name, staffing=self.is_staffing(name))
         if name in self.links:
             e.filed_as, e.how = list(self.links[name]["names"]), self.links[name]["how"]
+            e.not_for = self.links[name].get("not_for", [])
         elif name not in self.not_linked and norm_name(name) in f.total:
             e.filed_as, e.how = [norm_name(name)], "exact"
         states: Counter = Counter()
@@ -68,6 +77,7 @@ class Employers:
             e.occupations += f.occupations.get(k, Counter())
             e.titles += f.titles.get(k, Counter())
             states += f.states.get(k, Counter())
+            e.parts.append((k, f.total.get(k, 0), f.occupations.get(k, Counter()), f.titles.get(k, Counter())))
         e.states = [s for s, _ in states.most_common(5)]
         if not e.total:
             e.how = ""

@@ -199,7 +199,7 @@ def test_a_polite_maybe_is_not_an_offer(words):
 
 def test_short_contracts_and_health_jobs_in_other_languages_are_left_out():
     assert also_out("2027 Capital Markets, Data Analyst (8 months)") and also_out("Senior Developer - 6 Month Term")
-    assert also_out("Beherend Apotheker - Amsterdam") == also_out("Overseas Dentists Welcome") == "health or care"
+    assert also_out("Beherend Apotheker - Amsterdam") == also_out("Overseas Doctors Welcome") == "health or care"
     assert also_out("Veterinary Ophthalmologist") and not also_out("Lecturer in Veterinary Science")
     assert not also_out("Senior Software Engineer") and not also_out("Data Center Placement Engineer")
 

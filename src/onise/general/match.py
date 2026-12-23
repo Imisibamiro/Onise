@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from onise.general import words
+from onise.general import care, words
 from onise.general.employers import Employer
 from onise.general.filings import ENOUGH, Filings
 from onise.general.model import Guess
@@ -30,6 +30,7 @@ class Proof:
     guess: str = ""       # the title model's best guess at the occupation, and its chance of a health job or hourly work
     health: float = 0.0
     hourly: float = 0.0
+    care: str = ""        # dental or therapy: the two health jobs this list takes
 
 
 def health_title(title: str) -> bool:
@@ -66,7 +67,26 @@ def prove(title: str, e: Employer, filings: Filings, guess: Guess) -> Proof:
     return p
 
 
+def care_proof(title: str, e: Employer, filings: Filings) -> Proof:
+    """A dentist's or therapist's title names its occupation, so the filings for that one are the proof. The title model
+    isn't asked: it was taught that every health job stays out."""
+    kind, codes = care.look(title)
+    if care.cover(title):
+        return Proof(why_not="blocked", occupation=codes[0], care=kind)
+    if kind in e.not_for:
+        return Proof(why_not="no proof", occupation=codes[0], care=kind)
+    code = max(codes, key=lambda c: e.occupations.get(c, 0))
+    if e.occupations.get(code, 0) >= ENOUGH:
+        return Proof("occupation", e.occupations[code], code, care=kind)
+    t = norm_title(title)
+    if e.titles.get(t, 0) >= ENOUGH and filings.usual.get(t, ("", ""))[1] in codes:
+        return Proof("title", e.titles[t], codes[0], care=kind)
+    return Proof(why_not="no proof", occupation=codes[0], care=kind)
+
+
 def _prove(title: str, e: Employer, filings: Filings, guess: Guess) -> Proof:
+    if care.kind(title):
+        return care_proof(title, e, filings)
     if health_title(title):
         return Proof(why_not="health")
     if words.BLOCKED.search(title):
@@ -104,4 +124,4 @@ def _prove(title: str, e: Employer, filings: Filings, guess: Guess) -> Proof:
 
 
 def shown_field(p: Proof) -> str:
-    return field(p.occupation or p.guess) or "other"
+    return p.care or field(p.occupation or p.guess) or "other"
