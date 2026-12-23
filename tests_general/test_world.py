@@ -370,3 +370,24 @@ def test_a_list_that_shrank_is_refused(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         lists.keep("nl", many[:1200], "", date(2026, 12, 24))
     assert len((tmp_path / "general/nl/official.csv").read_text().splitlines()) == 2001
+
+
+@pytest.mark.parametrize("read", [gb_ie_nl.plain, ca_au_nz.text, de_dk_se.text])
+def test_a_less_than_sign_hides_nothing(read):
+    ad = "<p>What you will do << Key Responsibilities: travel <5%</p> We are not able to provide visa sponsorship. Write to <jobs@example.com> <b>now</b>"
+    assert "travel <5%" in read(ad) and "not able to provide visa sponsorship." in read(ad)
+    assert "<p>" not in read(ad) and "<b>" not in read(ad) and "example.com" not in read(ad)
+
+
+def test_a_refusal_after_a_less_than_sign_uk():
+    x = ad("GB", title="Civil Engineer")
+    gb_ie_nl.prepare(x, GB)
+    said = "Your work << Key Responsibilities: design bridges. For this specific role we are not able to provide Skilled Worker visa sponsorship. Contact <jobs@example.com>"
+    assert gb_ie_nl.sort(x, said + " " + "Plain words about the job. " * 20).group == "no"
+
+
+def test_a_refusal_at_the_end_of_a_page_run_together_uk():
+    x = ad("GB", title="Civil Engineer")
+    gb_ie_nl.prepare(x, GB)
+    said = "Knowledge of bridges and " * 40 + "visa sponsorship for employees considered, and all applicants must have an independent right to work in the UK (without sponsorship) at the time of application"
+    assert gb_ie_nl.sort(x, said).group == "no"

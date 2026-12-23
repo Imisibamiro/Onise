@@ -14,12 +14,13 @@ import html
 import re
 
 from onise.general.world.base import Verdict, quote
+from onise.general.words import TAG
 from onise.general.world.names import aliases, core, excluded, fieldof, key
 
 I=re.I
 def plain(s):
     s=html.unescape(html.unescape(s or ''))
-    s=re.sub(r'<(br|/p|/li|/div|/h\d|li|p)\b[^>]*>','\n',s); s=re.sub(r'<[^>]+>',' ',s); s=s.replace('\xa0',' ').replace('’',"'").replace('**','')
+    s=re.sub(r'<(br|/p|/li|/div|/h\d|li|p)\b[^>]*>','\n',s); s=TAG.sub(' ',s); s=s.replace('\xa0',' ').replace('’',"'").replace('**','')
     s=re.sub(r'\\([-.()+!])',r'\1',s)
     s=re.sub(r'(Relocation:\s*)?VISA Sponsorship:\s*(?=Travel Requirements|Flexible Work|Employee Status|Shift:|Valid Driving)','',s)
     return re.sub(r'[ \t]+',' ',s)
@@ -51,13 +52,15 @@ SOFT=re.compile(r"\?\s*$|do you|will you|are you|please (confirm|state|indicate)
 def sentences(t):
     for s in re.split(r'(?<=[.!?])\s+(?=[A-Z(])|\n+|\s[•·▪|]\s',t):
         s=s.strip()
-        if s and TOPIC.search(s): yield s[:600]
+        if s and TOPIC.search(s): yield s
 DUTY=re.compile(r"(safe|hot) work permits?|permit[- ]to[- ]work|assist\w* with visa|visa (and work permit )?applications, |migrant applications|documents for visa|support visas, work permits|immigration/visa support|(manag|process|administer|coordinat|handl|advis)\w*[^.\n]{0,40}\b(visas?|work permits|immigration)\b",I)
 def judge(t):
     offers=[];refuse=[];soft=[];clear=''
     S=list(sentences(t))
     for k,s in enumerate(S):
-        r=REFUSE.search(s); o=OFFER.search(s)
+        r=REFUSE.search(s)
+        if r and len(s)>600: s=s[max(0,r.start()-150):r.end()+150]     # a page run together: only the words around the refusal
+        s=s[:600]; o=OFFER.search(s)
         if r and not re.search(r"not (a )?(requirement|barrier)|don't need|do not (need|require) (to )?(speak|dutch)",s,I): refuse.append(s)
         elif o and ABOUT.search(s) and not DUTY.search(s):
             (soft if SOFT.search(s) else offers).append(s)
@@ -66,7 +69,7 @@ def judge(t):
     if re.search(r"visa sponsorship( available)?\s*\??\s*:?\s*\n\s*yes\b",t,I): offers.append('Visa sponsorship: Yes')
     m=CLEAR.search(t)
     if m: clear=t[max(0,m.start()-60):m.end()+60]
-    return offers,refuse,soft,clear,S
+    return offers,refuse,soft,clear,[s[:600] for s in S]
 # sentences OFFER reads wrongly: visas to travel on, security clearance, a move to another country, "after your probation"
 NOT_AN_OFFER=re.compile(r"\bU\.?S\.? (visas?|work authori)|clearance[^.]{0,90}sponsor|sponsor[^.]{0,40}clearance|development goals|(after|completion of|following)[^.]{0,80}probation|at (its|our) (sole )?discretion|details will be provided|netherlands employees|experience (in |with )?supporting|supporting international mobility",I)
 # and the duties of people who handle visas for others

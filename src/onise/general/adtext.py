@@ -55,7 +55,7 @@ class Reading:
 
 def lines(text: str) -> str:
     """The ad as plain text, one paragraph or list item to a line, with sentences that wrap onto a second line joined up."""
-    plain = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</p>|<br ?/?>|</li>|</h\d>", "\n", text or "")))
+    plain = html.unescape(w.TAG.sub(" ", re.sub(r"</p>|<br ?/?>|</li>|</h\d>", "\n", text or "")))
     out = []
     for line in ABBREVIATION.sub(r"\1", plain).split("\n"):
         if out and len(out[-1]) >= 50 and line.lstrip()[:1].islower() and re.search(r"[a-z,]\s*$", out[-1]):
@@ -66,7 +66,7 @@ def lines(text: str) -> str:
 
 
 def flat(text: str) -> str:
-    return re.sub(r"\s+", " ", html.unescape(html.unescape(re.sub(r"<[^>]+>", " ", text or "")))).strip()
+    return re.sub(r"\s+", " ", html.unescape(html.unescape(w.TAG.sub(" ", text or "")))).strip()
 
 
 def _cut(s: str, n: int = 200) -> str:
@@ -163,7 +163,13 @@ def _citizens(text: str) -> str:
 
 
 def wording(plain: str) -> list[str]:
-    return [_cut(s, 260) for s in re.split(r"(?<=[.!?])\s+|\n", plain) if w.WORDING.search(s) and not w.WORDING_NOT.search(s)]
+    return [s for s in re.split(r"(?<=[.!?])\s+|\n", plain) if w.WORDING.search(s) and not w.WORDING_NOT.search(s)]
+
+
+def _refuses(s: str) -> str:
+    """The words that refuse, in a sentence of any length: some ads run a whole page together, with the refusal near its end."""
+    m = (not w.REFUSES_NOT.search(s) and w.REFUSES.search(s)) or w.REFUSES_MORE.search(s)
+    return (_cut(s) if m.end() <= 200 else _cut(s[max(0, m.start() - 90):])) if m else ""
 
 
 def read(title: str, text: str, location: str = "") -> Reading:
@@ -172,7 +178,8 @@ def read(title: str, text: str, location: str = "") -> Reading:
         text = REMOTE_ONLY.sub("", text)
     plain = LAST_ANSWER.sub("No.\n", lines(text))
     one_line, r = flat(text), Reading()
-    r.wording = wording(plain)
+    said_of_it = wording(plain)
+    r.wording = [_cut(s, 260) for s in said_of_it]
     sentences = [s.strip() for s in _sentences(plain) if w.KEY.search(s) or "work permit" in s.lower()][:60]
     stance, quote = read_sponsorship(plain, title, "us")
     said, answer = box(one_line)
@@ -184,7 +191,7 @@ def read(title: str, text: str, location: str = "") -> Reading:
         r.offer = answer
     refusal = next((s for s in sentences if (w.TOPIC.search(s) and w.NEGATIVE.search(s) and not w.NEGATIVE_SOFT.search(s))
                     or w.EXISTING_RIGHTS.search(s)), "")
-    more = next((s for s in r.wording if (w.REFUSES.search(s) and not w.REFUSES_NOT.search(s)) or w.REFUSES_MORE.search(s)), "")
+    more = next((x for x in map(_refuses, said_of_it) if x), "")
     citizens = _citizens(title + " \n" + one_line) if w.CITIZENS.search(title + "\n" + plain) else ""
     if stance == "refuses" or (refusal and not offered and said != "yes") or more:
         r.no, r.quote = "says no, or needs existing work rights", _cut(quote if stance == "refuses" else refusal or more)
