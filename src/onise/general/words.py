@@ -26,6 +26,14 @@ TEMPORARY_MORE = re.compile(r"per[- ]diem|summer 20\d\d|dentists?\b|periodont|\b
 # health jobs: these belong to Sponsored Nurse
 HEALTH = re.compile(r"\b(nurs\w*|rn|lpn|cna|midwi\w*|physician|doctor|psychiatr\w*|psycholog\w*|therap\w*|pharmac\w*|radiograph\w*|radiolog\w*|cardiolog\w*|[a-z]*ologist \(?m\.?d|surgeon|surgery|dentist|dental|endodont\w*|orthodont\w*|\w*(neur|ur|onc|gastroenter|nephr|endocrin|hemat|pulmon|pathol|dermat|electrophysi|anesthesi)olog\w*|hospitalist|clinician|clinical|dietitian|paramedic|optometr\w*|medical (director|assistant|office|technologist)|behavior analyst|social worker, licensed|care coordinator|support worker|occupational|speech|audiolog\w*|obstetric\w*|pediatric\w*|patient)\b", re.I)
 
+# nurses and other care staff by their short names, in capitals only: "ICU RN", "NP/PA", "APRN - Outpatient". LNP, SNP, CNP and PAC are other things,
+# and NP is also a national park or a plant: not in the title of an engineer, an officer, a housekeeper ...
+HEALTH_SHORT = re.compile(r"(?<![\w&])(NPs?(-(C|BC))?|APRNs?|ARNPs?|CRNPs?|CRNAs?|FNPs?(-(C|BC))?|PMHNPs?(-BC)?|AGACNPs?|AGPCNPs?|AGNPs?|ACNPs?|NNPs?|RNs?|RPNs?|LPNs?|LVNs?|PA-C)(?![\w&]|-(hard|complete|\d))"
+                          r"|(?i:\badvanced? practice (provider|practitioner|clinician|nurse)s?\b)")
+NP_ALONE = re.compile(r"\bNPs?\b")
+NOT_NURSING = re.compile(r"\b(engineer|technician|officer|security|worker|agent|host\w*|housekeep\w*|laundry|custodia\w*|groundskeep\w*|audit\w*|server|wait staff|driver|cook|chef|cashier"
+                         r"|guide|ranger|retail|maintenance|mechanic|electrician|operator|accountant|developer|analyst|national park)\b", re.I)
+
 # a HEALTH title with one of these is a care job ...
 CARE = re.compile(r"nurs(e|ing)\b|\brn\b|physician|therapist|psychiatr|psycholog|counsel|professor|instructor|lecturer|clinical (specialist|fellow|social|therap|pharmac)|surgeon|pharmacist|social worker|behavior|\bbcba\b|support worker|dentist|hospital services|\bmd\b|clinician|veterinar", re.I)
 
