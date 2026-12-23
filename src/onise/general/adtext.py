@@ -11,7 +11,7 @@ import html
 import re
 from dataclasses import dataclass, field
 
-from onise.general import care
+from onise.general import care, whose
 from onise.general import words as w
 from onise.sponsorship import _sentences, read_sponsorship
 
@@ -121,7 +121,7 @@ def _offer(sentences: list[str], plain: str, title: str = "") -> tuple[str, str]
     first = ""
     for s in sentences:
         m = w.OFFERS.search(s)
-        if not m or w.OFFERS_NOT.search(s) or NOT_THEIRS.search(s) or for_other_jobs(s, title):
+        if not m or w.OFFERS_NOT.search(s) or NOT_THEIRS.search(s) or for_other_jobs(s, title) or whose.others(s, title):
             continue
         if BARE.fullmatch(s):
             q = _bare(s, plain)
@@ -210,6 +210,8 @@ def read(title: str, text: str, location: str = "") -> Reading:
         r.leave = "no real ad text"
     elif w.PAPERWORK.search(one_line) or w.CARD.search(title):
         r.leave = "paperwork ad for an existing worker"
+    elif w.NO_OPENING.search(title):
+        r.leave = "no job in particular"
     elif w.BRANCH.search(title):
         r.leave = "bank branch or shop-floor job"
     elif care.kind(title):

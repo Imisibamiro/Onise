@@ -10,7 +10,7 @@ from __future__ import annotations
 import html
 import re
 
-from onise.general import care
+from onise.general import care, whose
 from onise.general.world.base import Verdict
 from onise.general.words import TAG
 from onise.general.world.names import core, excluded
@@ -83,7 +83,7 @@ def judge(d,cc,title,co):
         x=x.strip()
         if not x or not re.search(V+r"|sponsor|relocat",x,I): continue
         if any(r.search(x) for r in REF) and not NOTREF.search(x): refs.append(x); continue
-        if HEAD.search(x) or POLITE.search(x): continue
+        if HEAD.search(x) or POLITE.search(x) or whose.others(x,title): continue
         if re.search(r"sponsorship[^.!?\n]{0,30}\b(is )?(available|offered|provided)\b|sponsorship[^.!?\n]{0,30}[?:]\s*(yes|ja)\b|(we|we're able to|we are able to|able to|happy to|will|can) sponsor (your |the )?(work )?(visa|permit)",x,I) or any(r.search(x) for r in OFF):
             if ELSE.search(x) and not HERE[cc].search(x): continue
             if cc!='DE' and ONLYDE.search(x): continue

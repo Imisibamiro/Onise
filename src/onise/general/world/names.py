@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 
 from onise.common import norm_name
-from onise.general import care
+from onise.general import care, words
 
 I=re.I
 NO=re.compile(r"\b(assistants?|apprentic\w*|trainees?|interns?|internships?|placements?|technicians?|volunt\w*|supply|cover|tutors?|swim\w*|dance|yoga|pilates|gym\w*|fitness|music|instructors?|driv\w*|administrators?|coordinators?|co-ordinators?|sales|recruit\w*|support engineer|field|service engineer|maintenance|gas|smart meter|shift|multi.?skilled|install\w*|lift|hvac|refrigeration|heating|plumb\w*|boiler|cable|fibre|telecoms?|wind turbine|vehicle|workshop|mobile engineer|on.?call|cleaning|clerk|payable|receivable|payroll|bookkeep\w*|credit control\w*|teaching students?|student|initial teacher|teacher training|exam\w*|mentor|ambassador|estimator|buyer|planner|graduate scheme|summer)\b",I)
@@ -110,7 +110,8 @@ HEALTH_MORE=re.compile(r"\b(veterinarians?|veterinary (surgeon|nurse|specialist|
 
 def also_out(title):
     """More reasons to leave a job out by its title, in every country."""
-    return 'health or care' if HEALTH_MORE.search(title) and not care.kind(title) else 'intern, part-time or temporary' if SHORT.search(title) else ''
+    return ('health or care' if HEALTH_MORE.search(title) and not care.kind(title) else 'intern, part-time or temporary' if SHORT.search(title)
+            else 'no job in particular' if words.NO_OPENING.search(title) else '')
 
 
 # an employer's name as a person would write it: the hiring system's own labels taken off

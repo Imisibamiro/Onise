@@ -157,6 +157,12 @@ OFFERS_NOT = re.compile(r"\bnot\b(?! guarante)|\bunable\b|no longer|\bno\b|\bnon
 # a hedged offer: not counted as an offer
 OFFERS_SOFT = re.compile(r"\b(may|might|could|possible|potential)\b|limited|unlikely|only able|internal|already (in|residing)|currently (hold|residing)|select (positions|roles)|some (roles|positions)|specific positions|depends|medical card|\bcdl\b|licens|certification|on behalf|workflow|coordinat|chinese|australia|transfer|\bnew visa sponsorship\b|training in|consider(ed)? (offering|for the)|romania|current(ly)? .{0,20}valid|constantin|international transport|guernsey|issued before|occasional", re.I)
 
+# the title of an ad for no job in particular: "Don't see your role?", "General Application", "Future Opportunity"
+NO_OPENING = re.compile(r"\b(do|did|can|could)(n['’]?t| not) (see|find)\b|\b(can['’]?t|cannot|not) (see(ing)?|find(ing)?) (your|the|a|an|what)\b"
+                        r"|\b(open|general|spontaneous|speculative|unsolicited|initiative) applications?\b(?! (engineer|developer|scientist|specialist|support|security|platform))"
+                        r"|\binitiativ\w*bewerbung\w*|\bfutures? (opportunit\w*|openings?|vacanc\w*|roles?|positions?)\b|\bcandidatures? spontanées?\b|\bspontanansök\w*"
+                        r"|\buopfordret\w*|\bopen sollicitatie\b|\btalent (pool|community|network)\b|\bexpressions? of interest\b|\bgeneral interest\b", re.I)
+
 # an agency filling a job for a client, or contract work
 AGENCY = re.compile(r"\bour client,? (is|has|seeks|requires|needs|are|,|[A-Z][a-z]+ (is|has))\b|client is (looking|seeking)|corp[- ]?(to|2)[- ]?corp|\bc2c\b(?!\W+inter)|w-?2 (only|contract|candidates)|contract[- ]to[- ]hire|\b\d+\+?[- ]months? (contract|assignment)|(freelance|contract) (role|position)|inside ir35|umbrella company|\bday rate\b|zero hours", re.I)
 

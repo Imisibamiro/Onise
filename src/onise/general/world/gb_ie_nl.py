@@ -13,6 +13,7 @@ import collections
 import html
 import re
 
+from onise.general import whose
 from onise.general.world.base import Verdict, quote
 from onise.general.words import TAG
 from onise.general.world.names import aliases, core, excluded, fieldof, key
@@ -76,7 +77,7 @@ NOT_AN_OFFER=re.compile(r"\bU\.?S\.? (visas?|work authori)|clearance[^.]{0,90}sp
 FOR_OTHERS=re.compile(r"\b(hr|human resources|people|mobility|immigration|recruit\w*|talent|onboarding|office manager|assistant|secretary)\b",I)
 TO_YOU=re.compile(r"\b(we|our|you|your)\b|sponsorship[^.]{0,25}\b(yes|available|offered|provided)|relocation (support|package)|candidate|applicant",I)
 def real_offer(title,s):
-    return not NOT_AN_OFFER.search(s) and not (FOR_OTHERS.search(title) and (not TO_YOU.search(s) or re.search(r"\b(for|across) our\b",s,I)))
+    return not NOT_AN_OFFER.search(s) and not whose.others(s,title) and not (FOR_OTHERS.search(title) and (not TO_YOU.search(s) or re.search(r"\b(for|across) our\b",s,I)))
 NUM=r"(\d{1,3}(?:[.,\s]\d{3})+|\d+(?:[.,]\d+)?)\s*([kK]\b)?"
 def val(a,k):
     a=a.replace(' ','')
