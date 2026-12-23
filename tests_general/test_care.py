@@ -1,6 +1,6 @@
 """Dentists and therapists: the only two health jobs the list takes."""
 import pytest
-from tests_general.test_general import BODY, POLICY, FakeGuess, h1b
+from test_general import BODY, POLICY, FakeGuess, h1b
 
 from onise.general import adtext, bucket, care, match
 from onise.general.employers import Employers
