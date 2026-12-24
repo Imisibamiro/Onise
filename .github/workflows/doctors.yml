@@ -1,0 +1,107 @@
+name: doctors
+# Doctor jobs for the US, Canada and the UK, once a day. (Australia's, New Zealand's and the UAE's come from daily.yml.)
+# Moved here from the results repository on 2026-12-24 (owner): this repository is public, so its minutes are free.
+# The scripts, rules and lists stay in the results repository, which is private: this run copies it, runs its scripts,
+# and hands the new lists straight back. Started by the Cloudflare Worker cron at 16:30 UTC, after the open job data
+# has finished uploading; there is no schedule here.
+# This repository's logs, caches and artifacts are public. So every script's output goes to a file that is saved in the
+# results repository (data/doctors/run-log.txt), and the log here shows counts only. Never use actions/cache or
+# upload-artifact in this file.
+on:
+  workflow_dispatch:
+    inputs:
+      accept_changes:
+        description: "Save the lists even if one shrank sharply"
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: doctors
+  cancel-in-progress: false
+jobs:
+  doctors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The token is given only to the two steps that talk to the results repository, and is not left in the copy
+      - name: Copy the results repository
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+        run: |
+          git clone --quiet --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" site 2>/dev/null \
+            || { echo "::error::The results repository could not be copied"; exit 1; }
+          git -C site remote set-url origin "https://github.com/${REPO}.git"
+          mkdir -p logs
+      - name: Install what the scripts need
+        run: pip install -q duckdb==1.4.4 python-jobspy==1.4.1 -r site/pipeline/requirements.txt
+      - name: Test the job rules
+        working-directory: site
+        run: python3 tests/run_tests.py > ../logs/tests.log 2>&1 || { echo "::error::The job rules' tests failed (see the saved log)"; exit 1; }
+      # About 5 GB in 30 seconds. If it fails, the scripts read the open job data over the internet, which is slower
+      - name: Download the open job data
+        continue-on-error: true
+        working-directory: site
+        run: |
+          python3 pipeline/download_snapshot.py "$RUNNER_TEMP/stapply.parquet" > ../logs/download.log 2>&1
+          echo "STAPPLY_SNAPSHOT=$RUNNER_TEMP/stapply.parquet" >> "$GITHUB_ENV"
+      # The three countries write to separate folders, so they run side by side. Each script keeps the last list when
+      # its new one shrank sharply; a country that fails is put back as it was and never holds back the others
+      - name: Fetch the three countries' doctor jobs
+        id: fetch
+        timeout-minutes: 70
+        working-directory: site
+        env:
+          ACCEPT: ${{ inputs.accept_changes && '--accept' || '' }}
+        run: |
+          fetch() { if python3 -u "pipeline/$2" $ACCEPT > "../logs/$1.log" 2>&1; then echo 0 > "../logs/$1.exit"; else echo 1 > "../logs/$1.exit"; fi; }
+          fetch us fetch_doctor_jobs.py &
+          fetch ca fetch_doctor_jobs_ca.py &
+          fetch uk fetch_doctor_jobs_uk.py &
+          wait
+          failed=""
+          for c in us:doctors ca:cadoctors uk:ukdoctors; do
+            cc=${c%%:*}; folder=data/${c#*:}
+            # counts only: these lines never name an employer or a job
+            grep -hoE '^(Kept [0-9]+ [A-Za-z ]*doctor jobs|Only [0-9]+ [A-Za-z ]*doctor jobs against [0-9]+ last time)' "../logs/$cc.log" | sed "s/^/$cc: /" || true
+            if [ "$(cat "../logs/$cc.exit")" != 0 ]; then
+              failed="$failed $cc"
+              git checkout -q -- "$folder" && git clean -fdq "$folder"
+              echo "::warning::$cc: failed, so its last list stays (see the saved log)"
+            fi
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+      - name: Hand the lists back to the results repository
+        if: ${{ !cancelled() }}
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+          FETCH: ${{ steps.fetch.outcome }}
+        run: |
+          [ -d site/.git ] || exit 0
+          cd site
+          # cut off part-way (or never started): hand back the log only, never half a list
+          if [ "$FETCH" != success ]; then
+            git checkout -q -- data pipeline/cache && git clean -fdq data/doctors data/cadoctors data/ukdoctors
+          fi
+          { echo "Run of $(date -u +%Y-%m-%dT%H:%MZ)"; for f in tests download us ca uk; do
+              if [ -f "../logs/$f.log" ]; then echo; echo "===== $f"; tail -c 200000 "../logs/$f.log"; fi; done; } > data/doctors/run-log.txt
+          git config user.name "onise-runner"
+          git config user.email "onise-runner@users.noreply.github.com"
+          git add -A data/doctors data/cadoctors data/ukdoctors pipeline/cache/geocode.json
+          git commit --quiet -m "Refresh doctor jobs $(TZ=Europe/London date +%Y-%m-%d)"
+          git checkout -q -- .
+          url="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          for i in 1 2 3 4 5; do
+            if git pull --quiet --rebase -X theirs "$url" main 2>/dev/null && git push --quiet "$url" HEAD:main 2>/dev/null; then echo "Lists handed back"; exit 0; fi
+            sleep $((i * 7))
+          done
+          echo "::error::Could not push the lists"; exit 1
+      - name: Fail the run if a country failed
+        if: steps.fetch.outputs.failed != ''
+        run: |
+          echo "::error::Failed:${{ steps.fetch.outputs.failed }}"
+          exit 1
