@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 # What a piece of evidence is. The brain turns these into a listing basis using the country's policy file.
 EVIDENCE_KINDS = (
     "ad_offer",            # the ad offers sponsorship (quote)
+    "ad_offer_tn",         # the ad offers TN sponsorship and nothing else (quote): only citizens of Canada and Mexico can
+                           # use it, so it is shown with that limit and is never a reason to list
     "ad_refusal",          # the ad refuses sponsorship (quote): always blocks the job
     "employer_refusal",    # the employer's own page says it doesn't sponsor (quote, link, date checked; owner-approved):
                            # blocks the job unless the ad itself offers sponsorship

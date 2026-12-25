@@ -26,6 +26,9 @@ def from_ad(text: str, title: str, country: str, url: str = "", checked: str = "
         return [Evidence("ad_refusal", f'The ad says: "{said}"', "ad", quote=said, url=url, checked=checked)]
     if stance == "offers":
         return [Evidence("ad_offer", f'The ad says: "{said}"', "ad", quote=said, url=url, checked=checked)]
+    if stance == "offers_tn":
+        return [Evidence("ad_offer_tn", f'The ad offers TN sponsorship, which only citizens of Canada and Mexico can use: "{said}"',
+                         "ad", quote=said, url=url, checked=checked)]
     if stance == "welcomes" and doctor:
         return [Evidence("note", f'The ad welcomes doctors from abroad but doesn\'t offer sponsorship: "{said}"', "ad", quote=said,
                          url=url, checked=checked)]

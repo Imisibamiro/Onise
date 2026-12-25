@@ -43,9 +43,10 @@ from datetime import date, datetime, timezone
 from onise import doctors
 from onise import evidence as ev
 from onise.brain import decide, load_policy
+from onise.copies import one_per_vacancy
 from onise.countries import LOCAL_EMPLOYER, Country, licence_is_here, town_case
 from onise.facts import ContactBook, band, closing, contacts, nurse_licence
-from onise.gate import check, dedupe, group_repeats
+from onise.gate import check, dedupe, group_repeats, rank
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job, tidy_title
 from onise.rules import is_foreign
@@ -561,12 +562,26 @@ def one_name_per_sponsor(same_sponsor):
     return renamed
 
 
-def job_out(job, found, d, first_seen, repeats=()):
+def earlier_ids(dropped, prev_jobs):
+    """{shown job id: the ids its other copies were listed under before}: a member who saved the copy that is no longer
+    listed is taken to the one that is (the site reads "was"). Kept from run to run for as long as the job is listed."""
+    known = {i: set(j.get("was", ())) for i, j in prev_jobs.items()}
+    listed_before = set(known).union(*known.values())
+    out = {i: set(was) for i, was in known.items() if was}
+    for gone, shown, _why in dropped:
+        out.setdefault(shown.id, set()).update({gone.id} & listed_before, known.get(gone.id, ()))
+    for gone, _shown, _why in dropped:
+        out.pop(gone.id, None)
+    return {i: sorted(was - {i}) for i, was in out.items() if was - {i}}
+
+
+def job_out(job, found, d, first_seen, repeats=(), was=()):
     ids = set(d.evidence_ids)
     shown = tidy_title(job.title)
     return {"id": job.id, "country": job.country, "title": shown, **({"title_in_ad": job.title} if shown != job.title else {}),
             # the same ad posted again under other links: each is an opening of its own
             **({"openings": 1 + len(repeats), "more_links": [r.url for r in repeats]} if repeats else {}),
+            **({"was": list(was)} if was else {}),
             "employer": job.employer, "url": job.url,
             "location": job.location, "city": job.city, "region": job.region,
             "role": (job.role or {}).get("label", ""), "family": (job.role or {}).get("family", ""),
@@ -715,6 +730,10 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     kept_jobs = [(job, emp) for job, emp in jobs if id(job) in keep]
     results = [(job, found, decision) for (job, _emp), (found, decision)
                in zip(kept_jobs, decide_all(cc, country, kept_jobs, sponsors, policy), strict=True)]
+    # a vacancy the employer shows on two of its own sites is listed once, as the copy that passed the rules
+    results, twice = one_per_vacancy(results, rank)
+    dropped += twice
+    print(f"[{cc}] second copies on an employer's other site removed: {dict(Counter(why for *_, why in twice))}", flush=True)
     # doctors never mix into the nurse jobs: they have their own gate and files
     doctor_results = [r for r in results if doctors.is_doctor(r[0].role)]
     results = [r for r in results if not doctors.is_doctor(r[0].role)]
@@ -747,11 +766,13 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     summary["licence_elsewhere"] = len(LICENCE_ELSEWHERE & {j.id for j, _f, _d in all_results})
     print(f"  the same ad under several links, listed once: {len(more):,} jobs with {len(shown_as):,} more openings", flush=True)
 
+    was = earlier_ids(dropped, prev_jobs)
+
     def first_seen(j):
-        seen = [(prev_jobs.get(x.id) or {}).get("first_seen") for x in (j, *more.get(j.id, ()))]
+        seen = [(prev_jobs.get(i) or {}).get("first_seen") for i in (j.id, *(r.id for r in more.get(j.id, ())), *was.get(j.id, ()))]
         return min((s for s in seen if s), default=None)
 
-    listed = [job_out(j, f, d, first_seen(j), more.get(j.id, ())) for j, f, d in results if d.listed]
+    listed = [job_out(j, f, d, first_seen(j), more.get(j.id, ()), was.get(j.id, ())) for j, f, d in results if d.listed]
     save_json(out_dir / "jobs.json", {"country": cc.upper(), "generated_at": now(), "policy": policy["version"], "jobs": listed})
     # each listed job's ad text, for the members' job pages (handed to the private results repository only)
     ads = out_dir / "ads"

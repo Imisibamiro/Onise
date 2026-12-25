@@ -31,7 +31,7 @@ from datetime import date, datetime
 
 from onise import doctors
 from onise.common import norm_name
-from onise.identity import posting_key, workday_key
+from onise.identity import board_of, org_board, posting_key, workday_key
 from onise.paths import CACHE, CONFIG, load_json
 from onise.sources.web import clean_desc
 
@@ -165,30 +165,6 @@ def fresh(generated: str, today: date | None = None) -> bool:
         return ((today or date.today()) - date.fromisoformat(generated[:10])).days <= FRESH_DAYS
     except ValueError:
         return False
-
-
-def board_of(url: str) -> tuple:
-    """The hiring-system board a link belongs to: ("workday", tenant, site) or ("host", host)."""
-    u = urllib.parse.urlsplit(url or "")
-    host = (u.hostname or "").lower().removeprefix("www.")
-    if host.endswith(".myworkdayjobs.com"):
-        parts = [p for p in u.path.split("/") if p]
-        if parts and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]):
-            parts = parts[1:]
-        return ("workday", host.split(".")[0], (parts[0] if parts else "").lower())
-    return ("host", host)
-
-
-def org_board(url: str) -> str:
-    """The employer's own hiring board, as one organisation: a Workday tenant (all its sites), an iCIMS tenant (all
-    its "careers-", "rncareers-"... sites), or the site's host."""
-    b = board_of(url)
-    if b[0] == "workday":
-        return "workday:" + b[1]
-    host = b[1]
-    if host.endswith(".icims.com"):
-        return "icims:" + host.split(".")[0].split("-", 1)[-1]
-    return host
 
 
 def shared_labels(found: list[dict]) -> dict:

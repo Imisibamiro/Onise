@@ -97,6 +97,138 @@
    "text": "We do not sponsor visas for this position.",
    "title": "Registered Nurse",
    "expect": "refuses"
+  },
+  {
+   "text": "Certification as Occupational Health Nursing Specialist (COHN-S) preferred\nSponsorship: GM DOES NOT PROVIDE IMMIGRATION-RELATED SPONSORSHIP FOR THIS ROLE. DO NOT APPLY FOR THIS ROLE IF YOU WILL NEED GM IMMIGRATION SPONSORSHIP NOW OR IN THE FUTURE.",
+   "expect": "refuses",
+   "why": "General Motors nurse ad, listed until 25 Dec 2026"
+  },
+  {
+   "text": "Do not apply for this role if you will need GM immigration sponsorship now or in the future.",
+   "expect": "refuses"
+  },
+  {
+   "text": "This position is not eligible for employment-based sponsorship.",
+   "expect": "refuses",
+   "why": "Elevance Health"
+  },
+  {
+   "text": "MAHEC does not provide employment-based US visa sponsorship, now or in the future.",
+   "expect": "refuses"
+  },
+  {
+   "text": "Email: <recruiter@example.org>\nVisa:\nNo\nKeywords:",
+   "expect": "refuses",
+   "why": "Mercy (St. Louis) form field"
+  },
+  {
+   "text": "Featured: No\n\nVisas Accepted: N/A",
+   "expect": "refuses",
+   "why": "Sanford Health form field"
+  },
+  {
+   "text": "Maintains current nursing license and any additional visas: none are needed for travel.",
+   "expect": "none",
+   "why": "not a form field"
+  },
+  {
+   "text": "Do not apply online; if you have questions about sponsorship, call us.",
+   "expect": "unclear"
+  },
+  {
+   "text": "This position may be eligible for visa sponsorship and candidates requiring sponsorship are welcome to apply.",
+   "expect": "offers",
+   "why": "Altru Health System"
+  },
+  {
+   "text": "This position is eligible for sponsorship.\nWorking at MLH means carrying the mission forward",
+   "expect": "offers",
+   "why": "Methodist Le Bonheur Healthcare"
+  },
+  {
+   "text": "Professional development opportunities\nVisa sponsorship opportunities available\nATTRIBUTES",
+   "expect": "offers",
+   "why": "Rochester Regional Health"
+  },
+  {
+   "text": "Kelsey Seybold Clinic accepts H1B Visas.",
+   "expect": "offers",
+   "why": "UnitedHealth Group"
+  },
+  {
+   "text": "This position is eligible for sponsorship of a specialty certification.",
+   "expect": "unclear"
+  },
+  {
+   "text": "Employees are eligible for sponsorship to complete a BSN.",
+   "expect": "unclear"
+  },
+  {
+   "text": "This role is eligible for TN sponsorship. Successful sponsorship will require state licensure and completion of the VisaScreen or equivalent certification.",
+   "expect": "offers_tn",
+   "why": "Mayo Clinic: only citizens of Canada and Mexico can use TN"
+  },
+  {
+   "text": "TN visa sponsorship is available for Canadian nurses.",
+   "expect": "offers_tn"
+  },
+  {
+   "text": "We offer H-1B and TN visa sponsorship for this position.",
+   "expect": "offers"
+  },
+  {
+   "text": "This role is eligible for TN sponsorship. We also provide green card sponsorship for registered nurses.",
+   "expect": "offers"
+  },
+  {
+   "text": "Location: Memphis, TN visa sponsorship available",
+   "expect": "offers",
+   "why": "TN is the state here"
+  },
+  {
+   "text": "Medical Assistant Registered (MA-R) also required (Overlake Hospital will sponsor this licensure upon hire)",
+   "expect": "unclear",
+   "why": "a licence, not a visa"
+  },
+  {
+   "text": "The CNA in Training program: This program provides sponsorship for the cost of the CNA course, as well as the skills and knowledge exams.",
+   "expect": "unclear",
+   "why": "a course, not a visa"
+  },
+  {
+   "text": "The Clinical Research Associate (CRA) will provide sponsor-side clinical operations support for assigned clinical studies.",
+   "expect": "unclear",
+   "why": "the drug company running the trial"
+  },
+  {
+   "text": "We will sponsor your certification. Visa sponsorship is available for this role.",
+   "expect": "offers",
+   "why": "the second sentence is the offer"
+  },
+  {
+   "text": "We will sponsor your visa and licensure costs.",
+   "expect": "offers"
+  },
+  {
+   "text": "Full-time nights.",
+   "title": "RN Jobs in New York, USA for Canadian & Mexican Nurses – TN Visa Sponsorship",
+   "expect": "offers_tn"
+  },
+  {
+   "text": "Full-time nights.",
+   "title": "International Registered Nurse TN-1 Visa (Multiple Locations)",
+   "expect": "offers_tn"
+  },
+  {
+   "text": "Full-time nights.",
+   "title": "Registered Nurse Memphis TN Visa Sponsorship",
+   "expect": "offers",
+   "why": "TN is the state here"
+  },
+  {
+   "text": "Full-time nights.",
+   "title": "Registered Nurse - TN or EB-3 Visa Sponsorship",
+   "expect": "offers"
   }
  ],
  "foreign": [
@@ -485,6 +617,26 @@
    "country": "IE",
    "text": "Applicants must have permission to work in Ireland.",
    "expect": "refuses"
+  },
+  {
+   "country": "CA",
+   "text": "Will you now or in the future require sponsorship for a work permit or other immigration visa?",
+   "expect": "unclear"
+  },
+  {
+   "country": "CA",
+   "text": "This is a Perioperative Nursing Sponsorship Opportunity.",
+   "expect": "unclear"
+  },
+  {
+   "country": "CA",
+   "text": "We will sponsor your work permit and support your licensure.",
+   "expect": "offers"
+  },
+  {
+   "country": "AU",
+   "text": "Visa sponsorship opportunities are available for experienced nurses.",
+   "expect": "offers"
   }
  ],
  "employer_filings": [

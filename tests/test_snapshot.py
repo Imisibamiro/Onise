@@ -6,10 +6,11 @@ from datetime import date
 import pytest
 
 from onise import run
+from onise.copies import one_per_vacancy
 from onise.countries import Country
-from onise.gate import dedupe
+from onise.gate import dedupe, rank
 from onise.identity import posting_key, same_ad
-from onise.record import Job
+from onise.record import Decision, Job
 from onise.sources import snapshot
 
 SITE = "https://jobs.demosite.org"
@@ -55,10 +56,13 @@ def test_dedupe_keeps_the_employers_own_read_and_says_why():
     other_pay = job(4, f"{SITE}/nurse/78", via="snapshot", text="Ward nurse. Pay $45 an hour.")  # a different job
     search = job(5, "https://www.indeed.com/viewjob?jk=1", via="search", src="search")
     kept, dropped = dedupe([copy, other_number, other_pay, search, board])
-    assert [j.id for j in kept] == ["j1", "j4"]
+    assert [j.id for j in kept] == ["j1", "j3", "j4"]
     assert {(d.id, k.id, why) for d, k, why in dropped} == {
-        ("j2", "j1", "same posting number"), ("j3", "j1", "the same ad in the open job data"),
-        ("j5", "j1", "job-search copy of the employer's posting")}
+        ("j2", "j1", "same posting number"), ("j5", "j1", "job-search copy of the employer's posting")}
+    results = [(j, [], Decision(True, "sponsored_role", "", "", "basis")) for j in kept]
+    kept, dropped = one_per_vacancy(results, rank)   # once judged: one copy per site is one job
+    assert [r[0].id for r in kept] == ["j1", "j4"]
+    assert [(d.id, k.id, why) for d, k, why in dropped] == [("j3", "j1", "the same ad on the employer's other site")]
 
 
 def test_one_word_labels_are_not_matched_on_a_guess(monkeypatch):

@@ -10,6 +10,7 @@ ad text + public records  ->  evidence items  ->  brain + country policy  ->  de
 ```
 
 - `src/onise/record.py`: the one standard record: Job, Evidence, Decision.
+- `src/onise/copies.py`: one listing per vacancy when an employer shows the same jobs on two of its own sites (after both are judged, so the copy that passes is shown).
 - `src/onise/sponsorship.py`: what an ad says about sponsorship (US, UK, Canada, Australia wording).
 - `src/onise/evidence.py`: turns ads and public records into evidence items.
 - `src/onise/brain.py`: the rules. Pure: same inputs, same answer, and every answer names its rule and evidence.

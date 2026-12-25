@@ -28,7 +28,7 @@ from datetime import date
 from onise import doctors
 from onise.brain import not_seen
 from onise.facts import closing
-from onise.identity import posting_key, same_ad
+from onise.identity import org_board, posting_key, same_ad
 from onise.record import Decision, Evidence, Job, quote_is_in
 from onise.sponsorship import read_sponsorship
 
@@ -61,25 +61,30 @@ def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job, str]]]:
       - the same posting under another link or from another source: the same hiring system and posting number
         (identity.posting_key), so a Workday job found on the board and in the open job data is one job
       - a job-search copy when the employer's own posting has the same employer, title and place
-      - an open-job-data copy of a job we read on the employer's board under a different number: same employer,
-        title and place, and the same ad (nearly all the same words and exactly the same figures)
+      - an open-job-data copy of a job we read on the same board under a different number: same employer,
+        title and place, and the same ad (nearly all the same words and exactly the same figures); one copy for each job
+        read, so five vacancies in the copy and three on the board are still five
+    (The second copy of a vacancy an employer shows on two of its own sites goes once both are judged: one_per_vacancy.)
     Returns (kept, [(dropped, kept instead, why)])."""
-    by_key, by_place, kept, dropped = {}, {}, [], []
+    by_key, by_place, copied, kept, dropped = {}, {}, set(), [], []
     for j in sorted(jobs, key=lambda j: (rank(j), not (j.text or "").strip())):   # the best copy first, one we have the ad for
         k = posting_key(j.url)
         if k in by_key:
             dropped.append((j, by_key[k], "same posting number" if not k.startswith("link:") else "same link"))
             continue
         place = place_key(j)
-        twin = by_place.get(place)
-        if twin is not None and j.src != "employer":
-            dropped.append((j, twin, "job-search copy of the employer's posting"))
+        twins = by_place.get(place, [])
+        if twins and j.src != "employer":
+            dropped.append((j, twins[0], "job-search copy of the employer's posting"))
             continue
-        if twin is not None and j.via == "snapshot" and twin.via != "snapshot" and same_ad(j.text, twin.text):
+        twin = next((t for t in twins if t.via != "snapshot" and t.id not in copied and org_board(t.url) == org_board(j.url)
+                     and same_ad(j.text, t.text)), None) if j.via == "snapshot" else None
+        if twin is not None:
+            copied.add(twin.id)
             dropped.append((j, twin, "the same ad in the open job data"))
             continue
         by_key[k] = j
-        by_place.setdefault(place, j)
+        by_place.setdefault(place, []).append(j)
         kept.append(j)
     return kept, dropped
 
@@ -121,7 +126,8 @@ def invariant_problems(results: list[tuple[Job, list[Evidence], Decision]], poli
         if stance == "refuses":
             problems.append(("ad refuses sponsorship", job.id, said))
         for e in evidence:
-            if e.kind in ("ad_offer", "ad_refusal") and e.id in d.evidence_ids and not quote_is_in(e.quote, job.title, job.text):
+            if (e.kind == "ad_offer_tn" or e.kind in ("ad_offer", "ad_refusal") and e.id in d.evidence_ids) \
+                    and not quote_is_in(e.quote, job.title, job.text):
                 problems.append(("quote not in the ad", job.id, e.quote))
         for name, f in (job.facts or {}).items():
             if f and f.source == "ad" and not quote_is_in(f.quote, job.title, job.text):   # the title is part of the ad

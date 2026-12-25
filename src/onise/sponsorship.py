@@ -200,6 +200,10 @@ OTHER_WAY = re.compile(r"\bor\b[^.\n]{0,40}\b(eligible|qualif\w*|able|appl\w*)\b
                        re.I)
 
 
+# A question on the application form, not an offer: "Will you now or in the future require sponsorship for a work permit?"
+ASKS = re.compile(r"\b(will|would|do|are|did) you\b[^.\n]{0,60}\b(requir|need|seek)\w*\b[^.\n]{0,80}\b(sponsor|visa|work permit)[^.\n]*\?", re.I)
+
+
 def _needs_rights(sentence):
     return bool(NEEDS_RIGHTS.search(sentence)) and not PAPERWORK.search(sentence) and not OTHER_WAY.search(sentence) \
         and not HEDGE.search(sentence)
@@ -247,6 +251,8 @@ def read_sponsorship(text, title="", country="US", doctor=False):
             continue  # a heading or a list item, not a statement
         if cc == "ca" and LMIA_POSTING.search(s):
             return "offers", _clean(s)
+        if rules.sponsors_other(s) or ASKS.search(s):
+            continue
         if offer.search(s) and not NOT_AN_OFFER.search(s) and not HEDGE.search(s):
             return "offers", _clean(s)
         if not welcomes and welcome.search(s):

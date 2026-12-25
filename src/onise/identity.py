@@ -64,6 +64,30 @@ def workday_key(url: str) -> str | None:
     return f"wd:{u.hostname.split('.')[0]}:/" + "/".join(parts[i + 1:])
 
 
+def board_of(url: str) -> tuple:
+    """The hiring-system board a link belongs to: ("workday", tenant, site) or ("host", host)."""
+    u = urllib.parse.urlsplit(url or "")
+    host = (u.hostname or "").lower().removeprefix("www.")
+    if host.endswith(".myworkdayjobs.com"):
+        parts = [p for p in u.path.split("/") if p]
+        if parts and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]):
+            parts = parts[1:]
+        return ("workday", host.split(".")[0], (parts[0] if parts else "").lower())
+    return ("host", host)
+
+
+def org_board(url: str) -> str:
+    """The employer's own hiring board, as one organisation: a Workday tenant (all its sites), an iCIMS tenant (all
+    its "careers-", "rncareers-"... sites), or the site's host."""
+    b = board_of(url)
+    if b[0] == "workday":
+        return "workday:" + b[1]
+    host = b[1]
+    if host.endswith(".icims.com"):
+        return "icims:" + host.split(".")[0].split("-", 1)[-1]
+    return host
+
+
 def text_words(text: str) -> set:
     return set(re.findall(r"[a-z]+", (text or "").lower()))
 

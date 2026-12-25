@@ -22,7 +22,9 @@ EXCLUDE_TITLE = re.compile(
 
 # words allowed between a refusal and "sponsor": "unable to provide employment visa sponsorship". Kept to a fixed list so
 # "candidates who do not require sponsorship" (not a refusal) never matches.
-_SP_MID = r"(?:(?:visa|work|employment|immigration|h-?1b|green card|any|future|or|current|now|in|the)\s+){0,4}"
+# ("GM does not provide immigration-related sponsorship", "not eligible for employment-based sponsorship")
+_SP_MID = (r"(?:(?:visa|work|employment|immigration|h-?1b|green card|any|future|or|current|now|in|the|u\.?s\.?|"
+           r"(?:immigration|employment|work|visa)[- ](?:related|based))\s+){0,5}")
 NEG = re.compile(r"((unable|not able) to (provide |offer |support |be able to )?" + _SP_MID + r"sponsor|"
                  r"(will|does|do|can|are|is) not (provide |offer |support |be able to provide |be able to )?" + _SP_MID + r"sponsor|"
                  r"not (be )?eligible for " + _SP_MID + r"sponsorship|"
@@ -39,6 +41,10 @@ NEG = re.compile(r"((unable|not able) to (provide |offer |support |be able to )?
                  r"(should|will|must|shall) not (now or in the future,? )?require,?[^.\n]{0,40}sponsorship|"
                  # "do not consider that we would be able to sponsor", "their own right to work ... without Horder Healthcare sponsorship"
                  r"(do not|don't) consider (that )?we (would|will|could) be able to sponsor|(?<!or )without [^.\n]{0,30}\bsponsorship\b|not (currently )?sponsoring|h-?1b (visas? )?(is |are )?not (available|accepted|sponsored)|"
+                 # "Do not apply for this role if you will need GM immigration sponsorship now or in the future"
+                 r"do not apply\b[^.\n]{0,40}\bif you\b[^.\n]{0,30}\b(need|require)\b[^.\n]{0,40}\bsponsorship\b|"
+                 # a form field about visas answered "No" or "N/A": "Visa:\nNo" (Mercy), "Visas Accepted: N/A" (Sanford)
+                 r"(?:^|\n)[*_\s]*visas?(?: accepted| sponsorship)?[ \t]*:[*_\s]*(no|none|n/?a)\b|"
                  r"u\.?s\.? citizens? only|must be a u\.?s\.? citizen|(u\.?s\.?|united states) citizenship (is )?required|"
                  r"(security|secret) clearance (is )?required|"
                  # self-employed work can't be visa-sponsored: there's no employer to file
@@ -157,10 +163,37 @@ def stale_feed_post(j):
 OFFER = re.compile(
     r"(visa |immigration |green card |eb-?3 |h-?1b )?sponsorship (is )?(available|offered|provided|considered)\b(?![*_\s]*:)"
     r"|\b(will|can|may) (consider |provide |offer )?(visa |immigration |green card |h-?1b |eb-?3 )?sponsor"
-    r"|\b(offer|offers|provide|provides|offering|providing) (the opportunity for |full )?((visa|immigration|h-?1b|green card|eb-?3) )*sponsorship"
+    r"|\b(offer|offers|provide|provides|offering|providing) (the opportunity for |full )?((visa|immigration|h-?1b|green card|eb-?3|tn|and|or)[ ,/]+)*sponsorship"
     r"|\binternational (registered )?(nurse|nursing|rn)s? (program|recruitment)"
     r"|\bwe (proudly |gladly )?sponsor\w* [^.\n]{0,40}(visas?|green cards?|h-?1b|eb-?3)\b"
-    r"|sponsor\w*[^.\n:]{0,25}:[*_\s]*(yes|available)\b", re.I)
+    r"|sponsor\w*[^.\n:]{0,25}:[*_\s]*(yes|available)\b"
+    # "This position is eligible for sponsorship", "This position may be eligible for visa sponsorship and candidates
+    # requiring sponsorship are welcome to apply", "This role is eligible for TN sponsorship" (the job, not a course)
+    r"|\b(position|role|job|opportunity) (is|may be) eligible for ((visa|immigration|employment|work|h-?1b|green card|eb-?3|tn|and|or)[ ,/]+)*"
+    r"sponsorship\b(?! (of|for|to)\b)"
+    r"|\bvisa sponsorship opportunit(y|ies) (is |are )?available\b"
+    r"|\baccepts? (h-?1b|eb-?3)( visas?| transfers?)\b", re.I)
+# "Sponsor" with no visa in it: a licence, course or exam the employer pays for ("Overlake Hospital will sponsor this
+# licensure upon hire", "provides sponsorship for the cost of the CNA course", "a Perioperative Nursing Sponsorship
+# Opportunity") or the company running a drug trial ("will provide sponsor-side clinical operations support"). Never an offer.
+_TRAINING = r"(licen[sc]\w*|certificat\w*|registration|courses?|class(es)?|tuition|training|exams?|education|degrees?|trials?|stud(y|ies))\b"
+SPONSORS_OTHER = re.compile(r"\bsponsor-side\b|\bsponsor(s|ed|ing|ship)?( for| of)?( the| this| that| your| an?)?( costs?( of| for)?( the| an?)?)?"
+                            r"( [\w-]+){0,2} " + _TRAINING + r"|\b(perioperative|education|training|course|tuition)( nurs\w+)? sponsorship\b", re.I)
+VISA_WORD = re.compile(r"\bvisas?\b|immigra|green card|\bh-?1b\b|\beb-?[23]\b|\bj-?1\b|\btn\b|permanent residen|work permit|\blmia\b|"
+                       r"\b(482|186|494)\b|certificates? of sponsorship|\bcos\b|skilled worker|\btier 2\b|overseas|international", re.I)
+
+
+def sponsors_other(sentence):
+    """True when the sentence is about sponsoring something other than a person's visa."""
+    return bool(SPONSORS_OTHER.search(sentence)) and not VISA_WORD.search(sentence)
+
+
+# TN status is only for citizens of Canada and Mexico (8 CFR 214.6), so an ad that offers nothing else is not an offer to
+# every nurse: it is kept apart ("offers_tn"), shown to members with that limit, and never the reason a job is listed.
+# The state is never read as the visa: "Memphis, TN. Visa sponsorship available", "Nashville, TN visa sponsorship"
+TN_OFFER = re.compile(r"(?<!, )(?<!,)\bTN[- ]?1? (visas?|sponsorship|status)\b")
+TN_TITLE = re.compile(r"(^|[^\w\s]\s*|\bnurses? |\brn )TN[- ]?1? (visas?|sponsorship|status)\b|\bTN-1\b", re.I)  # not "Memphis TN Visa ..."
+OTHER_ROUTE = re.compile(r"\bh-?1b\b|\beb-?[23]\b|green card|immigrant visa|permanent residen|\bj-?1\b", re.I)
 # Only welcomes overseas nurses, without offering a visa: shown as a note, never a reason to list (same as other countries)
 WELCOME = re.compile(r"\b(open to|welcome|welcomes|welcoming) international (candidates|applicants|nurses)", re.I)
 # In a job title these are an offer on their own: "International Registered Nurse - EB3 Green Card Sponsorship"
@@ -170,21 +203,34 @@ MENTIONS_SPONSOR = re.compile(r"sponsor", re.I)
 
 
 def read_sponsorship(text, title=""):
-    """What the ad says about visa sponsorship: ('refuses' | 'offers' | 'unclear' | 'none', the sentence to quote).
+    """What the ad says about visa sponsorship: ('refuses' | 'offers' | 'offers_tn' | 'unclear' | 'none', the sentence to
+    quote).
+
+    'offers_tn': the only sponsorship offered is TN, for citizens of Canada and Mexico.
 
     'unclear' means the ad mentions sponsorship but not as a clear offer: the job may still be shown on the strength
     of the employer's visa filings, but the ad is never quoted as proof and never makes the job Confirmed by itself."""
     full = f"{title or ''}\n{text or ''}"
     if NEG.search(full):
         return "refuses", quote(NEG, full)
+    body, tn = text or "", ""
     if title and TITLE_OFFER.search(title) and not NEAR_NEGATIVE.search(title):
-        return "offers", re.sub(r"\s+", " ", title).strip()[:220]
-    body = text or ""
+        said = re.sub(r"\s+", " ", title).strip()[:220]
+        if not TN_TITLE.search(title) or OTHER_ROUTE.search(title):
+            return "offers", said
+        tn = said
     for m in OFFER.finditer(body):
         start = max(body.rfind(".", 0, m.start()), body.rfind("\n", 0, m.start())) + 1
         stop = body.find("\n", m.end())
         nxt = body[stop + 1:stop + 60] if stop != -1 else ""
         sentence = quote(OFFER, body[start:])
+        if sponsors_other(sentence):
+            continue
         if not NEAR_NEGATIVE.search(sentence) and not re.match(r"[*_\s]*(no|none|n/a)\b", nxt, re.I):
+            if TN_OFFER.search(sentence) and not OTHER_ROUTE.search(sentence):
+                tn = tn or sentence
+                continue
             return "offers", sentence
+    if tn:
+        return "offers_tn", tn
     return ("unclear", "") if MENTIONS_SPONSOR.search(full) else ("none", "")

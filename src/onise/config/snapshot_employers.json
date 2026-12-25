@@ -585,17 +585,27 @@
    "needs_state": true
   },
   "Mercy": {
-   "name": "Mercy (St. Louis)",
-   "match": [
-    "MERCY CLINIC EAST COMMUNITIES",
-    "MERCY CLINIC FORT SMITH COMMUNITIE",
-    "MERCY CLINIC FORT SMITH COMMUNITIES",
-    "MERCY CLINIC JOPLIN",
-    "MERCY CLINIC OKLAHOMA COMMUNITIES",
-    "MERCY CLINIC SPRINGFIELD COMMUNITI",
-    "MERCY CLINIC SPRINGFIELD COMMUNITIES",
-    "MERCY HOSPITALS EAST COMMUNITIES D"
-   ]
+   "boards": {
+    "workday:mercy": {
+     "name": "Mercy (St. Louis)",
+     "match": [
+      "MERCY CLINIC EAST COMMUNITIES",
+      "MERCY CLINIC FORT SMITH COMMUNITIE",
+      "MERCY CLINIC FORT SMITH COMMUNITIES",
+      "MERCY CLINIC JOPLIN",
+      "MERCY CLINIC OKLAHOMA COMMUNITIES",
+      "MERCY CLINIC SPRINGFIELD COMMUNITI",
+      "MERCY CLINIC SPRINGFIELD COMMUNITIES",
+      "MERCY HOSPITALS EAST COMMUNITIES D"
+     ]
+    },
+    "careers.mercy.com": {
+     "name": "Bon Secours Mercy Health",
+     "match": [
+      "BON SECOURS MERCY HEALTH"
+     ]
+    }
+   }
   },
   "Mercy Medical Center": {
    "boards": {
@@ -715,6 +725,48 @@
    "name": "Stryker",
    "match": [
     "STRYKER"
+   ]
+  },
+  "Bon Secours": {
+   "name": "Bon Secours Mercy Health",
+   "match": [
+    "BON SECOURS MERCY HEALTH"
+   ]
+  },
+  "Thermo Fisher Scientific": {
+   "name": "Thermo Fisher (PPD)",
+   "match": [
+    "THERMO FISHER SCIENTIFIC"
+   ]
+  },
+  "Lurie Children's": {
+   "name": "Lurie Children's Hospital",
+   "match": [
+    "ANN AND ROBERT H LURIE CHILDREN S HOSPITAL OF CHICAGO"
+   ]
+  },
+  "Ann & Robert H. Lurie Children's Hospital of Chicago": {
+   "name": "Lurie Children's Hospital",
+   "match": [
+    "ANN AND ROBERT H LURIE CHILDREN S HOSPITAL OF CHICAGO"
+   ]
+  },
+  "Memorial Sloan Kettering Cancer Center": {
+   "name": "Memorial Sloan Kettering",
+   "match": [
+    "MEMORIAL SLOAN KETTERING CANCER CENTER"
+   ]
+  },
+  "The Children's Hospital of Philadelphia": {
+   "name": "Children's Hospital of Philadelphia",
+   "match": [
+    "The Children's Hospital of Philadelphia"
+   ]
+  },
+  "Children’s Hospital of Philadelphia": {
+   "name": "Children's Hospital of Philadelphia",
+   "match": [
+    "The Children's Hospital of Philadelphia"
    ]
   }
  },
