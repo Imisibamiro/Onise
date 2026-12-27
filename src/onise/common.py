@@ -36,7 +36,8 @@ _CODE_FIRST = re.compile(r"^\s*(?:USA?\s*-\s*)?([A-Z]{2})\s*-\s*(?=[A-Z])")
 _NEVER_LOOSE = {"IN", "OR", "ME"}
 _WORDS = _NEVER_LOOSE | {"LA", "MT", "DE", "CO", "HI", "OK", "PA", "MA", "AL", "ID"}
 # "Mary Washington Hospital" is in Virginia, "Port Washington" in New York, "Michigan City" in Indiana
-_NOT_THE_STATE = re.compile(r"\b(?:MARY|GEORGE|MARTHA|FORT|PORT|MOUNT|MT) WASHINGTON\b|\b(?:MICHIGAN|IOWA|KANSAS|OKLAHOMA|VIRGINIA|NEVADA|TEXAS|JERSEY) (?:CITY|BEACH)\b")
+_NOT_THE_STATE = re.compile(r"\b(?:" + "|".join(sorted((v.upper() for v in STATES.values()), key=len, reverse=True)) + r") (?:COUNTY|AVE|AVENUE|ST|STREET|BLVD|RD|ROAD|DR|DRIVE)\b|"
+                            r"\b(?:MARY|GEORGE|MARTHA|FORT|PORT|MOUNT|MT) WASHINGTON\b|\b(?:MICHIGAN|IOWA|KANSAS|OKLAHOMA|VIRGINIA|NEVADA|TEXAS|JERSEY) (?:CITY|BEACH)\b")
 
 
 def find_state(location):

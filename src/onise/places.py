@@ -41,6 +41,13 @@ REFRESH_DAYS = 30
 _NAME_TO_CODE = {v.upper(): k for k, v in STATES.items()}
 # not a place to look up: the map finds "United States" in Mobile, Alabama
 NOWHERE = re.compile(r"\d+ locations?|multiple|various|^\W*(?:(?:usa?|u\.s\.a?\.?|united states(?: of america)?|nationwide|anywhere|virtual|home office)\W*)+$", re.I)
+# "Work at Home, Kansas": not the name of a town
+_NOT_A_TOWN = re.compile(r"\b(hospitals?|cent(?:er|re)|medical|clinics?|health\w*|care|home|remote|hybrid|campus|offices?|county|system|university|"
+                         r"college|school|building|field|region\w*|area|state|various|multiple|virtual|locations?|metro|greater|nationwide|any\w*|"
+                         r"usa?|united|america|territory|statewide|based|tower|(?:north|south|east|west)$|suite|floor|north ?east|south ?east|north ?west|south ?west|midwest)\b", re.I)
+# towns that are also words in the names of buildings (Center, Texas; Home, Pennsylvania)
+_BUILDING_WORDS = {"center", "home", "institute", "health", "hope", "hospital", "union", "united", "park", "plaza", "tower", "college", "clinic",
+                   "north", "south", "west", "east", "grand", "general", "memorial", "valley", "mount", "lake", "campus", "mission", "hospice"}
 _lock = threading.Lock()
 
 
@@ -59,6 +66,15 @@ def _key(s):
     return re.sub(r"[^a-z0-9 ]", "", (s or "").lower().replace("saint ", "st ").replace("st. ", "st ")).strip()
 
 
+def _full(town):
+    """Short forms written out: "Mayfield Hts" -> Mayfield Heights, "GreenTwp" -> Green Township, "Mt Pleasant"."""
+    town = re.sub(r"(?<=[a-z])Twp\b", " Twp", town)
+    for short, full in ((r"\bHts\.?$", "Heights"), (r"\bTwp\.?$", "Township"), (r"^Mt\.?(?= )", "Mount"), (r"^Ft\.?(?= )", "Fort"),
+                        (r"^O'?Fallon$", "O Fallon"), (r"^Greenboro$", "Greensboro"), (r"^Fredericksbrg$", "Fredericksburg")):
+        town = re.sub(short, full, town, flags=re.I)
+    return town
+
+
 class Places:
     def __init__(self):
         self.zips, self.cities = {}, {}  # zip -> (city, state); state -> {city key: proper name}
@@ -69,6 +85,7 @@ class Places:
                 if len(f) > 4 and f[4] in STATES:
                     self.zips[f[1]] = (f[2], f[4])
                     self.cities.setdefault(f[4], {})[_key(f[2])] = f[2]
+                    self.cities[f[4]].setdefault(_key(f[2].replace("-", " ")), f[2])
                     if len(f) > 5 and f[5]:
                         self.county_places.setdefault((_key(f[2]), _key(f[5])), set()).add(f[4])
         self.hospitals = {}  # state -> [(name key, city)]
@@ -89,7 +106,7 @@ class Places:
     def city(self, name, state):
         """Proper spelling of a real place in that state, or ''."""
         k = _key(name)
-        found = self.cities.get(state, {}).get(k)
+        found = self.cities.get(state, {}).get(k) or self.cities.get(state, {}).get(_key((name or "").replace("-", " ")))
         if found:
             return found
         if k.startswith("st "):  # "St Louis" vs "Saint Louis"
@@ -117,18 +134,64 @@ class Places:
                 return c, state
         return "", state
 
+    def from_named(self, loc, state):
+        """The town the ad itself names, also when the postal place names don't have it: "Farmington Hills, Michigan",
+        "Staten Island, Richmond, United States" (town, county), "Pittsburgh PA, 15224, West Penn"."""
+        if not state:
+            return ""
+        first = next((p for p in places_in(loc) if find_state(p)), (places_in(loc) or [""])[0])
+        first = first.split(" - ")[0].strip()
+        m = re.match(r"([A-Za-z][A-Za-z.' ]+?) ([A-Z]{2}),? \d{5}\b", first)
+        if m and m[2] == state:
+            return self.city(m[1], state)
+        parts = [p.strip() for p in first.split(",") if p.strip()]
+        rest = [re.sub(r"\s+\d{5}(-\d{4})?$", "", p).upper() for p in parts[1:]]
+        country = bool(rest) and re.fullmatch(r"USA?|UNITED STATES( OF AMERICA)?", rest[-1])
+        rest = rest[:-1] if country else rest
+        names_state = rest in ([state], [STATES[state].upper()])
+        if not (names_state or (country and len(rest) == 1 and not find_state(first))):
+            return ""
+        town = _full(parts[0])
+        if not re.fullmatch(r"[A-Za-z][A-Za-z.' -]{2,30}", town) or _NOT_A_TOWN.search(town) or town.upper() in _NAME_TO_CODE:
+            return ""
+        return self.city(town, state) or (town.title() if town.isupper() else town)
+
+    def from_later(self, loc, state):
+        """"CT, United States; Stamford, CT, United States": the town comes with a later place in the same state."""
+        towns = (self.city(p.split(",")[0].strip(), state) for p in places_in(loc) if state and find_state(p) == state)
+        return next((t for t in towns if t), "")
+
+    def from_building(self, loc, state):
+        """The town in a building's name, only for employers that name theirs after towns ("towns": true in
+        config/employer_places.json): "ADVENTHEALTH APOPKA", "BUMC Tucson (1625 N Campbell Ave)"."""
+        first = re.sub(r"\([^)]*\)?", " ", (places_in(loc) or [""])[0])
+        first = re.sub(r"\b[\w.]+ county\b", " | ", first, flags=re.I)   # "MORROW COUNTY HOSPITAL" is in Mount Gilead
+        if re.search(r"\d", first):   # "147 Hoosick St Troy"
+            first = re.sub(r"\b[A-Za-z.-]+ (?:st|street|rd|road|ave|avenue|dr|drive|blvd|tpke|pkwy|ln|lane|way)\b", " | ", first, flags=re.I)
+        first = re.sub(r"\b[NSEW] [A-Za-z]+", " | ", first)   # "HVP N HAMILTON" is a street
+        words = re.findall(r"[A-Za-z.']+|\|", first)
+        for n in (3, 2, 1):
+            for i in range(len(words) - n + 1):
+                name = " ".join(words[i:i + n])
+                town = self.city(name, state) if len(name) > 3 and name.lower() not in _BUILDING_WORDS else ""
+                if town:
+                    return town
+        return ""
+
     def from_employer(self, loc, known):
         """The building the location names first, for an employer in config/employer_places.json."""
         low, hits = loc.lower(), []
-        for words, place in known.get("places", {}).items():
+        for words, (city, state) in known.get("places", {}).items():
             at = (0 if low.startswith(words[1:]) else -1) if words.startswith("^") else low.find(words)
             if at >= 0:
-                hits.append((at, -len(words), place))   # named first; at the same spot, the longer (more exact) words
-        return tuple(min(hits)[2]) if hits else None
+                # in the same place of the list, an entry that gives the town; then the one named first; then the longer words
+                hits.append((low[:at].count("|"), not city and bool(state), at, -len(words), city, state))
+        return min(hits) if hits else None
 
     def from_county(self, loc):
         """"Clearwater, Pinellas County" (Workday and job-search sites): the state where that city sits in that county."""
-        m = re.match(r"\s*([^,]+),\s*([^,]+?)\s+(?:County|Parish|Borough)\b", loc or "", re.I)
+        m = (re.match(r"\s*([^,]+),\s*([^,]+?)\s+(?:County|Parish|Borough)\b", loc or "", re.I)
+             or re.match(r"\s*([^,|]+),\s*([^,|]+?),\s*United States\s*(?:\||$)", loc or "", re.I))   # "Danbury, Fairfield, United States"
         if not m:
             return None
         city_k, county_k = _key(m.group(1)), _key(m.group(2))
@@ -206,12 +269,21 @@ class Places:
         employer = employer or {}
         loc = (loc or "").strip()
         known = self.of_employer.get(employer.get("name") or "", {})
-        hit = self.from_employer(loc, known)
-        if hit:
-            return hit
+        listed = self.from_employer(loc, known)
+        if listed and not listed[0]:   # the first place of the ad is one we know
+            city, state = listed[-2:]
+            if not city and state and known.get("towns"):
+                city = self.from_building(loc, state)
+            return "" if city == "-" else city, state
         city, state = self.from_text(loc, known.get("state", "") if loc else "")
         if city:
             return city, state
+        # an employer read from the open job data carries the state it files visa papers from, not where its jobs are
+        home = "" if employer.get("source") == "snapshot" else employer.get("state", "")
+        named = self.from_named(loc, state or home) or (self.from_building(loc, state or home) if known.get("towns") else "") \
+            or self.from_later(loc, state)
+        if named and (state or not self.from_county(loc)):
+            return named, state or home
         if known.get("city") and state == known.get("state"):
             return known["city"], state
         hit = (None if state else self.from_county(loc)) or self.from_zip(loc, state) or self.from_zip(text, state)
@@ -220,12 +292,12 @@ class Places:
         hit = self.from_address(text, state)
         if hit:
             return hit
+        if listed:   # a later place of the ad is one we know
+            return listed[-2:]
         low = loc.lower()
         for k, (c, st) in self.alias.items():
             if k in low or low == k:
                 return c, st
-        # an employer read from the open job data carries the state it files visa papers from, not where its jobs are
-        home = "" if employer.get("source") == "snapshot" else employer.get("state", "")
         state = state or home
         c = self.city(loc, state) if state else ""  # a bare city name, e.g. "Little Rock"
         if c:
