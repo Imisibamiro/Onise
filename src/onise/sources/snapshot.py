@@ -31,7 +31,7 @@ from datetime import date, datetime
 
 from onise import doctors
 from onise.common import norm_name
-from onise.identity import board_of, org_board, posting_key, workday_key
+from onise.identity import board_of, id_key, org_board, workday_key
 from onise.paths import CACHE, CONFIG, load_json
 from onise.sources.web import clean_desc
 
@@ -245,7 +245,7 @@ def postings(cc: str, found: list[dict], emps: list[dict]) -> list[tuple[dict, d
         b = board_of(r["url"])
         emp = idx.get(b)
         key = workday_key(r["url"]) if b[0] == "workday" else None
-        p = {"key": key or "snap:" + posting_key(r["url"]), "title": r["title"], "loc": r.get("location") or "",
+        p = {"key": key or "snap:" + id_key(r["url"]), "title": r["title"], "loc": r.get("location") or "",
              "url": r["url"], "posted": (r.get("posted_at") or "")[:10], "text": clean_desc(r.get("description") or ""),
              "company": shown_name(r.get("company") or "", checked_for(r.get("company") or "", r["url"], checked)),
              "company_label": r.get("company") or "",

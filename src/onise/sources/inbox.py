@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
-from onise.identity import posting_key
+from onise.identity import id_key
 from onise.paths import CACHE, DATA, load_json, save_json
 from onise.sources.web import SourceError, clean_desc
 
@@ -158,7 +158,7 @@ def inbox(emp, _queries):
             raise SourceError(f"{len(good):,} usable jobs, down from {last:,}: waiting a day before believing it")
     save_json(state_path(cc, runner), {"jobs": len(good), "made": made.isoformat(), "read": today.isoformat()})
     stats["status"] = "used"
-    return [{"key": f"inbox:{posting_key(j['link'])}", "title": j["title"].strip(), "company": j["employer"].strip(),
+    return [{"key": f"inbox:{id_key(j['link'])}", "title": j["title"].strip(), "company": j["employer"].strip(),
              "loc": j["location"].strip(), "url": j["link"], "posted": j.get("posted") or "",
              "text": clean_desc(j["text"]), "confirmed": j["last_seen"], "via": "inbox", "runner": runner}
             for j in good]

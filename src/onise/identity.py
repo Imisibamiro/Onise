@@ -57,6 +57,16 @@ def posting_key(url: str) -> str:
     return f"link:{host}{path.lower()}"
 
 
+def id_key(url: str) -> str:
+    """The key a job's own id is made from. It must never change for a job already listed: saved jobs, first-seen days
+    and links hang on the id. So when posting_key learns a new site's numbers, that site stays on its old key here."""
+    key = posting_key(url)
+    if key.startswith("phenom:"):   # numbers read since 27 Dec 2026; ids are still made from the link
+        u = urllib.parse.urlsplit(url.strip())
+        return f"link:{u.hostname.lower().removeprefix('www.')}{u.path.rstrip('/').lower()}"
+    return key
+
+
 def workday_key(url: str) -> str | None:
     """The key Onise's Workday source gives an ad (sources/workday.py: wd:<tenant>:<path after the site>)."""
     u = urllib.parse.urlsplit(url)

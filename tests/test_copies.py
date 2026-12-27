@@ -5,7 +5,7 @@ from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.copies import one_per_vacancy
 from onise.gate import dedupe, rank
-from onise.identity import posting_key
+from onise.identity import id_key, posting_key
 from onise.record import Evidence, Job
 from onise.run import earlier_ids
 from onise.sources import snapshot
@@ -143,3 +143,9 @@ def test_the_copy_with_its_ad_is_kept_when_the_boards_own_copy_has_none_yet():
     assert [j.id for j in kept] == ["o"] and [(d.id, k.id) for d, k, _ in dropped] == [("b", "o")]
     board.text = AD
     assert [j.id for j in dedupe([board, data])[0]] == ["b"]          # with its ad, the board's own copy is shown
+
+
+def test_a_jobs_id_stays_what_it_was_before_phenom_numbers_were_read():
+    assert id_key("https://jobs.demosite.org/us/en/job/R1121128") == "link:jobs.demosite.org/us/en/job/r1121128"
+    icims = "https://careers-demo.icims.com/jobs/123/rn/job"
+    assert id_key(icims) == posting_key(icims)
