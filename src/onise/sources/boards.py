@@ -381,33 +381,38 @@ def successfactors(emp, queries):
              "detail": (lambda u=f"https://{host}{href}": posting_detail(u))} for jid, (href, title) in seen.items()]
 
 
+PHENOM_LISTS = 40   # numbered job lists read per board at most (500 jobs each)
+PHENOM_GAP = 1.0    # seconds between requests: Corewell's site refused us after about 380 pages at 0.3 (27 Dec 2026)
+
+
+def phenom_title(slug):
+    return urllib.parse.unquote(slug).replace("-", " ").strip()
+
+
 def phenom(emp, queries):
-    """Phenom CareerConnect: results are drawn client-side, but the board publishes a job sitemap. Titles come
-    from the URL slug, everything else from the ad page's JSON-LD."""
+    """Phenom CareerConnect: results are drawn client-side, but the board publishes its jobs as numbered lists of 500
+    (sitemap1.xml, sitemap2.xml, ...), read until one has no jobs. Titles come from the URL slug, everything else from
+    the ad page's JSON-LD. The lists sometimes leave out open jobs: stillopen.py looks at those."""
     host = emp["host"]
-    indexes = [emp["sitemap"]] if emp.get("sitemap") else [f"https://{host}/us/en/sitemap{n}.xml" for n in (1, 2)]
-    jobs, tally = {}, _Tally(f"Phenom board {host}")
-    for index in indexes:
+    set_gap(f"https://{host}/", PHENOM_GAP)
+    jobs, tally, failed = {}, _Tally(f"Phenom board {host}"), 0
+    for n in range(1, PHENOM_LISTS + 1):
         try:
-            xml = http(index)
-            tally.ok()
+            body = http(f"https://{host}/us/en/sitemap{n}.xml")
         except Exception as err:
+            if n > 1 and getattr(err, "code", None) in (404, 410):
+                break       # past the last list
             tally.failed(err)
+            failed += 1
+            if failed == 2:
+                break       # the site isn't answering: no use asking for all forty
             continue
-        pages = [index]
-        if "<sitemapindex" in xml:
-            pages = re.findall(r"<loc>([^<]+)</loc>", xml)
-        for page in pages:
-            try:
-                body = xml if page == index else http(page)
-            except Exception as err:
-                tally.failed(err)
-                continue
-            for url in re.findall(r"<loc>([^<]+)</loc>", body):
-                found = PHENOM_JOB.search(url)
-                if found:
-                    title = urllib.parse.unquote(found.group(2)).replace("-", " ").strip()
-                    jobs[found.group(1)] = (url, title)
+        tally.ok()
+        here = [m for m in map(PHENOM_JOB.search, re.findall(r"<loc>([^<]+)</loc>", body)) if m]
+        if not here and n > 1:
+            break
+        for m in here:
+            jobs[m.group(1)] = (m.string, phenom_title(m.group(2)))
     tally.check()
     return [{"key": f"ph:{host}:{jid}", "title": title, "loc": "", "url": url, "posted": "",
              "detail": (lambda u=url: posting_detail(u))} for jid, (url, title) in jobs.items()]

@@ -49,6 +49,11 @@ def posting_key(url: str) -> str:
     for test, pattern, prefix, keep_host in _NUMBERED:
         if test(host) and (m := re.search(pattern, path)):
             return f"{prefix}:{host}:{m.group(1)}" if keep_host else f"{prefix}:{m.group(1)}"
+    # Phenom careers sites: /us/en/job/R229776 (open job data) and /us/en/job/SPHEUSR229776EXTERNALENUS/<title> (the
+    # site's own list: its 6-letter site code, the number, then EXTERNAL and the language) are the same page
+    if m := re.fullmatch(r"/[a-z]{2}/[a-z]{2}/job/([A-Za-z0-9]*\d[A-Za-z0-9]*)(?:/[^/]+)?", path):
+        own = re.fullmatch(r"[A-Z]{6}([A-Z]*\d+)EXTERNAL[A-Z]{4}", m.group(1))
+        return f"phenom:{host}:{(own or m).group(1).lower()}"
     return f"link:{host}{path.lower()}"
 
 

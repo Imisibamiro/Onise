@@ -4,7 +4,8 @@ from datetime import date
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.copies import one_per_vacancy
-from onise.gate import rank
+from onise.gate import dedupe, rank
+from onise.identity import posting_key
 from onise.record import Evidence, Job
 from onise.run import earlier_ids
 from onise.sources import snapshot
@@ -122,3 +123,23 @@ def test_mercy_is_named_by_its_site():
 
     assert name("https://careers.mercy.com/us/en/job/R283865") == "Bon Secours Mercy Health"
     assert name("https://mercy.wd1.myworkdayjobs.com/mercycareers/job/Joplin/RN_R1") == "Mercy (St. Louis)"
+
+
+# ---- Phenom careers sites: the open job data and the site's own list write one ad's link differently -----------------
+def test_a_phenom_ad_is_one_posting_however_its_link_is_written():
+    site = "https://careers.demosite.org/us/en/job/"
+    assert posting_key(site + "R229776") == posting_key(site + "SPHEUSR229776EXTERNALENUS/9N-Nursing-Assistant")
+    assert posting_key(site + "26021731") == posting_key(site + "BSWHUS26021731EXTERNALENUS/RN-Renal")
+    assert posting_key(site + "JR0041197") == posting_key(site + "JR0041197/PRN-ED-Care-Manager")
+    assert posting_key(site + "R229776") != posting_key(site + "R229777")
+    assert posting_key(site + "R229776") != posting_key("https://jobs.other.org/us/en/job/R229776")
+    assert posting_key(site + "nursing") == "link:careers.demosite.org/us/en/job/nursing"     # no number: just a link
+
+
+def test_the_copy_with_its_ad_is_kept_when_the_boards_own_copy_has_none_yet():
+    url = "https://careers.demosite.org/us/en/job/R1"
+    board, data = job("b", url + "/RN-Cardiac", text=""), job("o", url, via="snapshot")
+    kept, dropped = dedupe([board, data])
+    assert [j.id for j in kept] == ["o"] and [(d.id, k.id) for d, k, _ in dropped] == [("b", "o")]
+    board.text = AD
+    assert [j.id for j in dedupe([board, data])[0]] == ["b"]          # with its ad, the board's own copy is shown

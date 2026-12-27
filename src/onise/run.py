@@ -50,7 +50,7 @@ from onise.gate import check, dedupe, group_repeats, rank
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
 from onise.record import Job, tidy_title
 from onise.rules import is_foreign
-from onise.sources import inbox, linkcheck, search, snapshot, web
+from onise.sources import inbox, linkcheck, search, snapshot, stillopen, web
 from onise.sources import workday as wdsource
 from onise.sources.boards import SOURCES, country_code
 from onise.sources.web import NoAdData, clean_desc
@@ -217,10 +217,12 @@ def collect_boards(cc, country, store, max_employers=None, skip=()):
     emps = [e for e in employers_for(cc) if e.get("ats") in SOURCES and e["name"] not in skip][:max_employers]
     emps += inbox.boards(cc)   # ads other runners handed over (sources/inbox.py), one board per runner
     queries = country.pipe.get("feed_queries") or US_QUERIES
+    stillopen.begin(emps, store.dir, lambda key: job_id(cc, key))
 
     def read(emp):
         try:
-            return emp, SOURCES[emp["ats"]]({**emp, "country": cc.upper()}, emp.get("queries") or queries), None
+            raw = SOURCES[emp["ats"]]({**emp, "country": cc.upper()}, emp.get("queries") or queries)
+            return emp, stillopen.keep_open(emp, raw, lambda p: role_of(country, p, emp)), None
         except web.KeptJobs as err:  # not read today, but the jobs it listed when last read are kept
             return emp, err.jobs, f"{err.__class__.__name__}: {err}"[:200]
         except Exception as err:  # SourceError or anything else: report it, carry the old jobs forward

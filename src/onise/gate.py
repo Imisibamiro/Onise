@@ -67,8 +67,16 @@ def dedupe(jobs: list[Job]) -> tuple[list[Job], list[tuple[Job, Job, str]]]:
     (The second copy of a vacancy an employer shows on two of its own sites goes once both are judged: one_per_vacancy.)
     Returns (kept, [(dropped, kept instead, why)])."""
     by_key, by_place, copied, kept, dropped = {}, {}, set(), [], []
-    for j in sorted(jobs, key=lambda j: (rank(j), not (j.text or "").strip())):   # the best copy first, one we have the ad for
-        k = posting_key(j.url)
+    # the best copy first, one we have the ad for; an employer's copy without its ad yet never takes the place of
+    # another employer's-site copy of the same posting that has it (it couldn't be listed, so the job would be lost)
+    keys = {id(j): posting_key(j.url) for j in jobs}
+    readable = {keys[id(j)] for j in jobs if j.src == "employer" and (j.text or "").strip()}
+
+    def order(j):
+        empty = not (j.text or "").strip()
+        return (empty and keys[id(j)] in readable, rank(j), empty)
+    for j in sorted(jobs, key=order):
+        k = keys[id(j)]
         if k in by_key:
             dropped.append((j, by_key[k], "same posting number" if not k.startswith("link:") else "same link"))
             continue
