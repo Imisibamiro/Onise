@@ -10,6 +10,8 @@ Layers, most reliable first:
      4 requests a minute and requires caching, so we wait 15 s between calls, make at most 12 per run,
      and keep every answer in pipeline/cache/geocode.json (https://operations.osmfoundation.org/policies/nominatim/)
   7. The employer's main city, for single-campus employers only
+Before all of them: config/employer_places.json, for employers whose ads name a building ("University Hospital") that a map
+search would find in another state.
 Every city is checked against GeoNames for its state, so building names and street fragments are never shown as cities.
 """
 import csv
@@ -23,7 +25,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-from onise.common import STATES, find_state, norm_name  # noqa: F401
+from onise.common import STATES, find_state, norm_name, places_in  # noqa: F401
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json  # noqa: F401
 from onise.sources.web import UA, http  # noqa: F401
 
@@ -37,6 +39,8 @@ GEOCODE_GAP = 15  # seconds between calls: 4 a minute
 REFRESH_DAYS = 30
 
 _NAME_TO_CODE = {v.upper(): k for k, v in STATES.items()}
+# not a place to look up: the map finds "United States" in Mobile, Alabama
+NOWHERE = re.compile(r"\d+ locations?|multiple|various|^\W*(?:(?:usa?|u\.s\.a?\.?|united states(?: of america)?|nationwide|anywhere|virtual|home office)\W*)+$", re.I)
 _lock = threading.Lock()
 
 
@@ -75,6 +79,7 @@ class Places:
                 self.hospitals.setdefault(st, []).append((_key(r.get("Facility Name")), self.city(city, st) or city))
         self.geo = load_json(CACHE / "geocode.json") or {}
         self.alias = {k: v for k, v in (load_json(CONFIG / "places_alias.json") or {}).items() if not k.startswith("_")}
+        self.of_employer = {k: v for k, v in (load_json(CONFIG / "employer_places.json") or {}).items() if not k.startswith("_")}
         self.new_geocodes = 0
         self._last_call = 0.0
 
@@ -93,9 +98,11 @@ class Places:
 
     # ---- layers ----
 
-    def from_text(self, loc):
-        parts = [p.strip() for p in re.split(r"[,|/]| - ", loc) if p.strip()]
-        state = find_state(loc)
+    def from_text(self, loc, home=""):
+        state = find_state(loc) or home
+        # the city and the state from the same place, when the ad lists several
+        named = next((p for p in places_in(loc) if find_state(p)), loc)
+        parts = [p.strip() for p in re.split(r"[,|/]| - ", named) if p.strip()]
         if re.search(r"\bremote\b", loc, re.I):
             return "Remote", state
         if not state:
@@ -104,7 +111,20 @@ class Places:
             c = self.city(re.sub(r"\b(USA?|United States)\b", "", p).strip(), state)
             if c:
                 return c, state
+        for p in parts if home else []:  # "Kalamazoo-601 John St."
+            c = self.city(p.split("-")[0].strip(), state)
+            if c:
+                return c, state
         return "", state
+
+    def from_employer(self, loc, known):
+        """The building the location names first, for an employer in config/employer_places.json."""
+        low, hits = loc.lower(), []
+        for words, place in known.get("places", {}).items():
+            at = (0 if low.startswith(words[1:]) else -1) if words.startswith("^") else low.find(words)
+            if at >= 0:
+                hits.append((at, -len(words), place))   # named first; at the same spot, the longer (more exact) words
+        return tuple(min(hits)[2]) if hits else None
 
     def from_county(self, loc):
         """"Clearwater, Pinellas County" (Workday and job-search sites): the state where that city sits in that county."""
@@ -185,9 +205,15 @@ class Places:
         """Return (city, state). City is '' when it can't be found reliably."""
         employer = employer or {}
         loc = (loc or "").strip()
-        city, state = self.from_text(loc)
+        known = self.of_employer.get(employer.get("name") or "", {})
+        hit = self.from_employer(loc, known)
+        if hit:
+            return hit
+        city, state = self.from_text(loc, known.get("state", "") if loc else "")
         if city:
             return city, state
+        if known.get("city") and state == known.get("state"):
+            return known["city"], state
         hit = (None if state else self.from_county(loc)) or self.from_zip(loc, state) or self.from_zip(text, state)
         if hit:
             return hit
@@ -198,17 +224,19 @@ class Places:
         for k, (c, st) in self.alias.items():
             if k in low or low == k:
                 return c, st
-        state = state or employer.get("state", "")
+        # an employer read from the open job data carries the state it files visa papers from, not where its jobs are
+        home = "" if employer.get("source") == "snapshot" else employer.get("state", "")
+        state = state or home
         c = self.city(loc, state) if state else ""  # a bare city name, e.g. "Little Rock"
         if c:
             return c, state
         c = self.from_hospital(loc, state, employer)
         if c:
             return c, state
-        if osm and loc and not re.search(r"\d+ locations?|multiple|various", loc, re.I):
+        if osm and loc and not NOWHERE.search(loc):
             hit = self.from_osm(loc, state, employer)
             if hit:
                 return hit
-        if employer.get("city") and state == employer.get("state"):
+        if employer.get("city") and home and state == home:
             return employer["city"], state
         return "", state
