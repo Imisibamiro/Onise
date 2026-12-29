@@ -189,3 +189,13 @@ def test_the_location_gives_the_region(cc, location, region, town):
 def test_the_location_beats_a_place_named_in_the_ad():
     assert Country("nz").region_of("Manawatu / Whanganui, New Zealand", "We work with Hawke's Bay and Wellington.") == "MWT"
     assert Country("au").region_of("SA, Australia", "Applicants from Victoria are welcome.") == "SA"
+
+
+@pytest.mark.parametrize("cc,city,location,town", [
+    ("au", "SA", "SA, Australia", ""), ("au", "Sa", "SA, Australia", ""), ("au", "Australia", "Australia", ""),
+    ("au", "WAGGA WAGGA", "WAGGA WAGGA, NSW, Australia", "Wagga Wagga"), ("uk", "Leeds", "Leeds, ENG, GB", "Leeds"),
+    ("ca", "", "Moncton (NB)", "Moncton"),
+])
+def test_a_region_is_not_a_town(cc, city, location, town):
+    """A job search gives "SA" as the town of a job that only says South Australia."""
+    assert Country(cc).city_of(city, location) == town

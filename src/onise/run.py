@@ -44,7 +44,7 @@ from onise import doctors
 from onise import evidence as ev
 from onise.brain import decide, load_policy
 from onise.copies import one_per_vacancy
-from onise.countries import LOCAL_EMPLOYER, Country, licence_is_here, town_case
+from onise.countries import LOCAL_EMPLOYER, Country, licence_is_here
 from onise.facts import ContactBook, band, closing, contacts, nurse_licence
 from onise.gate import check, dedupe, group_repeats, rank
 from onise.paths import CACHE, CONFIG, DATA, load_json, save_json
@@ -401,7 +401,7 @@ def build(cc, country, jid, p, role, emp, src, places=None, book=None):
         in_country = not detail_cc or detail_cc == cc.upper()
         region = p.get("region") if p.get("region") in country.regions else country.region_of(loc, text)
         loc = html.unescape(loc)
-        city = town_case(p["city"]) if p.get("city") else country.town(loc)
+        city = country.city_of(p.get("city"), loc)
     url = p["url"]
     if url.startswith("http://"):
         url = "https://" + url[7:]  # job boards serve https too; the brain still refuses any link that isn't https
@@ -680,9 +680,13 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
             continue
         saved = store.get(old["id"]) or {}
         text = clean_desc(saved.get("text", ""))
-        role = country.match(old["title"], old.get("region", ""))
+        city, region = old.get("city", ""), old.get("region", "")
+        if cc != "us":   # a kept job's place is read again, so a better place rule reaches it too
+            region = country.region_of(old.get("location")) or region
+            city = country.city_of(city, old.get("location", ""))
+        role = country.match(old["title"], region)
         job = Job(id=old["id"], country=cc.upper(), title=old["title"], employer=old["employer"], url=old["url"],
-                  location=old.get("location", ""), city=old.get("city", ""), region=old.get("region", ""), role=role,
+                  location=old.get("location", ""), city=city, region=region, role=role,
                   posted=old.get("posted", ""), text=text, src=old.get("src", "employer"),
                   facts=contacts(text, cc, book.get(old["employer"]))
                   | {"band": None if doctors.is_doctor(role) else band(old["title"], text, cc),

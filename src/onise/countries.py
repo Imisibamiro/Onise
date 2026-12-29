@@ -227,6 +227,13 @@ class Country:
             return ""
         return town_case(first)
 
+    def city_of(self, city, location):
+        """The town a job search gave with a job ("LEEDS" -> "Leeds"), unless it is only the region or the country
+        ("SA" for "SA, Australia"): then the location's own town, if it has one."""
+        if not city or city.upper() in self.regions or COUNTRY_NAME.fullmatch(city):
+            return self.town(location)
+        return town_case(city)
+
     def match(self, title, region=""):
         if self.cc == "us":
             return self.roles.match(title)
