@@ -170,3 +170,22 @@ def test_the_town_is_a_town(location, town):
 ])
 def test_border_postcodes_give_the_nation(location, region):
     assert Country("uk").region_of(location) == region
+
+
+@pytest.mark.parametrize("cc, location, region, town", [   # 29 Dec 2026: the location says the region, the list didn't
+    ("au", "Forbes, AU-NSW, AU", "NSW", "Forbes"), ("au", "VIC - Melbourne, CBD & Inner Suburbs", "VIC", "Melbourne"),
+    ("au", "SA, Australia", "SA", ""), ("au", "Adelaide CBD, Adelaide Metro Western", "SA", "Adelaide CBD"),
+    ("ca", "Moncton (NB)", "NB", "Moncton"), ("ca", "Toronto, ON, CA", "ON", "Toronto"), ("ca", "Charleswood Care Centre", "MB", ""),
+    ("nz", "Manawatu / Whanganui, New Zealand", "MWT", ""), ("nz", "New Zealand", "", ""),
+    ("ae", "Al Ain, United Arab Emirates", "AZ", "Al Ain"), ("ae", "United Arab Emirates", "", ""),
+    ("uk", "Pontefract, GBR", "ENG", "Pontefract"), ("uk", "Lockerbie, United Kingdom", "SCT", "Lockerbie"),
+    ("uk", "New Victoria Hospital", "", ""),   # one is in Glasgow, one in Kingston upon Thames
+])
+def test_the_location_gives_the_region(cc, location, region, town):
+    country = Country(cc)
+    assert (country.region_of(location), country.town(location)) == (region, town)
+
+
+def test_the_location_beats_a_place_named_in_the_ad():
+    assert Country("nz").region_of("Manawatu / Whanganui, New Zealand", "We work with Hawke's Bay and Wellington.") == "MWT"
+    assert Country("au").region_of("SA, Australia", "Applicants from Victoria are welcome.") == "SA"

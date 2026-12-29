@@ -1,0 +1,15 @@
+{
+ "_about": "Which region a district is in, for locations that write it their own way (config/uk/places.json explains the parts). Only put places here that you are sure of.",
+ "places": {
+  "MWT": [
+   "Manawatu / Whanganui",
+   "Manawatu",
+   "Whanganui",
+   "Palmerston North"
+  ]
+ },
+ "towns": [
+  "Whanganui",
+  "Palmerston North"
+ ]
+}

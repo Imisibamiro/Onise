@@ -25,6 +25,34 @@ EXCLUDE_TITLE = re.compile(
 # ("GM does not provide immigration-related sponsorship", "not eligible for employment-based sponsorship")
 _SP_MID = (r"(?:(?:visa|work|employment|immigration|h-?1b|green card|any|future|or|current|now|in|the|u\.?s\.?|"
            r"(?:immigration|employment|work|visa)[- ](?:related|based))\s+){0,5}")
+# More ways an ad says it won't sponsor, all from listed jobs (29 Dec 2026): "We are not able to accept candidates requiring
+# Visa sponsorship at this time" (Intermountain), "will not provide consideration for candidates who require sponsorship"
+# (UVA), "does not currently sponsor H-1B visas" (Clark College), "does not
+# currently support J-1 or H-1B sponsorship" (HealthYes), "cannot consider visa sponsorship at this time" (Devon),
+# "Applicants who require sponsorship now or in the future will not be considered" (Johns Hopkins), "Visa sponsorships are
+# not available currently" (Hoag), "will not be supported for visa sponsorship" (Dartford), "is not subject to
+# sponsorship" (St George's), "not currently direct hiring Internationally Qualified Nurses" (Sussex). A line about J-1
+# visas only is not caught here: such an ad may still offer an H-1B (doctor_rules.py on the site reads those).
+_NOW = r"(?:(?:currently|presently|now|yet|always|normally|usually|be|able to|in a position to)\s+)*"
+_CANT = r"(?:\bunable to|\bcannot|\bcan not|\bnot|n['\u2019]t)\s+" + _NOW
+_PEOPLE = r"(?:candidates?|applicants?|applications?|individuals?|providers?|physicians?|doctors?|nurses?|anyone|those|people)"
+_REQUIRES = r"(?:who |that |which |currently |will |may |would |are |is |from |anyone )*(?:requir|need|seek)\w*\s+"
+_VISA_HELP = (r"(?:(?:an?|any|employer|employment|immigration|work|h-?1b|u\.?s\.?|current|future|or|and)[- ]+)*"
+              r"(?:visas?|sponsorships?|sponsor)\b")
+WONT_SPONSOR = (
+    _CANT + r"(?:accept|consider|support|offer|provid|sponsor|hir|employ|tak|process|progress|entertain)\w*\s+"
+    r"(?:consideration (?:for|to|of) )?(?:any |all |new )?"
+    r"(?:" + _PEOPLE + r"\s+" + _REQUIRES + _VISA_HELP +
+    r"|(?:work |h-?1b )?visa " + _PEOPLE + r"\b|(?:j-?1(?: visas?)?(?: or | and |/|, ))?"
+    r"(?:(?:visa|work|h-?1b|immigration|employment|current|future|or) )*sponsorships?\b"
+    r"|(?:(?:work|employment|h-?1b) )+visas?\b)|"
+    + _PEOPLE + r"\s+" + _REQUIRES + _VISA_HELP + r"[^.\n]{0,60}\b(?:will not|cannot|can not|won't|can't) be (?:considered|accepted|progressed|shortlisted)|"
+    r"\bsponsorships? (?:is |are )?(?:currently |presently |unfortunately )?not (?:currently |presently |normally )?"
+    r"(?:available|offered|provided|possible|supported|considered|accepted)\b|"
+    r"\bsponsor\w*[^.\n:]{0,25}:[*_\s]*not applicable\b|"
+    r"\bnot (?:be )?(?:supported for|subject to) (?:visa |employer )?sponsorship\b|"
+    r"\bnot (?:currently |presently )?(?:directly |direct |actively )?(?:hiring|recruiting|employing|accepting|considering) (?:applications from )?"
+    r"(?:internationally[- ](?:qualified|educated|trained)|overseas|international) (?:\w+ )?" + _PEOPLE + r"\b")
 NEG = re.compile(r"((unable|not able) to (provide |offer |support |be able to )?" + _SP_MID + r"sponsor|"
                  r"(will|does|do|can|are|is) not (provide |offer |support |be able to provide |be able to )?" + _SP_MID + r"sponsor|"
                  r"not (be )?eligible for " + _SP_MID + r"sponsorship|"
@@ -48,7 +76,7 @@ NEG = re.compile(r"((unable|not able) to (provide |offer |support |be able to )?
                  r"u\.?s\.? citizens? only|must be a u\.?s\.? citizen|(u\.?s\.?|united states) citizenship (is )?required|"
                  r"(security|secret) clearance (is )?required|"
                  # self-employed work can't be visa-sponsored: there's no employer to file
-                 r"\b1099\b|independent(ly)? contract(or|ed))", re.I)
+                 r"\b1099\b|independent(ly)? contract(or|ed)|" + WONT_SPONSOR + r")", re.I)
 # Positive statements about sponsorship (checked only after NEG, so "no visa sponsorship" never counts)
 POS = re.compile(r"(visa sponsorship (is )?(available|offered|provided|considered)|(will|can|may) sponsor|sponsorship (is )?available|"
                  r"(offer|offers|provide|provides) (visa |immigration |h-?1b |green card )?sponsorship|"

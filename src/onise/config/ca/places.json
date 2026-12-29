@@ -1,0 +1,33 @@
+{
+ "_about": "Which province a job is in when its location names a care home or an office, not a town (config/uk/places.json explains the parts). Extendicare's homes: the ads for Trillium Court, Arbour Heights and Blenheim name their Ontario town, and Registered Practical Nurse, the title most of the others hire, exists only in Ontario. Only put places here that you are sure of.",
+ "places": {
+  "ON": [
+   "Northridge",
+   "Axm - Countryside",
+   "Stoneridge Manor",
+   "LTC - Trillium Court",
+   "Arbour Heights",
+   "RET - Brierwood Gardens",
+   "LTC - Brierwood Gardens",
+   "LTC - Blenheim Community Village",
+   "RET - Village on the Ridge",
+   "Stirling Heights",
+   "Iler Lodge (Long Term Care)",
+   "Fenelon Court",
+   "The Meadows",
+   "Ridgeview",
+   "Axm - Crossing Bridge",
+   "Harold & Grace Baker Centre (Long Term Care)",
+   "General Hospital | Birchmount Hospital | Centenary Hospital"
+  ],
+  "MB": [
+   "Charleswood Care Centre",
+   "Maples Personal Care Home",
+   "LTC - Oakview Place (Ness Ave.)"
+  ],
+  "AB": [
+   "ParaMed - Edmonton (#101 4990 92 Ave NW)"
+  ]
+ },
+ "towns": []
+}

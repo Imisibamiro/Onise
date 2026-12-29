@@ -29,9 +29,9 @@ def test_state_is_read_from_where_an_address_puts_it(location, state):
 def book():
     b = places.Places.__new__(places.Places)
     towns = {"MO": ["Kansas City", "Saint Louis"], "MI": ["Kalamazoo"], "IN": ["Indianapolis", "Michigan City"],
-             "NC": ["Durham"], "KS": ["Durham"], "VA": ["Fredericksburg"], "FL": ["Orlando", "Apopka", "Tampa"],
+             "NC": ["Durham", "Hendersonville"], "KS": ["Durham"], "VA": ["Fredericksburg"], "FL": ["Orlando", "Apopka", "Tampa", "Sebring"],
              "NY": ["New Hyde Park", "Staten Island", "Troy", "Albany", "Hoosick"], "PA": ["Wilkes Barre", "Pittsburgh"], "OH": ["Columbus", "Morrow"],
-             "IL": ["O Fallon"], "MN": ["Hope"], "PR": ["Home"], "CT": ["Danbury"]}
+             "IL": ["O Fallon"], "MN": ["Hope"], "PR": ["Home"], "CT": ["Danbury"], "CO": ["Grand Junction"], "OK": ["Muskogee"]}
     b.cities = {st: {places._key(t): t for t in ts} for st, ts in towns.items()}
     b.zips, b.county_places, b.hospitals, b.geo, b.alias, b.new_geocodes = {}, {}, {}, {}, {}, 0
     b.of_employer = {k: v for k, v in json.loads((CONFIG / "employer_places.json").read_text()).items() if not k.startswith("_")}
@@ -104,3 +104,28 @@ def test_the_list_of_buildings_is_well_formed(book):
         assert e.get("state", "OH") in STATES, name
         for words, (city, state) in e.get("places", {}).items():
             assert words == words.lower() and (state in STATES or (city, state) == ("", "")), (name, words)
+
+
+@pytest.mark.parametrize("employer,location,where", [   # 29 Dec 2026: jobs with no state, though the location says it
+    ("Mercy (St. Louis)", "Mercy Hospital Fort Smith", ("Fort Smith", "AR")),
+    ("Trinity Health", "Medical Offices Plymouth Medical Center", ("Plymouth", "IN")),
+    ("Advocate Health", "Advocate Christ Hospital & Medical Center - 4440 W 95th St", ("Oak Lawn", "IL")),
+    ("Franciscan Alliance", "West Lafayette Medical Center", ("West Lafayette", "IN")),
+    ("Franciscan Alliance", "Franciscan Health Lafayette Central", ("Lafayette", "IN")),
+    ("Fresenius Kidney Care", "Bayamon, Bayam\u00f3n", ("Bayamon", "PR")),
+    ("Oklahoma State University", "Muskogee", ("Muskogee", "OK")),
+    ("Centene", "Remote-OR", ("Remote", "OR")),
+    ("Geisinger", "Work from Home", ("", "")),
+])
+def test_places_that_had_no_state(book, employer, location, where):
+    assert tuple(book.resolve(location, "", {"name": employer}, osm=False)) == where
+
+
+@pytest.mark.parametrize("location,ad,where", [
+    ("HH SEASCAPE BUILDING", "Address: 2950 Alt Us Hwy 27 S City: Sebring State: Florida Postal Code: 33870", ("Sebring", "FL")),
+    ("PR HENDERSONVILLE BLDG", "Address: 1 Health Park Dr City: HENDERSONVILLE State: North Carolina Postal Code: 28792", ("Hendersonville", "NC")),
+    ("Wellington OBGYN Clinic", "Location:\nWellington OBGYN Clinic\nWork City:\nGrand Junction\nWork State:\nColorado", ("Grand Junction", "CO")),
+    ("Tampa, FL", "Active nursing licence in the State: any state", ("Tampa", "FL")),
+])
+def test_the_address_an_ad_prints(book, location, ad, where):
+    assert tuple(book.resolve(location, ad, {"name": "AdventHealth"}, osm=False)) == where

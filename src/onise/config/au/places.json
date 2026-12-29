@@ -1,0 +1,13 @@
+{
+ "_about": "Which state a town or area is in, for locations that name no state (config/uk/places.json explains the parts). Only put places here that you are sure of.",
+ "places": {
+  "SA": [
+   "Adelaide",
+   "Adelaide CBD"
+  ]
+ },
+ "towns": [
+  "Adelaide",
+  "Adelaide CBD"
+ ]
+}

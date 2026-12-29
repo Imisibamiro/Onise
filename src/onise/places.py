@@ -74,6 +74,8 @@ def _full(town):
         town = re.sub(short, full, town, flags=re.I)
     return town
 
+_AD_ADDRESS = re.compile(r"\b(?:Work )?City:\s*([A-Za-z][A-Za-z .'-]{1,30}?)\s+(?:Work )?State:\s*(" + "|".join(sorted(STATES.values(), key=len, reverse=True)) + r")\b", re.I)
+
 
 class Places:
     def __init__(self):
@@ -266,6 +268,18 @@ class Places:
 
     def resolve(self, loc, text="", employer=None, osm=True):
         """Return (city, state). City is '' when it can't be found reliably."""
+        city, state = self._resolve(loc, text, employer, osm)
+        printed = self.from_ad_address(text)   # also right when a building's code reads as a state: "PR HENDERSONVILLE BLDG"
+        return printed if printed and printed[1] != state else (city, state)
+
+    def from_ad_address(self, text):
+        """The address an ad prints in labelled lines: "City: Sebring State: Florida" (AdventHealth, whose locations are
+        building codes), "Work City: Grand Junction Work State: Colorado" (Intermountain)."""
+        m = _AD_ADDRESS.search(text or "")
+        state = _NAME_TO_CODE.get(m[2].upper(), "") if m else ""
+        return (self.city(m[1], state), state) if state else None
+
+    def _resolve(self, loc, text, employer, osm):
         employer = employer or {}
         loc = (loc or "").strip()
         known = self.of_employer.get(employer.get("name") or "", {})

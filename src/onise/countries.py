@@ -116,6 +116,7 @@ POSTCODE = re.compile(r"(([A-Z]{1,2})\d[A-Z\d]?)\s*\d[A-Z]{2}")   # group 1: the
 # "Winchester and Andover", "Various Sites please see Vacancy Site details", "And surrounding areas")
 NOT_A_TOWN = re.compile(r"\d|\b(hospital|health cent|medical cent|surgery|practice|clinic|house|sites?|various|surrounding|"
                         r"locations?|across|please|see|county|co\.?|united kingdom)\b|&| and |/|\bor\b", re.I)
+COUNTRY_NAME = re.compile(r"AU|NZ|CA|AE|UK|GB|United Kingdom|Australia|New Zealand|Canada|United Arab Emirates", re.I)
 TWO_WORD_PLACES = {"brighton and hove", "barking and dagenham", "hammersmith and fulham", "kensington and chelsea", "weymouth and portland"}
 LOWER_IN_TOWNS = {"on", "under", "upon", "le", "in", "by", "the", "de", "la", "en", "sub", "next", "of", "super"}
 
@@ -175,6 +176,8 @@ class Country:
             for p in parts[1:]:
                 if p.upper() in self.regions:
                     return p.upper()
+            if i == 0 and (found := self._code(parts)):   # the location only
+                return found
             if i == 0 and (found := self._place(parts)):   # the location only, never a sentence of the ad
                 return found
             low = str(text or "").lower()
@@ -182,6 +185,18 @@ class Country:
                 if re.search(r"\b" + re.escape(name) + r"\b", low):
                     return code
         return ""
+
+    def _code(self, parts):
+        """A region's code where some careers sites put it: "Forbes, AU-NSW, AU", "VIC - Melbourne, Fitzroy", "SA, Australia",
+        "Moncton (NB)"."""
+        found = [m[1] for p in parts if (m := re.fullmatch(self.cc.upper().replace("UK", "GB") + r"-([A-Z]{2,3})", p))]
+        if m := re.match(r"([A-Z]{2,3}) - \S", parts[0]):
+            found.append(m[1])
+        if len(parts) == 2 and COUNTRY_NAME.fullmatch(parts[1]):
+            found.append(parts[0])
+        if m := re.search(r"\(([A-Z]{2})\)$", parts[0]):
+            found.append(m[1])
+        return next((f for f in found if f in self.regions), "")
 
     def _place(self, parts):
         """The region of a county, council area or postcode named as a whole part of a location ("SUTTON, SURREY" is
@@ -199,7 +214,13 @@ class Country:
         """The town from a location's first part ("READING, BERKSHIRE, United Kingdom" -> "Reading"), or "" when that
         part is a county or region, a building, several places or a note: the job then shows its location as written."""
         first = html.unescape((location or "").split(",")[0]).strip()
+        code = re.match(r"([A-Z]{2,3}) - (?=\S)", first)   # "VIC - Melbourne"
+        first = first[code.end():] if code and code[1] in self.regions else first
+        code = re.search(r"\s*\(([A-Z]{2})\)$", first)   # "Moncton (NB)"
+        first = first[:code.start()] if code and code[1] in self.regions else first
         low = first.lower()
+        if first in self.regions or COUNTRY_NAME.fullmatch(first):   # "SA, Australia", "United Arab Emirates"
+            return ""
         if not first or (low in self.places and low not in self.towns) or low in self.by_name:
             return ""
         if NOT_A_TOWN.search(first) and low not in TWO_WORD_PLACES:

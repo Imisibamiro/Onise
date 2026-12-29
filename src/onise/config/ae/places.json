@@ -1,0 +1,11 @@
+{
+ "_about": "Which emirate a city is in (config/uk/places.json explains the parts). Only put places here that you are sure of.",
+ "places": {
+  "AZ": [
+   "Al Ain"
+  ]
+ },
+ "towns": [
+  "Al Ain"
+ ]
+}

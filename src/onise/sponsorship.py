@@ -155,7 +155,10 @@ NEG_LOCAL = {
     # "The successful candidate must be eligible to work in New Zealand or hold a valid NZ visa" is caught by the shared
     # work-rights rule (NEEDS_RIGHTS); these are New Zealand's own ways of saying it
     "nz": re.compile(r"(new zealand |nz )?citizens?,? (and|or) (permanent )?residents? only|only (new zealand |nz )?citizens? (and|or) residents|"
-                     r"must (be|hold) an? (new zealand |nz )?(citizen|resident)|(must|need to) (already )?hold an? (valid )?(new zealand |nz )?"
+                     r"must (be|hold) an? (new zealand |nz )?(citizen|resident)|"
+                     # "To be eligible to apply for this position you will be a New Zealand citizen of hold a residency or
+                     # permanent visa status"
+                     r"\b(will|need to|should) be an? (new zealand|nz) (citizen|resident|permanent resident)|(must|need to) (already )?hold an? (valid )?(new zealand |nz )?"
                      r"(work |residence |resident )?visa|(not|unable to|cannot) (offer|provide)[^.\n]{0,15}(visa|sponsorship)|"
                      + REQUIRES_INELIGIBLE + "|" + REFUSE, re.I),
 }

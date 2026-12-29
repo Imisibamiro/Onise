@@ -31,6 +31,7 @@ _STATE_NAMES = {v.upper(): k for k, v in STATES.items()}
 # A code where an address puts it: after a comma ("La Crosse, WI", "League City, TX 77573"), or first ("IN - Michigan City")
 _CODE_AFTER_COMMA = re.compile(r",\s*([A-Z]{2})(?=\s*(?:$|[,|;/()\-]|\d{5}))")
 _CODE_FIRST = re.compile(r"^\s*(?:USA?\s*-\s*)?([A-Z]{2})\s*-\s*(?=[A-Z])")
+_REMOTE_CODE = re.compile(r"\s*Remote\s*-\s*([A-Z]{2})\s*$")
 # Codes that are also ordinary words or parts of place names ("Mirador in Corpus Christi", "La Crosse", "Mt Vernon", an OR nurse):
 # without a comma they count only when the rest of the text is in small letters, and IN, OR and ME never do
 _NEVER_LOOSE = {"IN", "OR", "ME"}
@@ -52,6 +53,8 @@ def places_in(location):
 
 
 def _state_in(raw):
+    if (m := _REMOTE_CODE.match(raw)) and m[1] in STATES:   # "Remote-OR" is Oregon
+        return m[1]
     for rx in (_CODE_AFTER_COMMA, _CODE_FIRST):
         for code in rx.findall(raw):
             if code in STATES and not (rx is _CODE_FIRST and code == "OR"):

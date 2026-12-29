@@ -2,6 +2,41 @@
  "_about": "Regression cases for the job rules: real wordings, places and names that went wrong once, with the right answer. Run: python3 tests/run_tests.py. Every new mistake found on the site gets a case here before it's fixed.",
  "sponsorship": [
   {
+   "text": "We are not able to accept candidates requiring Visa sponsorship at this time",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Intermountain)"
+  },
+  {
+   "text": "*While we invite all qualified candidates to apply for this role in most cases we are not able to consider candidates requiring Visa sponsorship at this time",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Intermountain)"
+  },
+  {
+   "text": "This position will not provide consideration for candidates who require sponsorship at this time or in the future.",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (UVA)"
+  },
+  {
+   "text": "Applicants who require sponsorship now or in the future will not be considered for this position.",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Johns Hopkins)"
+  },
+  {
+   "text": "Clark College does not currently sponsor H-1B visas.",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Clark College)"
+  },
+  {
+   "text": "The position does not currently support J-1 or H-1B sponsorship.",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (HealthYes)"
+  },
+  {
+   "text": "- Visa sponsorships are not available currently at Hoag",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Hoag)"
+  },
+  {
    "text": "This position is not eligible for immigration sponsorship now or in the future.",
    "expect": "refuses"
   },
@@ -328,6 +363,66 @@
  ],
  "titles": [
   {
+   "title": "RN OR LPN - Clinic",
+   "expect": "Ambulatory care nurse",
+   "why": "29 Dec 2026: the word 'or' isn't the operating room"
+  },
+  {
+   "title": "Registered Nurse or Licensed Practical Nurse",
+   "expect": "Registered nurse",
+   "why": "29 Dec 2026: the word 'or'"
+  },
+  {
+   "title": "Registered Nurse - OR",
+   "expect": "Perioperative (OR) nurse",
+   "why": "29 Dec 2026: the operating room"
+  },
+  {
+   "title": "RN Trauma ICU",
+   "expect": "ICU nurse",
+   "why": "29 Dec 2026: trauma ICU is an ICU, not the ER"
+  },
+  {
+   "title": "ICU Registered Nurse - Medical Surgical ICU",
+   "expect": "ICU nurse",
+   "why": "29 Dec 2026: an ICU, not med-surg"
+  },
+  {
+   "title": "Registered Nurse (RN) - Intensive Care Unit (ICU) Stepdown - The Jewish Hospital",
+   "expect": "Med-surg nurse",
+   "why": "29 Dec 2026: stepdown isn't an ICU"
+  },
+  {
+   "title": "RN - ICU Stepdown",
+   "expect": "Med-surg nurse",
+   "why": "29 Dec 2026: stepdown isn't an ICU"
+  },
+  {
+   "title": "Travel Nurse RN - ICU",
+   "expect": "Travel or float nurse",
+   "why": "29 Dec 2026: stays in the travel filter"
+  },
+  {
+   "title": "Registered Nurse (Maternity Leave Cover)",
+   "expect": "Registered nurse",
+   "why": "29 Dec 2026: someone's leave, not a maternity ward"
+  },
+  {
+   "title": "Registered Nurse - NICU",
+   "expect": "Pediatric nurse",
+   "why": "29 Dec 2026: newborns"
+  },
+  {
+   "title": "RN Trauma Med Surg Unit",
+   "expect": "Med-surg nurse",
+   "why": "29 Dec 2026: a trauma ward isn't the ER"
+  },
+  {
+   "title": "Cardiac Rehab RN",
+   "expect": "Cardiac nurse",
+   "why": "29 Dec 2026: "
+  },
+  {
    "title": "Veterinarian/SR Veterinarian, Pharmacovigilance",
    "expect": null
   },
@@ -388,6 +483,48 @@
   }
  ],
  "country_sponsorship": [
+  {
+   "country": "UK",
+   "text": "This position will not be supported for visa sponsorship.",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Dartford)"
+  },
+  {
+   "country": "UK",
+   "text": "We cannot consider visa sponsorship at this time.UK Right to Work is required.",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Devon)"
+  },
+  {
+   "country": "UK",
+   "text": "Unless expressly stated in the job advert this role is not subject to sponsorship",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (St George's)"
+  },
+  {
+   "country": "UK",
+   "text": "If you currently hold an overseas nursing qualification and require sponsorship we are not currently direct hiring Internationally Qualified Nurses.",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Sussex)"
+  },
+  {
+   "country": "UK",
+   "text": "We are currently unable to accept sponsorship within BCHFT at this present moment.",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Black Country)"
+  },
+  {
+   "country": "UK",
+   "text": "Sponsorship: Not applicable for this vacancy",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (NHS Highland)"
+  },
+  {
+   "country": "NZ",
+   "text": "To be eligible to apply for this position you will be a New Zealand citizen of hold a residency or permanent visa status",
+   "expect": "refuses",
+   "why": "29 Dec 2026: listed although the ad refuses (Wairarapa)"
+  },
   {
    "country": "UK",
    "text": "Skilled Worker visa and Health and Care Worker visa",
