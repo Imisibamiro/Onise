@@ -174,3 +174,39 @@ def test_a_smartjobs_search_that_stops_part_way_fails_the_board(monkeypatch):
         raise AssertionError("expected SourceError")
     except web.SourceError as err:
         assert "stopped part way" in str(err)
+
+
+def _smartjobs(monkeypatch, answers, queries=("nurse",)):
+    """The reader with the given answers per (query, page), served in turn when a page is asked for again."""
+    monkeypatch.setattr(national, "http", lambda url, **_kw: (lambda a: a.pop(0) if len(a) > 1 else a[0])(
+        answers[url.split("in_skills=")[1].split("&")[0], int(url.split("in_pg=")[1].split("&")[0])]))
+    monkeypatch.setattr(national, "set_gap", lambda *a: None)
+    monkeypatch.setattr(national.time, "sleep", lambda s: None)
+    return national.qld_smartjobs({"queries": list(queries)}, [])
+
+
+NO_MATCH = "<p>No jobs match your search terms</p><p>Your search terms did not match any jobs.</p>"
+
+
+def test_smartjobs_blank_or_short_page_never_ends_the_list(monkeypatch):
+    rows = [ROW.format(id=i, title="Registered Nurse", org="Queensland Health") for i in range(40)]
+    first, second = results(rows[:20], 40), results(rows[20:], 40)
+    # a page that is whole when asked again: the full list
+    for bad in ("<html>Try again later</html>", results([], 40), results(rows[20:25], 40), NO_MATCH):
+        assert len(_smartjobs(monkeypatch, {("nurse", 0): [first], ("nurse", 20): [bad, second]})) == 40
+        # one that stays short: the board counts as failed, so its last good list is kept
+        try:
+            _smartjobs(monkeypatch, {("nurse", 0): [first], ("nurse", 20): [bad]})
+            raise AssertionError("expected SourceError")
+        except web.SourceError as err:
+            assert "stopped part way" in str(err)
+
+
+def test_smartjobs_search_that_finds_nothing_is_fine_but_never_for_nurse(monkeypatch):
+    first = results([ROW.format(id=1, title="Registered Nurse", org="Queensland Health")], 1)
+    assert len(_smartjobs(monkeypatch, {("nurse", 0): [first], ("fellow", 0): [NO_MATCH]}, ("nurse", "fellow"))) == 1
+    try:
+        _smartjobs(monkeypatch, {("nurse", 0): [NO_MATCH], ("fellow", 0): [first]}, ("nurse", "fellow"))
+        raise AssertionError("expected SourceError")
+    except web.SourceError as err:
+        assert "stopped part way" in str(err)

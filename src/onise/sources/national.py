@@ -6,6 +6,7 @@ posting's employer on the register on its own (see run.collect_boards). Readers 
 import html
 import json
 import re
+import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -298,6 +299,28 @@ def qld_detail(url):
     return text, "", url, "", "", "AU", ""
 
 
+QLD_RETRY_WAITS = (5, 20)   # seconds before a short results page is asked for again
+
+
+def _qld_page(q, pg):
+    """(the page's rows, the total it states or None, whether it holds every row it should). The site has answered with a
+    page without rows in the middle of a list (1 Jan 2027: 110 jobs read of about 460), so each page is checked
+    against the total it states itself, and a short one is asked for again."""
+    for wait in (*QLD_RETRY_WAITS, None):
+        page = http(QLD_SEARCH.format(q=urllib.parse.quote(q), pg=pg))
+        results = page.partition('class="search-results jobs">')[2].partition("</ol>")[0]
+        rows = re.split(r"<li>\s*<h3>", results)[1:]   # one result each
+        m = re.search(r"of <strong>([\d,]+)</strong> matching", page)
+        total = int(m.group(1).replace(",", "")) if m else None
+        if total is not None:
+            whole = len(rows) >= min(20, total - pg)
+        else:   # a search that finds nothing says so; "nurse" always finds some
+            whole = pg == 0 and not rows and q != "nurse" and "did not match any jobs" in page
+        if whole or wait is None:
+            return rows, total, whole
+        time.sleep(wait)
+
+
 def qld_smartjobs(emp, queries):
     set_gap("https://smartjobs.qld.gov.au/", float(emp.get("gap", 1)))
     tally, seen, out, cut_short = _Tally("Queensland SmartJobs result pages"), set(), [], []
@@ -305,15 +328,13 @@ def qld_smartjobs(emp, queries):
         pg = 0
         while pg < QLD_MAX:
             try:
-                page = http(QLD_SEARCH.format(q=urllib.parse.quote(q), pg=pg))
+                rows, total, whole = _qld_page(q, pg)
+                if not whole:
+                    raise SourceError(f"{len(rows)} rows at {pg} of {total if total is not None else 'an unknown total'}")
                 tally.ok()
             except Exception as err:  # noqa: BLE001
                 tally.failed(err)
                 cut_short.append(q)
-                break
-            results = page.partition('class="search-results jobs">')[2].partition("</ol>")[0]
-            rows = re.split(r"<li>\s*<h3>", results)[1:]   # one result each
-            if not rows:
                 break
             for row in rows:
                 jid = re.search(r"in_jnCounter=(\d+)", row)
@@ -332,8 +353,7 @@ def qld_smartjobs(emp, queries):
                             "posted": "", "closes": closes.group(1) if closes else "",
                             "detail": lambda u=url: qld_detail(u)})
             pg += 20
-            total = re.search(r"of <strong>([\d,]+)</strong> matching", page)
-            if not total or pg >= int(total.group(1).replace(",", "")):
+            if not total or pg >= total:
                 break   # the last page (the page links show only ten pages at a time)
     tally.check()
     if not out:
