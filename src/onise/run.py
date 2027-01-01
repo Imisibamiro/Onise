@@ -38,7 +38,7 @@ import urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from onise import doctors
 from onise import evidence as ev
@@ -577,6 +577,35 @@ def earlier_ids(dropped, prev_jobs):
     return {i: sorted(was - {i}) for i, was in out.items() if was - {i}}
 
 
+FIRST_SEEN_DAYS = 60   # how long a job that left the list keeps the day it was first listed
+
+
+def first_seen_dates(out_dir, prev_all, today=None) -> dict:
+    """{job id: {"first", "last"}}: when each job was first listed, and the last day it was. The last list alone isn't
+    enough: a board that reads short for one run drops its jobs, and they came back as if first seen that day (1 Jan 2027:
+    about 200 of Queensland Health's). Kept in first_seen.json next to the lists, in the work folder saved between runs."""
+    today = today or date.today().isoformat()
+    known = load_json(out_dir / "first_seen.json") or {}
+    for i, old in prev_all.items():
+        first = old.get("first_seen", "")
+        if first:
+            before = known.get(i, {}).get("first") or first
+            known[i] = {"first": min(before, first), "last": today}
+    oldest = (date.fromisoformat(today) - timedelta(days=FIRST_SEEN_DAYS)).isoformat()
+    return {i: d for i, d in known.items() if d["last"] >= oldest}
+
+
+def first_seen_of(known, ids):
+    return min((known[i]["first"] for i in ids if i in known), default=None)
+
+
+def remember_first_seen(out_dir, known, listed, today=None):
+    """Adds the jobs just listed, once their list is written."""
+    for j in listed:
+        known[j["id"]] = {"first": j["first_seen"], "last": today or date.today().isoformat()}
+    save_json(out_dir / "first_seen.json", known)
+
+
 def job_out(job, found, d, first_seen, repeats=(), was=()):
     ids = set(d.evidence_ids)
     shown = tidy_title(job.title)
@@ -664,8 +693,9 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
                    **({"board": emp["board"]} if emp.get("board") else {})}
         jobs.append((build(cc, country, jid, p, role, emp, src, places, book), emp))
 
+    known = first_seen_dates(out_dir, prev_all)
     for job, _emp in jobs:
-        job.first_seen = (prev_all.get(job.id) or {}).get("first_seen", "")
+        job.first_seen = first_seen_of(known, (job.id,)) or ""
 
     # keep last good: a board that failed this run keeps its previously listed jobs, and a job-search ad the searches
     # didn't show today is kept for a while (see brain.not_seen); each keeps the day it was last seen open
@@ -744,7 +774,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     doctor_results = [r for r in results if doctors.is_doctor(r[0].role)]
     results = [r for r in results if not doctors.is_doctor(r[0].role)]
     if doctor_results or (out_dir / "doctors.json").exists():
-        write_doctors(cc, out_dir, doctor_results, policy, prev_all, accept)
+        write_doctors(cc, out_dir, doctor_results, policy, known, accept)
 
     counts = {name: h["jobs"] for name, h in health.items()}
     gate = check(results, prev_run.get("gate", {}).get("stats"), counts, policy.get("gate"), accept, policy)
@@ -775,11 +805,11 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     was = earlier_ids(dropped, prev_jobs)
 
     def first_seen(j):
-        seen = [(prev_jobs.get(i) or {}).get("first_seen") for i in (j.id, *(r.id for r in more.get(j.id, ())), *was.get(j.id, ()))]
-        return min((s for s in seen if s), default=None)
+        return first_seen_of(known, (j.id, *(r.id for r in more.get(j.id, ())), *was.get(j.id, ())))
 
     listed = [job_out(j, f, d, first_seen(j), more.get(j.id, ()), was.get(j.id, ())) for j, f, d in results if d.listed]
     save_json(out_dir / "jobs.json", {"country": cc.upper(), "generated_at": now(), "policy": policy["version"], "jobs": listed})
+    remember_first_seen(out_dir, known, listed)
     # each listed job's ad text, for the members' job pages (handed to the private results repository only)
     ads = out_dir / "ads"
     ads.mkdir(parents=True, exist_ok=True)
@@ -887,7 +917,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     return 0
 
 
-def write_doctors(cc, out_dir, results, policy, prev_all, accept=False):
+def write_doctors(cc, out_dir, results, policy, known, accept=False):
     """Australian doctors' jobs (onise/doctors.py), judged by the same brain under the doctors' rule (policy
     "counts_as_by_family"), checked by the same gate against their own last run, and written to their own files:
       doctors.json          the listed doctor jobs (each with its grade)
@@ -911,11 +941,11 @@ def write_doctors(cc, out_dir, results, policy, prev_all, accept=False):
         save_json(out_dir / "doctors_blocked.json", summary)
         return 1
     shown, more = group_repeats(results)
-    listed = [job_out(j, f, d, min((s for s in ((prev_all.get(x.id) or {}).get("first_seen") for x in (j, *more.get(j.id, ())))
-                                           if s), default=None), more.get(j.id, ()))
+    listed = [job_out(j, f, d, first_seen_of(known, (j.id, *(r.id for r in more.get(j.id, ())))), more.get(j.id, ()))
               for j, f, d in shown if d.listed]
     save_json(out_dir / "doctors.json", {"country": cc.upper(), "family": doctors.FAMILY, "generated_at": now(),
                                           "policy": policy["version"], "jobs": listed})
+    remember_first_seen(out_dir, known, listed)
     ads = out_dir / "doctor_ads"
     ads.mkdir(parents=True, exist_ok=True)
     listed_ids = {j["id"] for j in listed}
