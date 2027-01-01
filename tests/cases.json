@@ -2,6 +2,16 @@
  "_about": "Regression cases for the job rules: real wordings, places and names that went wrong once, with the right answer. Run: python3 tests/run_tests.py. Every new mistake found on the site gets a case here before it's fixed.",
  "sponsorship": [
   {
+   "text": "CNA school sponsorship available (ask us!)",
+   "expect": "unclear",
+   "why": "1 Jan 2027: paying for a nursing assistant course was read as visa sponsorship (Skilled Nursing of Virginia)"
+  },
+  {
+   "text": "Nursing school and visa sponsorship available for international nurses",
+   "expect": "offers",
+   "why": "1 Jan 2027: a visa offer still counts when the same sentence mentions school"
+  },
+  {
    "text": "We are not able to accept candidates requiring Visa sponsorship at this time",
    "expect": "refuses",
    "why": "29 Dec 2026: listed although the ad refuses (Intermountain)"

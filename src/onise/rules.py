@@ -203,10 +203,10 @@ OFFER = re.compile(
     r"|\baccepts? (h-?1b|eb-?3)( visas?| transfers?)\b", re.I)
 # "Sponsor" with no visa in it: a licence, course or exam the employer pays for ("Overlake Hospital will sponsor this
 # licensure upon hire", "provides sponsorship for the cost of the CNA course", "a Perioperative Nursing Sponsorship
-# Opportunity") or the company running a drug trial ("will provide sponsor-side clinical operations support"). Never an offer.
+# Opportunity", "CNA school sponsorship available (ask us!)") or the company running a drug trial ("will provide sponsor-side clinical operations support"). Never an offer.
 _TRAINING = r"(licen[sc]\w*|certificat\w*|registration|courses?|class(es)?|tuition|training|exams?|education|degrees?|trials?|stud(y|ies))\b"
 SPONSORS_OTHER = re.compile(r"\bsponsor-side\b|\bsponsor(s|ed|ing|ship)?( for| of)?( the| this| that| your| an?)?( costs?( of| for)?( the| an?)?)?"
-                            r"( [\w-]+){0,2} " + _TRAINING + r"|\b(perioperative|education|training|course|tuition)( nurs\w+)? sponsorship\b", re.I)
+                            r"( [\w-]+){0,2} " + _TRAINING + r"|\b(perioperative|education|training|course|class|tuition|school|schooling)( nurs\w+)? sponsorship\b", re.I)
 VISA_WORD = re.compile(r"\bvisas?\b|immigra|green card|\bh-?1b\b|\beb-?[23]\b|\bj-?1\b|\btn\b|permanent residen|work permit|\blmia\b|"
                        r"\b(482|186|494)\b|certificates? of sponsorship|\bcos\b|skilled worker|\btier 2\b|overseas|international", re.I)
 
