@@ -586,6 +586,11 @@ def first_seen_dates(out_dir, prev_all, today=None) -> dict:
     about 200 of Queensland Health's). Kept in first_seen.json next to the lists, in the work folder saved between runs."""
     today = today or date.today().isoformat()
     known = load_json(out_dir / "first_seen.json") or {}
+    # dates read back from the lists already published, for jobs that lost theirs before this memory existed (the
+    # workflow fetches the file from the private results repository); they only ever move a date earlier
+    for i, d in (load_json(out_dir / "first_seen_repair.json") or {}).items():
+        was = known.get(i, d)
+        known[i] = {"first": min(was["first"], d["first"]), "last": max(was["last"], d["last"])}
     for i, old in prev_all.items():
         first = old.get("first_seen", "")
         if first:

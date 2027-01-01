@@ -80,6 +80,17 @@ jobs:
             echo "No handed-over ad texts"
           fi
           # the day's open job data itself is read by the run (sources/snapshot.py)
+      - name: First-listed dates read back from the published lists (1 Jan 2027; can go after 2 March 2027)
+        env:
+          TOKEN: ${{ secrets.RESULTS_TOKEN }}
+          REPO: ${{ vars.RESULTS_REPO }}
+          CC: ${{ matrix.country }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then exit 0; fi
+          f="work/data/out/$CC/first_seen_repair.json"; mkdir -p "work/data/out/$CC"
+          curl -sfL -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/$REPO/contents/data/onise/seed/first_seen_$CC.json" -o "$f" \
+            && jq -e 'type == "object"' "$f" > /dev/null || { rm -f "$f"; echo "No dates to read back"; }
       - name: Pick up the ads other runners left in the inbox (results repository, data/onise/inbox/<country>/)
         env:
           TOKEN: ${{ secrets.RESULTS_TOKEN }}

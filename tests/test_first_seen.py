@@ -1,4 +1,6 @@
 """A job that drops out of the list and comes back keeps the day it was first listed (run.first_seen_dates)."""
+import json
+
 from onise.run import first_seen_dates, first_seen_of, remember_first_seen
 
 NOV, DEC = "2026-11-20T04:00:00+00:00", "2026-12-20T04:00:00+00:00"
@@ -45,3 +47,13 @@ def test_a_job_seen_every_day_never_ages_out(tmp_path):
 def test_the_earliest_of_a_jobs_ids_counts(tmp_path):
     known = first_seen_dates(tmp_path, {"old": {"first_seen": NOV}, "new": {"first_seen": DEC}}, "2026-12-21")
     assert first_seen_of(known, ("new", "old", "unknown")) == NOV and first_seen_of(known, ("unknown",)) is None
+
+
+def test_a_repair_file_only_moves_dates_earlier(tmp_path):
+    day = "2026-12-28"
+    (tmp_path / "first_seen_repair.json").write_text(json.dumps({
+        "a": {"first": NOV, "last": day}, "b": {"first": DEC, "last": day}, "gone": {"first": NOV, "last": day}}))
+    now = a_run(tmp_path, {"a": DEC, "b": NOV, "c": DEC}, ["a", "b", "c"], "2027-01-01")
+    assert now == {"a": NOV, "b": NOV, "c": DEC}
+    assert a_run(tmp_path, now, ["a", "gone"], "2027-01-02") == {"a": NOV, "gone": NOV}
+    assert "gone" in first_seen_dates(tmp_path, {}, "2027-01-03")
