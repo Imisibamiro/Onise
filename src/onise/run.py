@@ -707,9 +707,18 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     seen = {j.id for j, _ in jobs}
     failed = {name for name, h in health.items() if not h["ok"]}
     carried, searched = 0, []
+    # a board whose search leaves out open jobs for hours at a time ("check_missing" in employers.json): a job missing
+    # from it is dropped only when its own page says it's gone; an unclear page keeps it for the policy's limit (3 days)
+    unsure = {e["name"] for e in employers_for(cc) if e.get("check_missing")} - failed
+    missing = [j for j in prev_all.values() if j["id"] not in seen and j.get("src") != "search" and j.get("board") in unsure]
+    on_page = linkcheck.check_all([(j["id"], j["url"], j.get("title_in_ad") or j["title"]) for j in missing]) if missing else {}
+    still_up = {j["id"] for j in missing if on_page.get(j["id"]) != "closed"}
+    if missing:
+        print(f"[{cc}] jobs missing from their board, pages opened: {dict(Counter(on_page.values()))}", flush=True)
     for old in prev_all.values():
         from_search = old.get("src") == "search"
-        if old["id"] in seen or (not from_search and (old.get("board") or old["employer"]) not in failed):
+        if old["id"] in seen or (
+                not from_search and (old.get("board") or old["employer"]) not in failed and old["id"] not in still_up):
             continue
         if from_search and not use_search:
             continue
@@ -727,7 +736,8 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
                   | {"band": None if doctors.is_doctor(role) else band(old["title"], text, cc),
                      "closes": closing(text, old.get("posted", ""))}
                   | ({"licence": nurse_licence(text, cc)} if (role or {}).get("needs_licence") else {}),
-                  board=old.get("board", ""), confirmed=old.get("confirmed") or old.get("last_seen", "")[:10],
+                  board=old.get("board", ""), confirmed=(date.today().isoformat() if on_page.get(old["id"]) == "open"
+                                                                 else old.get("confirmed") or old.get("last_seen", "")[:10]),
                   first_seen=old.get("first_seen", ""),
                   found=(old.get("found") or old.get("last_seen", "")[:10]) if from_search else "",
                   via=old.get("via") or ("search" if from_search else "board"))
@@ -785,7 +795,7 @@ def run(cc, accept=False, searches=8, use_search=True, max_employers=None, use_s
     gate = check(results, prev_run.get("gate", {}).get("stats"), counts, policy.get("gate"), accept, policy)
     summary = {"country": cc.upper(), "generated_at": now(), "policy": policy["version"], "accepted_by_hand": accept,
                "carried_forward_from_failed_boards": carried, "duplicates_removed": len(dropped),
-               "search_ads_kept": len(searched), "search_links": dict(links),
+               "missing_from_board": dict(Counter(on_page.values())), "search_ads_kept": len(searched), "search_links": dict(links),
                "sources_failed": {n: h["error"] for n, h in health.items() if not h["ok"]},
                "gate": {"passed": gate.passed, "problems": gate.problems[:50], "warnings": gate.warnings, "stats": gate.stats}}
     print(json.dumps({k: summary[k] for k in ("country", "policy", "carried_forward_from_failed_boards", "duplicates_removed")})

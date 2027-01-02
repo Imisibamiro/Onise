@@ -217,6 +217,7 @@ def test_a_link_counts_as_open_only_when_the_page_shows_the_job(web_pages):
         SITE + "/blocked": 403,
         SITE + "/filled": "<h1>Staff Nurse - Ward 3</h1><p>This position has been filled.</p>",
         SITE + "/moved": (SITE + "/careers", "<h1>Careers</h1><p>Staff Nurse - Ward 3</p>"),
+        SITE + "/qld": "<h1>Job search</h1><p>Sorry, the requested job can not be displayed as it has most likely closed.</p>",
         SITE + "/shell": "<div id='app'></div><script>load()</script>",
         SITE + "/boiler": "<h1>Staff Nurse - Ward 3</h1><p>Apply now.</p><p>We are not accepting applications from "
                           "agencies. If this job is no longer available, search again.</p>",
@@ -228,6 +229,7 @@ def test_a_link_counts_as_open_only_when_the_page_shows_the_job(web_pages):
     t = "Staff Nurse - Ward 3"
     assert [linkcheck.check(SITE + p, t) for p in ("/open", "/gone", "/blocked", "/filled", "/moved", "/shell")] == \
         ["open", "closed", "unknown", "closed", "unknown", "unknown"]
+    assert linkcheck.check(SITE + "/qld", t) == "closed"
     assert linkcheck.check("https://uk.indeed.com/viewjob?jk=1", t) == "unknown"     # a job-search site is never opened
     assert linkcheck.check("http://jobs.demosite.org/open", t) == "unknown"
 
@@ -305,3 +307,34 @@ def test_a_board_job_kept_after_its_board_failed_has_no_search_date(two_runs):
     second, _out, _ = go(board_ok=False)
     assert second["Staff Nurse"]["via"] == "board" and "found" not in second["Staff Nurse"]
     assert second["Staff Nurse"]["confirmed"] == day(0)            # last seen on its board today (the first run)
+
+
+def test_a_job_missing_from_an_unreliable_board_is_kept_while_its_page_is_up(two_runs, monkeypatch):
+    go, offer = two_runs
+    ads = [{"key": k, "title": t, "loc": "Leeds, LS1 3EX", "url": f"{SITE}/{k}", "posted": day(-5), "company": "Demo Trust",
+            "text": f"Join our ward. {offer} Closing date: {said(10)}."}
+           for k, t in (("a", "Staff Nurse"), ("b", "Theatre Nurse"), ("c", "Night Nurse"), ("d", "Senior Nurse"))]
+    short = []
+    monkeypatch.setitem(run.SOURCES, "demo", lambda emp, queries: [dict(p) for p in (short or ads)])
+    board = {"name": "State Jobs", "ats": "demo", "multi": True, "check_missing": True}
+    monkeypatch.setattr(run, "employers_for", lambda cc: [board])
+    first, _out, folder = go()
+    assert len(first) == 4
+
+    def age(days):   # pretend the last run was days ago
+        out = json.loads((folder / "jobs.json").read_text())
+        for j in out["jobs"]:
+            j["confirmed"] = j["last_seen"] = day(-days)
+        (folder / "jobs.json").write_text(json.dumps(out))
+
+    short.append(ads[0])                                       # the board now shows one job of the four
+    pages = {SITE + "/b": "open", SITE + "/c": "closed"}       # d's page can't be read
+    age(1)
+    second, _out, _ = go(links=pages)
+    assert set(second) == {"Staff Nurse", "Theatre Nurse", "Senior Nurse"}
+    assert second["Theatre Nurse"]["confirmed"] == day(0) and second["Senior Nurse"]["confirmed"] == day(-1)
+    assert all(second[t]["first_seen"] == first[t]["first_seen"] for t in second)
+    age(4)
+    assert set(go(links=pages)[0]) == {"Staff Nurse", "Theatre Nurse"}      # unclear for more than 3 days: it goes
+    board.pop("check_missing")                                              # any other board: gone means gone
+    assert set(go(links=pages)[0]) == {"Staff Nurse"}

@@ -77,6 +77,7 @@
    "name": "Queensland SmartJobs",
    "kind": "State job board",
    "ats": "qld_smartjobs",
+   "check_missing": true,
    "multi": true,
    "gap": 1,
    "queries": [

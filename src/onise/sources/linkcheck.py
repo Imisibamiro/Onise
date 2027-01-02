@@ -1,7 +1,7 @@
 """Is a job-search ad still open? Open its link on the employer's site and look.
 
 Only ads found through a job-search site are checked this way (an employer's own board is read in full every day,
-so a job gone from it is gone from the list). The answer is one of:
+so a job gone from it is gone from the list), and jobs missing from a board marked "check_missing". The answer is one of:
   open     the page opened and shows the job's title, and nothing on it says the job has closed
   closed   the page is gone (404 or 410) or says the job is closed or no longer accepting applications
   unknown  anything else: blocked, timed out, redirected elsewhere, a page that only loads with scripts, a job-search
@@ -23,6 +23,7 @@ CLOSED_TEXT = re.compile(r"(?<!if )(this|the) (job|position|vacancy|posting|adve
                          r"(closed|expired|been filled|been closed|been removed|no longer (available|accepting|open|active))|"
                          r"(?<!if )(this|the) (job|position|vacancy) (posting )?is no longer (available|open|active)|"
                          r"no longer accepting applications|position has been filled|"
+                         r"requested job can ?not be displayed|"   # Queensland SmartJobs
                          r"applications for this (job|position|vacancy|role) (are|have) (now )?closed", re.I)
 CLOSED_WITHIN = 8000   # characters of the page's text: footers and sidebars are left out
 # sites never opened: job-search sites (their own copies) and boards whose pages only show the job with scripts
